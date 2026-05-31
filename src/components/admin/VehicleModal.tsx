@@ -37,6 +37,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
   const [fuelType, setFuelType] = useState('Pure Electric (EV)');
   const [engineCapacity, setEngineCapacity] = useState('');
   const [color, setColor] = useState('');
+  const [availabilityStatus, setAvailabilityStatus] = useState('Available');
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [description, setDescription] = useState('');
   const [imageUrls, setImageUrls] = useState<string[]>([]);
@@ -57,6 +58,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setFuelType(vehicle.fuelType || 'Pure Electric (EV)');
       setEngineCapacity(vehicle.engineCapacity || '');
       setColor(vehicle.colors ? vehicle.colors[0] : '');
+      setAvailabilityStatus(vehicle.availabilityStatus || 'Available');
       setSelectedFeatures(vehicle.selectedFeatures || []);
       setDescription(vehicle.description || '');
       setImageUrls(vehicle.images || []);
@@ -73,6 +75,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setFuelType('Pure Electric (EV)');
       setEngineCapacity('');
       setColor('');
+      setAvailabilityStatus('Available');
       setSelectedFeatures([]);
       setDescription('');
       setImageUrls([]);
@@ -136,6 +139,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
         fuelType,
         engineCapacity: engineCapacity || 'N/A',
         colors: color ? [color] : [],
+        availabilityStatus,
         selectedFeatures,
         description,
         images: imageUrls.length > 0 ? imageUrls : ['https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=1200']
@@ -257,6 +261,18 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                   <option value="Brand New">Brand New</option>
                   <option value="Pristine Used">Pristine Used</option>
                   <option value="Certified Pre-Owned">Certified Pre-Owned</option>
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Availability Status</label>
+                <select 
+                  value={availabilityStatus} 
+                  onChange={e => setAvailabilityStatus(e.target.value)}
+                  className="w-full bg-[#151515] border border-brand-white/5 p-3.5 text-xs text-brand-white focus:border-brand-gold/50 outline-none uppercase tracking-wider"
+                >
+                  <option value="Available">Available</option>
+                  <option value="Sold">Sold</option>
                 </select>
               </div>
 

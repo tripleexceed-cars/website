@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS public.vehicles (
     features TEXT[] DEFAULT '{}',
     description TEXT,
     images TEXT[] NOT NULL DEFAULT '{}',
+    availability_status TEXT DEFAULT 'Available',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 

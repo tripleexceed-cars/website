@@ -107,7 +107,8 @@ export const supabaseService = {
           fuelType: v.fuel_type,
           engineCapacity: v.engine_capacity,
           colors: v.colors || [],
-          selectedFeatures: v.features || []
+          selectedFeatures: v.features || [],
+          availabilityStatus: v.availability_status || 'Available'
         }));
       }
     } catch (_) {}
@@ -134,6 +135,7 @@ export const supabaseService = {
       engineCapacity: vehicle.engineCapacity || 'N/A',
       colors: Array.isArray(vehicle.colors) ? vehicle.colors : (vehicle.colors ? [vehicle.colors] : []),
       selectedFeatures: Array.isArray(vehicle.selectedFeatures) ? vehicle.selectedFeatures : [],
+      availabilityStatus: vehicle.availabilityStatus || 'Available',
       created_at: vehicle.created_at || new Date().toISOString()
     };
 
@@ -162,6 +164,7 @@ export const supabaseService = {
         features: payload.selectedFeatures,
         description: payload.description,
         images: payload.images,
+        availability_status: payload.availabilityStatus,
         created_at: payload.created_at
       };
       

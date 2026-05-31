@@ -9,9 +9,14 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
       <div className="luxury-glass overflow-hidden relative">
         {/* Image */}
         <div className="relative aspect-[16/10] overflow-hidden bg-brand-white/5">
-        {vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0 && (
+        {vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0 && vehicle.availabilityStatus !== 'Sold' && (
           <div className="absolute top-4 left-4 z-10 bg-brand-gold text-brand-black px-3 py-1 text-[10px] font-bold tracking-widest uppercase shadow-lg">
             Special Offer
+          </div>
+        )}
+        {vehicle.availabilityStatus === 'Sold' && (
+          <div className="absolute top-4 left-4 z-10 bg-red-600 text-white px-3 py-1 text-[10px] font-bold tracking-widest uppercase shadow-lg shadow-red-600/50">
+            Sold
           </div>
         )}
         <img 

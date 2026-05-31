@@ -137,6 +137,11 @@ export default function VehicleDetail() {
                 <span className="text-brand-silver/40 text-[10px] uppercase tracking-widest font-bold">
                   Asset Protocol #{vehicle.id}
                 </span>
+                {vehicle.availabilityStatus === 'Sold' && (
+                  <span className="bg-red-600 text-white px-3 py-1 text-[10px] font-bold tracking-widest uppercase shadow-lg shadow-red-600/50">
+                    Sold
+                  </span>
+                )}
               </div>
               
               <div className="space-y-2">
@@ -202,22 +207,33 @@ export default function VehicleDetail() {
             </div>
 
             <div className="pt-8 flex flex-col sm:flex-row gap-4">
-              <button 
-                onClick={() => setIsBookingModalOpen(true)}
-                className="flex-1 btn-premium-filled py-4 flex items-center justify-center gap-3"
-              >
-                Establish Reservation
-                <ArrowRight size={18} />
-              </button>
-              <a 
-                href={`https://wa.me/233243145384?text=I am interested in the ${vehicle.name} (${vehicle.id})`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-premium px-8 flex items-center justify-center gap-3"
-              >
-                <MessageCircle size={18} />
-                WhatsApp
-              </a>
+              {vehicle.availabilityStatus === 'Sold' ? (
+                <button 
+                  disabled
+                  className="flex-1 bg-red-900/50 text-red-200 border border-red-500/30 py-4 flex items-center justify-center gap-3 uppercase tracking-widest text-xs font-bold cursor-not-allowed"
+                >
+                  Asset Sold Out
+                </button>
+              ) : (
+                <>
+                  <button 
+                    onClick={() => setIsBookingModalOpen(true)}
+                    className="flex-1 btn-premium-filled py-4 flex items-center justify-center gap-3"
+                  >
+                    Establish Reservation
+                    <ArrowRight size={18} />
+                  </button>
+                  <a 
+                    href={`https://wa.me/233243145384?text=I am interested in the ${vehicle.name} (${vehicle.id})`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-premium px-8 flex items-center justify-center gap-3"
+                  >
+                    <MessageCircle size={18} />
+                    WhatsApp
+                  </a>
+                </>
+              )}
             </div>
 
             <div className="flex items-center justify-center space-x-12 pt-8 border-t border-brand-white/5 opacity-40">
