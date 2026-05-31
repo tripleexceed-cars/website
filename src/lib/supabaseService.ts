@@ -123,8 +123,8 @@ export const supabaseService = {
 
   async saveVehicle(vehicle: any) {
     const list = await this.getVehicles();
-    const isNew = !vehicle.id;
-    const vId = vehicle.id || `TE-VEH-${Date.now()}`;
+    const isNew = !vehicle.id || vehicle.id.startsWith('TE-VEH-');
+    const vId = isNew ? crypto.randomUUID() : vehicle.id;
     const payload = {
       ...vehicle,
       id: vId,
