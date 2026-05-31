@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, Grid, List as ListIcon } from 'lucide-react';
 
-import { MOCK_VEHICLES } from '../data/mockVehicles';
+import { supabaseService } from '../lib/supabaseService';
 import VehicleCard from '../components/marketplace/VehicleCard';
 import { SOURCE_COUNTRIES, BRANDS, CONDITIONS } from '../constants';
 
@@ -12,6 +12,15 @@ export default function Marketplace() {
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [selectedSource, setSelectedSource] = useState('All');
   const [selectedCondition, setSelectedCondition] = useState('All');
+  const [vehicles, setVehicles] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchVehicles = async () => {
+      const data = await supabaseService.getVehicles();
+      setVehicles(data);
+    };
+    fetchVehicles();
+  }, []);
 
   useEffect(() => {
     const brandParam = searchParams.get('brand');
@@ -24,7 +33,7 @@ export default function Marketplace() {
   }, [searchParams]);
 
   const filteredVehicles = useMemo(() => {
-    return MOCK_VEHICLES.filter(v => {
+    return vehicles.filter(v => {
       const matchesSearch = v.name.toLowerCase().includes(search.toLowerCase()) || 
                            v.brand.toLowerCase().includes(search.toLowerCase());
       const matchesBrand = selectedBrand === 'All' || v.brand === selectedBrand;
@@ -32,7 +41,7 @@ export default function Marketplace() {
       const matchesCondition = selectedCondition === 'All' || v.condition === selectedCondition;
       return matchesSearch && matchesBrand && matchesSource && matchesCondition;
     });
-  }, [search, selectedBrand, selectedSource, selectedCondition]);
+  }, [search, selectedBrand, selectedSource, selectedCondition, vehicles]);
 
   const brands = useMemo(() => ['All', ...BRANDS.sort()], []);
 

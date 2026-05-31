@@ -7,7 +7,7 @@ import {
   Gauge, MapPin, ArrowRight, MessageCircle, X,
   Activity, Palette
 } from 'lucide-react';
-import { MOCK_VEHICLES } from '../data/mockVehicles';
+
 import { supabaseService } from '../lib/supabaseService';
 
 export default function VehicleDetail() {
@@ -26,12 +26,16 @@ export default function VehicleDetail() {
   });
 
   useEffect(() => {
-    const v = MOCK_VEHICLES.find(item => item.id === id);
-    if (v) {
-      setVehicle(v);
-    } else {
-      navigate('/marketplace');
-    }
+    const fetchVehicle = async () => {
+      const vehicles = await supabaseService.getVehicles();
+      const v = vehicles.find((item: any) => item.id === id);
+      if (v) {
+        setVehicle(v);
+      } else {
+        navigate('/marketplace');
+      }
+    };
+    fetchVehicle();
   }, [id, navigate]);
 
   const handleBooking = async (e: React.FormEvent) => {

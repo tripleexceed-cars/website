@@ -1,12 +1,21 @@
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Hero from '../components/home/Hero';
 import VehicleCard from '../components/marketplace/VehicleCard';
 import FloatingWhatsApp from '../components/common/FloatingWhatsApp';
-import { MOCK_VEHICLES } from '../data/mockVehicles';
+import { supabaseService } from '../lib/supabaseService';
 import { Shield, Globe, Anchor, Truck, ArrowRight, Zap } from 'lucide-react';
 
 export default function Home() {
-  const featuredVehicles = MOCK_VEHICLES.slice(0, 3);
+  const [featuredVehicles, setFeaturedVehicles] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchVehicles = async () => {
+      const data = await supabaseService.getVehicles();
+      setFeaturedVehicles(data.slice(0, 3));
+    };
+    fetchVehicles();
+  }, []);
 
   return (
     <div className="bg-brand-black min-h-screen">

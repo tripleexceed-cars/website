@@ -166,11 +166,15 @@ export const supabaseService = {
       };
       
       if (isNew) {
-        await supabase.from('vehicles').insert([dbPayload]);
+        const { error } = await supabase.from('vehicles').insert([dbPayload]);
+        if (error) console.error('Supabase Insert Error:', error);
       } else {
-        await supabase.from('vehicles').update(dbPayload).eq('id', payload.id);
+        const { error } = await supabase.from('vehicles').update(dbPayload).eq('id', payload.id);
+        if (error) console.error('Supabase Update Error:', error);
       }
-    } catch (_) {}
+    } catch (e) {
+      console.error('Supabase Error:', e);
+    }
 
     localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
     return payload;
@@ -182,8 +186,11 @@ export const supabaseService = {
     localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
 
     try {
-      await supabase.from('vehicles').delete().eq('id', id);
-    } catch (_) {}
+      const { error } = await supabase.from('vehicles').delete().eq('id', id);
+      if (error) console.error('Supabase Delete Error:', error);
+    } catch (e) {
+      console.error('Supabase Error:', e);
+    }
   },
 
   // Bookings
