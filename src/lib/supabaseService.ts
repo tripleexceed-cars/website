@@ -419,11 +419,16 @@ export const supabaseService = {
 
     // Robust LocalStorage Fallback
     const local = localStorage.getItem('te_staff_users');
-    if (!local) {
-      localStorage.setItem('te_staff_users', JSON.stringify(DEFAULT_STAFF));
-      return DEFAULT_STAFF;
+    if (local) {
+      try {
+        return JSON.parse(local);
+      } catch (e) {
+        console.error("Corrupted local storage for staff users", e);
+      }
     }
-    return JSON.parse(local);
+    
+    localStorage.setItem('te_staff_users', JSON.stringify(DEFAULT_STAFF));
+    return DEFAULT_STAFF;
   },
 
   async saveStaffUser(staff: any) {
@@ -539,7 +544,7 @@ export const supabaseService = {
 
   async verifyStaffLogin(username: string, passwordAttempt: string) {
     const list = await this.getStaffUsers();
-    const user = list.find((u: any) => u.username.toLowerCase() === username.toLowerCase());
+    const user = list.find((u: any) => u?.username?.toLowerCase() === username.toLowerCase());
     if (!user) return null;
 
     if (user.passwordHash === passwordAttempt || (user.tempPassword && user.tempPassword === passwordAttempt)) {
