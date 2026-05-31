@@ -29,7 +29,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState(2026);
-  const [priceGHS, setPriceGHS] = useState<number | ''>('');
+  const [priceUSD, setPriceUSD] = useState<number | ''>('');
+  const [promoPriceUSD, setPromoPriceUSD] = useState<number | ''>('');
   const [condition, setCondition] = useState('Brand New');
   const [sourceCountry, setSourceCountry] = useState('USA');
   const [mileage, setMileage] = useState<number | ''>(0);
@@ -48,7 +49,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setBrand(vehicle.brand || '');
       setModel(vehicle.model || '');
       setYear(vehicle.year || 2026);
-      setPriceGHS(vehicle.priceGHS || '');
+      setPriceUSD(vehicle.priceUSD || '');
+      setPromoPriceUSD(vehicle.promoPriceUSD || '');
       setCondition(vehicle.condition || 'Brand New');
       setSourceCountry(vehicle.sourceCountry || 'USA');
       setMileage(vehicle.mileage || 0);
@@ -63,7 +65,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setBrand('');
       setModel('');
       setYear(2026);
-      setPriceGHS('');
+      setPriceUSD('');
+      setPromoPriceUSD('');
       setCondition('Brand New');
       setSourceCountry('USA');
       setMileage(0);
@@ -111,7 +114,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
         brand: brand || name.split(' ')[0],
         model: model || name.split(' ').slice(1).join(' '),
         year: Number(year),
-        priceGHS: Number(priceGHS),
+        priceUSD: Number(priceUSD),
+        promoPriceUSD: promoPriceUSD ? Number(promoPriceUSD) : null,
         condition,
         sourceCountry,
         mileage: Number(mileage),
@@ -207,14 +211,25 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Valuation (GHS)</label>
+                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Valuation (USD)</label>
                 <input 
                   type="number" 
                   required
-                  placeholder="1850000" 
-                  value={priceGHS} 
-                  onChange={e => setPriceGHS(Number(e.target.value))}
+                  placeholder="95000" 
+                  value={priceUSD} 
+                  onChange={e => setPriceUSD(Number(e.target.value))}
                   className="w-full bg-brand-white/5 border border-brand-white/5 p-3.5 text-xs text-brand-white focus:border-brand-gold/50 outline-none font-mono"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Promo Price (USD) [Optional]</label>
+                <input 
+                  type="number" 
+                  placeholder="88000" 
+                  value={promoPriceUSD} 
+                  onChange={e => setPromoPriceUSD(e.target.value ? Number(e.target.value) : '')}
+                  className="w-full bg-brand-white/5 border border-brand-gold/30 p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none font-mono"
                 />
               </div>
 

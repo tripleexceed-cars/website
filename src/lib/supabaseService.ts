@@ -61,7 +61,7 @@ const mapInquiry = (i: any) => ({
 const mapBooking = (b: any) => ({
   id: b.id,
   vehicleName: b.vehicle_name,
-  vehiclePrice: b.vehicle_price,
+  vehiclePriceUSD: b.vehicle_price_usd,
   customerName: b.customer_name,
   email: b.email,
   phone: b.phone,
@@ -101,7 +101,8 @@ export const supabaseService = {
       if (!error && data && data.length > 0) {
         return data.map((v: any) => ({
           ...v,
-          priceGHS: v.price_ghs,
+          priceUSD: v.price_usd,
+          promoPriceUSD: v.promo_price_usd,
           sourceCountry: v.source_country,
           fuelType: v.fuel_type,
           engineCapacity: v.engine_capacity,
@@ -127,7 +128,8 @@ export const supabaseService = {
       ...vehicle,
       id: vId,
       images: Array.isArray(vehicle.images) ? vehicle.images : [vehicle.images || 'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=1200'],
-      priceGHS: Number(vehicle.priceGHS) || 0,
+      priceUSD: Number(vehicle.priceUSD) || 0,
+      promoPriceUSD: vehicle.promoPriceUSD ? Number(vehicle.promoPriceUSD) : null,
       year: Number(vehicle.year) || 2026,
       engineCapacity: vehicle.engineCapacity || 'N/A',
       colors: Array.isArray(vehicle.colors) ? vehicle.colors : (vehicle.colors ? [vehicle.colors] : []),
@@ -149,7 +151,8 @@ export const supabaseService = {
         brand: payload.brand,
         model: payload.model,
         year: payload.year,
-        price_ghs: payload.priceGHS,
+        price_usd: payload.priceUSD,
+        promo_price_usd: payload.promoPriceUSD,
         condition: payload.condition,
         source_country: payload.sourceCountry,
         mileage: payload.mileage,
@@ -199,7 +202,7 @@ export const supabaseService = {
       .insert([{
         id: booking.id,
         vehicle_name: booking.vehicleName,
-        vehicle_price: booking.vehiclePrice,
+        vehicle_price_usd: booking.vehiclePriceUSD,
         customer_name: booking.customerName,
         email: booking.email,
         phone: booking.phone,

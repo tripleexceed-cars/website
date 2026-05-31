@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS public.vehicles (
     brand TEXT NOT NULL,
     model TEXT NOT NULL,
     year INTEGER NOT NULL,
-    price_ghs NUMERIC NOT NULL,
+    price_usd NUMERIC NOT NULL,
+    promo_price_usd NUMERIC,
     condition TEXT NOT NULL,
     source_country TEXT NOT NULL,
     mileage NUMERIC NOT NULL,
@@ -53,7 +54,7 @@ CREATE TABLE IF NOT EXISTS public.vehicles (
 CREATE TABLE IF NOT EXISTS public.bookings (
     id TEXT PRIMARY KEY,
     vehicle_name TEXT NOT NULL,
-    vehicle_price NUMERIC NOT NULL,
+    vehicle_price_usd NUMERIC NOT NULL,
     customer_name TEXT NOT NULL,
     email TEXT NOT NULL,
     phone TEXT NOT NULL,

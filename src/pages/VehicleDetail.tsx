@@ -41,7 +41,7 @@ export default function VehicleDetail() {
       await supabaseService.createBooking({
         id: `BK-${Math.floor(Math.random() * 100000)}`,
         vehicleName: vehicle.name,
-        vehiclePrice: vehicle.priceGHS,
+        vehiclePriceUSD: vehicle.promoPriceUSD || vehicle.priceUSD,
         customerName: formData.name,
         email: formData.email,
         phone: formData.phone,
@@ -136,8 +136,20 @@ export default function VehicleDetail() {
               </div>
               
               <div className="space-y-2">
+                {vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0 && (
+                  <span className="inline-block px-3 py-1 bg-brand-gold text-brand-black text-[10px] font-bold tracking-widest uppercase mb-4">
+                    Special Offer
+                  </span>
+                )}
                 <h1 className="text-4xl md:text-5xl font-display font-medium text-brand-white">{vehicle.name}</h1>
-                <p className="text-3xl text-brand-gold font-display font-bold">GH₵ {vehicle.priceGHS.toLocaleString()}</p>
+                {vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0 ? (
+                  <div className="flex items-center gap-4">
+                    <p className="text-2xl text-brand-white/40 line-through font-display font-medium">${vehicle.priceUSD.toLocaleString()}</p>
+                    <p className="text-3xl text-brand-gold font-display font-bold">${vehicle.promoPriceUSD.toLocaleString()}</p>
+                  </div>
+                ) : (
+                  <p className="text-3xl text-brand-gold font-display font-bold">${vehicle.priceUSD.toLocaleString()}</p>
+                )}
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-3 gap-6 py-8 border-y border-brand-white/5">

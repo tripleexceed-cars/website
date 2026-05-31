@@ -375,7 +375,7 @@ export default function Dashboard() {
                   </div>
                   <div className="p-6">
                     <h4 className="text-brand-white font-display font-medium">{vehicle.name}</h4>
-                    <p className="text-[10px] text-brand-gold font-bold uppercase tracking-widest mt-2">GH₵ {vehicle.priceGHS?.toLocaleString()}</p>
+                    <p className="text-[10px] text-brand-gold font-bold uppercase tracking-widest mt-2">${vehicle.priceUSD?.toLocaleString()}</p>
                   </div>
                 </div>
               ))}
@@ -425,7 +425,7 @@ export default function Dashboard() {
                           <p className="text-[10px] text-brand-white/30">{booking.email}</p>
                         </div>
                       </td>
-                      <td className="p-6 text-sm font-display text-brand-gold">GH₵ {booking.vehiclePrice?.toLocaleString()}</td>
+                      <td className="p-6 text-sm font-display text-brand-gold">${booking.vehiclePriceUSD?.toLocaleString()}</td>
                       <td className="p-6">
                         <span className={`px-3 py-1 text-[9px] uppercase tracking-tighter font-bold ${booking.status === 'Confirmed' ? 'bg-green-500/10 text-green-500' : 'bg-brand-gold/10 text-brand-gold'}`}>
                           {booking.status}
@@ -924,25 +924,12 @@ export default function Dashboard() {
                 </div>
 
                 <div className="space-y-6">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs">
-                      <label className="text-brand-gold font-bold uppercase tracking-widest text-[10px]">USD to GHS Benchmark Peg</label>
-                      <span className="text-brand-white font-mono font-bold">1 USD = {exchangeRate} GHS</span>
-                    </div>
-                    <input 
-                      type="number" 
-                      step="0.01" 
-                      value={exchangeRate}
-                      onChange={e => setExchangeRate(Number(e.target.value))}
-                      className="w-full bg-brand-white/5 border border-brand-white/10 p-3.5 text-xs text-brand-white focus:border-brand-gold/50 outline-none font-mono"
-                    />
-                    <p className="text-[10px] text-brand-silver/50">Calculates automated landed import tax valuation across marketplace vehicles.</p>
-                  </div>
+
 
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs">
-                      <label className="text-brand-gold font-bold uppercase tracking-widest text-[10px]">Standard Escrow Inspection Fee (GHS)</label>
-                      <span className="text-brand-white font-mono font-bold">GH₵ {inspectionFee.toLocaleString()}</span>
+                      <label className="text-brand-gold font-bold uppercase tracking-widest text-[10px]">Standard Escrow Inspection Fee (USD)</label>
+                      <span className="text-brand-white font-mono font-bold">${inspectionFee.toLocaleString()}</span>
                     </div>
                     <input 
                       type="number" 
@@ -1122,7 +1109,7 @@ export default function Dashboard() {
                   </div>
                   <div className="space-y-2 bg-brand-white/5 p-4 border-l-2 border-brand-gold">
                     <p className="text-[10px] text-brand-silver uppercase tracking-widest font-bold">Agreed Asset Valuation</p>
-                    <p className="text-brand-gold font-bold text-sm">GH₵ {selectedBooking.vehiclePrice?.toLocaleString()}</p>
+                    <p className="text-brand-gold font-bold text-sm">${selectedBooking.vehiclePriceUSD?.toLocaleString()}</p>
                   </div>
                   <div className="space-y-2 bg-brand-white/5 p-4 border-l-2 border-brand-white/20">
                     <p className="text-[10px] text-brand-silver uppercase tracking-widest font-bold">Client Identity</p>

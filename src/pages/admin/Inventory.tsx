@@ -133,7 +133,16 @@ export default function AdminInventory() {
                       <h3 className="font-display font-medium text-brand-white">{vehicle.name}</h3>
                       <p className="text-[10px] text-brand-white/30 uppercase tracking-widest">{vehicle.id}</p>
                     </div>
-                    <span className="text-brand-gold font-bold">GH₵ {vehicle.priceGHS?.toLocaleString()}</span>
+                    <div className="text-right">
+                      {vehicle.promoPriceUSD ? (
+                        <>
+                          <span className="text-brand-white/40 line-through text-xs mr-2">${vehicle.priceUSD?.toLocaleString()}</span>
+                          <span className="text-brand-gold font-bold">${vehicle.promoPriceUSD?.toLocaleString()}</span>
+                        </>
+                      ) : (
+                        <span className="text-brand-gold font-bold">${vehicle.priceUSD?.toLocaleString()}</span>
+                      )}
+                    </div>
                   </div>
                   
                   <div className="pt-4 border-t border-brand-white/5 flex justify-between items-center">

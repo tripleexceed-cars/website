@@ -8,8 +8,13 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
     <Link to={`/vehicle/${vehicle.id}`} className="block group">
       <div className="luxury-glass overflow-hidden relative">
         {/* Image */}
-        <div className="aspect-[16/10] overflow-hidden relative">
-          <img 
+        <div className="relative aspect-[16/10] overflow-hidden bg-brand-white/5">
+        {vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0 && (
+          <div className="absolute top-4 left-4 z-10 bg-brand-gold text-brand-black px-3 py-1 text-[10px] font-bold tracking-widest uppercase shadow-lg">
+            Special Offer
+          </div>
+        )}
+        <img 
             src={vehicle.images[0]} 
             alt={vehicle.name}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale-[0.3] group-hover:grayscale-0"
@@ -17,7 +22,7 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
           <div className="absolute inset-0 bg-gradient-to-t from-brand-black/80 via-transparent to-transparent" />
           
           {/* Badge */}
-          <div className="absolute top-4 left-4 flex space-x-2">
+          <div className="absolute top-4 right-4 flex space-x-2">
             <span className="px-3 py-1 bg-brand-gold text-white text-[9px] font-bold uppercase tracking-widest shadow-md shadow-red-600/20">
               {vehicle.condition}
             </span>
@@ -34,7 +39,17 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
               <h3 className="text-xl font-display font-medium text-brand-white group-hover:text-brand-gold transition-colors">
                 {vehicle.name}
               </h3>
-              <span className="text-brand-gold font-display font-bold">GH₵ {vehicle.priceGHS.toLocaleString()}</span>
+              <div className="flex flex-col items-end">
+                <span className="text-[10px] text-brand-white/40 uppercase tracking-widest font-bold mb-1">Valuation</span>
+                {vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0 ? (
+                  <div className="flex flex-col items-end">
+                    <span className="text-brand-white/40 line-through text-xs font-display">${vehicle.priceUSD.toLocaleString()}</span>
+                    <span className="text-brand-gold font-display font-bold text-lg">${vehicle.promoPriceUSD.toLocaleString()}</span>
+                  </div>
+                ) : (
+                  <span className="text-brand-gold font-display font-bold text-lg">${vehicle.priceUSD.toLocaleString()}</span>
+                )}
+              </div>
             </div>
             <div className="flex items-center space-x-4 text-brand-silver/40 text-[10px] uppercase tracking-widest font-bold">
               <span>{vehicle.year}</span>
