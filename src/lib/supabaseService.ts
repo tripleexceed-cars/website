@@ -115,8 +115,7 @@ export const supabaseService = {
 
     const local = localStorage.getItem('te_vehicles_db');
     if (!local) {
-      localStorage.setItem('te_vehicles_db', JSON.stringify(MOCK_VEHICLES));
-      return MOCK_VEHICLES;
+      return [];
     }
     return JSON.parse(local);
   },

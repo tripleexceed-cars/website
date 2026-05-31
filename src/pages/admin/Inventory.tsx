@@ -22,9 +22,9 @@ export default function AdminInventory() {
     const fetchVehicles = async () => {
       try {
         const data = await supabaseService.getVehicles();
-        setVehicles(data.length > 0 ? data : MOCK_VEHICLES);
+        setVehicles(data);
       } catch (err) {
-        setVehicles(MOCK_VEHICLES);
+        setVehicles([]);
       } finally {
         setLoading(false);
       }
