@@ -7,7 +7,7 @@
 -- 1. STAFF USERS TABLE (Governance & RBAC)
 CREATE TABLE IF NOT EXISTS public.staff_users (
     id TEXT PRIMARY KEY,
-    email TEXT UNIQUE NOT NULL,
+    username TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('admin', 'manager', 'sales', 'staff')),
     password_hash TEXT NOT NULL,
@@ -18,14 +18,14 @@ CREATE TABLE IF NOT EXISTS public.staff_users (
 );
 
 -- Insert Default Admin & Staff Accounts
-INSERT INTO public.staff_users (id, email, name, role, password_hash, is_first_login, status)
+INSERT INTO public.staff_users (id, username, name, role, password_hash, is_first_login, status)
 VALUES 
-    ('staff-1', 'admin@tripleexceed.com', 'Louis Kemenyo', 'admin', 'admin', false, 'Active'),
-    ('staff-2', 'manager@tripleexceed.com', 'Sarah Mensah', 'manager', 'manager', false, 'Active'),
-    ('staff-3', 'sales@tripleexceed.com', 'David Osei', 'sales', 'sales', false, 'Active'),
-    ('staff-4', 'staff@tripleexceed.com', 'Joshua Kemenyo', 'staff', 'TX-TEMP-2026', true, 'Pending Reset'),
-    ('staff-5', 'tripleexceed@gmail.com', 'System Admin', 'admin', 'admin', false, 'Active')
-ON CONFLICT (email) DO NOTHING;
+    ('staff-1', 'admin', 'Louis Kemenyo', 'admin', 'admin', false, 'Active'),
+    ('staff-2', 'manager', 'Sarah Mensah', 'manager', 'manager', false, 'Active'),
+    ('staff-3', 'sales', 'David Osei', 'sales', 'sales', false, 'Active'),
+    ('staff-4', 'staff', 'Joshua Kemenyo', 'staff', 'TX-TEMP-2026', true, 'Pending Reset'),
+    ('staff-5', 'sysadmin', 'System Admin', 'admin', 'admin', false, 'Active')
+ON CONFLICT (username) DO NOTHING;
 
 
 -- 2. VEHICLES TABLE (Flagship Inventory Registry)

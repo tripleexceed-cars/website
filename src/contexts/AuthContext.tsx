@@ -4,7 +4,8 @@ export type UserRole = 'admin' | 'manager' | 'sales' | 'staff' | 'client';
 
 export interface User {
   id?: string;
-  email: string;
+  username: string;
+  email?: string;
   role: UserRole;
   name?: string;
   isFirstLogin?: boolean;
@@ -36,7 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let newUser: User;
     if (typeof userOrEmail === 'string') {
       newUser = { 
-        email: userOrEmail, 
+        username: userOrEmail, 
+        email: userOrEmail,
         role: roleParam || 'client', 
         name: userOrEmail.split('@')[0] 
       };

@@ -28,7 +28,7 @@ export default function Dashboard() {
   // Staff Modal State
   const [showStaffModal, setShowStaffModal] = useState(false);
   const [staffName, setStaffName] = useState('');
-  const [staffEmail, setStaffEmail] = useState('');
+  const [staffUsername, setStaffUsername] = useState('');
   const [staffRole, setStaffRole] = useState<'admin' | 'manager' | 'sales' | 'staff'>('staff');
   const [staffTempPass, setStaffTempPass] = useState('');
 
@@ -124,7 +124,7 @@ export default function Dashboard() {
     try {
       await supabaseService.saveStaffUser({
         name: staffName,
-        email: staffEmail,
+        username: staffUsername,
         role: staffRole,
         tempPassword: staffTempPass,
         isFirstLogin: true,
@@ -134,8 +134,8 @@ export default function Dashboard() {
       setStaffList(updated);
       setShowStaffModal(false);
       setStaffName('');
-      setStaffEmail('');
-      alert(`Personnel successfully registered.\nEmail: ${staffEmail}\nTemporary Key: ${staffTempPass}`);
+      setStaffUsername('');
+      alert(`Personnel successfully registered.\nUsername: ${staffUsername}\nTemporary Key: ${staffTempPass}`);
     } catch (err) {
       alert('Failed to register personnel endpoint');
     }
@@ -677,13 +677,13 @@ export default function Dashboard() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Official Email</label>
+                      <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Username</label>
                       <input 
-                        type="email"
+                        type="text"
                         required
-                        value={staffEmail}
-                        onChange={e => setStaffEmail(e.target.value)}
-                        placeholder="identity@tripleexceed.com"
+                        value={staffUsername}
+                        onChange={e => setStaffUsername(e.target.value)}
+                        placeholder="username"
                         className="w-full bg-brand-white/5 border border-brand-white/5 p-3 text-xs text-brand-white focus:border-brand-gold/50 outline-none"
                       />
                     </div>
@@ -747,7 +747,7 @@ export default function Dashboard() {
                     <tr key={member.id} className="group hover:bg-brand-white/5 transition-colors">
                       <td className="p-6 font-display font-medium text-brand-white">{member.name}</td>
                       <td className="p-6">
-                        <span className="text-xs text-brand-white/80 font-mono">{member.email}</span>
+                        <span className="text-xs text-brand-white/80 font-mono">{member.username}</span>
                       </td>
                       <td className="p-6">
                         <span className={`px-3 py-1 text-[9px] uppercase tracking-wider font-bold border rounded-none ${

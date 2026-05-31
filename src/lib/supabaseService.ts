@@ -314,7 +314,7 @@ export const supabaseService = {
     const DEFAULT_STAFF = [
       {
         id: 'staff-1',
-        email: 'admin@tripleexceed.com',
+        username: 'admin',
         name: 'Louis Kemenyo',
         role: 'admin',
         passwordHash: 'admin',
@@ -324,7 +324,7 @@ export const supabaseService = {
       },
       {
         id: 'staff-2',
-        email: 'manager@tripleexceed.com',
+        username: 'manager',
         name: 'Sarah Mensah',
         role: 'manager',
         passwordHash: 'manager',
@@ -334,7 +334,7 @@ export const supabaseService = {
       },
       {
         id: 'staff-3',
-        email: 'sales@tripleexceed.com',
+        username: 'sales',
         name: 'David Osei',
         role: 'sales',
         passwordHash: 'sales',
@@ -344,7 +344,7 @@ export const supabaseService = {
       },
       {
         id: 'staff-4',
-        email: 'staff@tripleexceed.com',
+        username: 'staff',
         name: 'Joshua Kemenyo',
         role: 'staff',
         tempPassword: 'TX-TEMP-2026',
@@ -361,7 +361,7 @@ export const supabaseService = {
       if (!error && data && data.length > 0) {
         return data.map(u => ({
           id: u.id,
-          email: u.email,
+          username: u.username,
           name: u.name,
           role: u.role,
           tempPassword: u.temp_password,
@@ -390,7 +390,7 @@ export const supabaseService = {
     const staffId = staff.id || `staff-${Date.now()}`;
     const payload = {
       id: staffId,
-      email: staff.email.toLowerCase(),
+      username: staff.username.toLowerCase(),
       name: staff.name,
       role: staff.role,
       tempPassword: staff.tempPassword,
@@ -411,7 +411,7 @@ export const supabaseService = {
       if (isNew) {
         await supabase.from('staff_users').insert([{
           id: payload.id,
-          email: payload.email,
+          username: payload.username,
           name: payload.name,
           role: payload.role,
           temp_password: payload.tempPassword,
@@ -422,7 +422,7 @@ export const supabaseService = {
         }]);
       } else {
         await supabase.from('staff_users').update({
-          email: payload.email,
+          username: payload.username,
           name: payload.name,
           role: payload.role,
           temp_password: payload.tempPassword,
@@ -495,9 +495,9 @@ export const supabaseService = {
     return updatedUser;
   },
 
-  async verifyStaffLogin(email: string, passwordAttempt: string) {
+  async verifyStaffLogin(username: string, passwordAttempt: string) {
     const list = await this.getStaffUsers();
-    const user = list.find((u: any) => u.email.toLowerCase() === email.toLowerCase());
+    const user = list.find((u: any) => u.username.toLowerCase() === username.toLowerCase());
     if (!user) return null;
 
     if (user.passwordHash === passwordAttempt || (user.tempPassword && user.tempPassword === passwordAttempt)) {

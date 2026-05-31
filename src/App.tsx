@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
@@ -18,36 +18,45 @@ import Contact from './pages/Contact';
 import Track from './pages/Track';
 import NetworkStatus from './components/common/NetworkStatus';
 
+function AppContent() {
+  const location = useLocation();
+  const isAuthPage = location.pathname.includes('/login') || location.pathname.includes('/signup');
+
+  return (
+    <div className={`relative ${isAuthPage ? 'h-screen overflow-hidden' : 'min-h-screen flex flex-col'}`}>
+      <NetworkStatus />
+      {!isAuthPage && <Navbar />}
+      <main className={isAuthPage ? 'h-full' : 'flex-grow'}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/services" element={<Services />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/track" element={<Track />} />
+          <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/vehicle/:id" element={<VehicleDetail />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/client/login" element={<Login />} />
+          <Route path="/admin/login" element={<Login />} />
+          <Route path="/client/signup" element={<Signup />} />
+          <Route path="/admin/inventory" element={<AdminInventory />} />
+          <Route path="/privacy" element={<Legal />} />
+          <Route path="/terms" element={<Legal />} />
+          <Route path="/cookies" element={<Legal />} />
+        </Routes>
+      </main>
+      {!isAuthPage && <Footer />}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <Router>
       <AuthProvider>
-        <div className="relative min-h-screen">
-          <NetworkStatus />
-          <Navbar />
-          <main>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/how-it-works" element={<HowItWorks />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/faq" element={<FAQ />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/track" element={<Track />} />
-              <Route path="/marketplace" element={<Marketplace />} />
-              <Route path="/vehicle/:id" element={<VehicleDetail />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/client/login" element={<Login />} />
-              <Route path="/admin/login" element={<Login />} />
-              <Route path="/client/signup" element={<Signup />} />
-              <Route path="/admin/inventory" element={<AdminInventory />} />
-              <Route path="/privacy" element={<Legal />} />
-              <Route path="/terms" element={<Legal />} />
-              <Route path="/cookies" element={<Legal />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
+        <AppContent />
       </AuthProvider>
     </Router>
   );
