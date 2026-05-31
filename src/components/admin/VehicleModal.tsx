@@ -361,36 +361,43 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
 
               <div className="space-y-2 md:col-span-2">
                 <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Asset Images (Max 6)</label>
-                <div className="flex flex-col gap-4">
-                  {imageUrls.length < 6 && (
-                    <label className="cursor-pointer border-2 border-dashed border-brand-white/10 hover:border-brand-gold/50 p-6 text-center rounded-xl bg-brand-white/5 transition-colors group block">
-                      <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
-                      <div className="flex flex-col items-center gap-2">
-                        <ImageIcon size={28} className="text-brand-gold group-hover:scale-110 transition-transform" />
-                        <span className="text-xs text-brand-white font-bold uppercase tracking-widest">Browse Local Device</span>
-                        <span className="text-[10px] text-brand-silver">Supports PNG, JPG, WEBP (up to 5MB). Select multiple files.</span>
-                      </div>
-                    </label>
-                  )}
-                  {imageUrls.length > 0 && (
-                    <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-                      {imageUrls.map((url, idx) => (
-                        <div key={idx} className="aspect-square rounded-xl overflow-hidden border border-brand-gold/30 flex-shrink-0 relative group">
-                          <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button 
-                              type="button" 
-                              onClick={() => removeImage(idx)} 
-                              className="text-red-500 hover:text-red-400 p-2"
-                            >
-                              <X size={20} />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
+                
+                {imageUrls.length === 0 ? (
+                  <label className="cursor-pointer border-2 border-dashed border-brand-white/10 hover:border-brand-gold/50 p-6 text-center rounded-xl bg-brand-white/5 transition-colors group block">
+                    <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
+                    <div className="flex flex-col items-center gap-2">
+                      <ImageIcon size={28} className="text-brand-gold group-hover:scale-110 transition-transform" />
+                      <span className="text-xs text-brand-white font-bold uppercase tracking-widest">Browse Local Device</span>
+                      <span className="text-[10px] text-brand-silver">Supports PNG, JPG, WEBP (up to 5MB). You can select multiple files.</span>
                     </div>
-                  )}
-                </div>
+                  </label>
+                ) : (
+                  <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
+                    {imageUrls.map((url, idx) => (
+                      <div key={idx} className="aspect-square rounded-xl overflow-hidden border border-brand-gold/30 flex-shrink-0 relative group">
+                        <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button 
+                            type="button" 
+                            onClick={() => removeImage(idx)} 
+                            className="text-red-500 hover:text-red-400 p-2"
+                          >
+                            <X size={20} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    {imageUrls.length < 6 && (
+                      <label className="aspect-square rounded-xl border-2 border-dashed border-brand-white/10 hover:border-brand-gold/50 flex flex-col items-center justify-center cursor-pointer transition-colors bg-brand-white/5 group relative">
+                        <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
+                        <div className="w-10 h-10 rounded-full border border-brand-gold/30 flex items-center justify-center group-hover:bg-brand-gold/10 transition-colors">
+                          <span className="text-brand-gold text-2xl font-light mb-1">+</span>
+                        </div>
+                        <span className="text-[9px] uppercase tracking-widest text-brand-white/50 mt-2 font-bold">Add Photo</span>
+                      </label>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2 md:col-span-2">
