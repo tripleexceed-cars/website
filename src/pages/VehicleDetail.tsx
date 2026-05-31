@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronLeft, ChevronRight, Shield, Globe, 
   CheckCircle2, Info, Package, Calendar, Fuel, 
-  Gauge, MapPin, ArrowRight, MessageCircle, X
+  Gauge, MapPin, ArrowRight, MessageCircle, X,
+  Activity, Palette
 } from 'lucide-react';
 import { MOCK_VEHICLES } from '../data/mockVehicles';
 import { supabaseService } from '../lib/supabaseService';
@@ -139,11 +140,13 @@ export default function VehicleDetail() {
                 <p className="text-3xl text-brand-gold font-display font-bold">GH₵ {vehicle.priceGHS.toLocaleString()}</p>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-8 border-y border-brand-white/5">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-6 py-8 border-y border-brand-white/5">
                 {[
                   { icon: Calendar, label: 'Year', value: vehicle.year },
                   { icon: Gauge, label: 'Mileage', value: `${vehicle.mileage.toLocaleString()} KM` },
-                  { icon: Fuel, label: 'Fuel', value: vehicle.fuelType },
+                  { icon: Fuel, label: 'Propulsion', value: vehicle.fuelType },
+                  { icon: Activity, label: 'Engine Capacity', value: vehicle.engineCapacity || 'N/A' },
+                  { icon: Palette, label: 'Color', value: vehicle.colors ? vehicle.colors[0] : 'N/A' },
                   { icon: MapPin, label: 'Origin', value: vehicle.sourceCountry }
                 ].map((spec, i) => (
                   <div key={i} className="space-y-1">

@@ -98,7 +98,17 @@ export const supabaseService = {
         .from('vehicles')
         .select('*')
         .order('created_at', { ascending: false });
-      if (!error && data && data.length > 0) return data;
+      if (!error && data && data.length > 0) {
+        return data.map((v: any) => ({
+          ...v,
+          priceGHS: v.price_ghs,
+          sourceCountry: v.source_country,
+          fuelType: v.fuel_type,
+          engineCapacity: v.engine_capacity,
+          colors: v.colors || [],
+          selectedFeatures: v.features || []
+        }));
+      }
     } catch (_) {}
 
     const local = localStorage.getItem('te_vehicles_db');
@@ -119,6 +129,9 @@ export const supabaseService = {
       images: Array.isArray(vehicle.images) ? vehicle.images : [vehicle.images || 'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=1200'],
       priceGHS: Number(vehicle.priceGHS) || 0,
       year: Number(vehicle.year) || 2026,
+      engineCapacity: vehicle.engineCapacity || 'N/A',
+      colors: Array.isArray(vehicle.colors) ? vehicle.colors : (vehicle.colors ? [vehicle.colors] : []),
+      selectedFeatures: Array.isArray(vehicle.selectedFeatures) ? vehicle.selectedFeatures : [],
       created_at: vehicle.created_at || new Date().toISOString()
     };
 
@@ -130,10 +143,29 @@ export const supabaseService = {
     }
 
     try {
+      const dbPayload = {
+        id: payload.id,
+        name: payload.name,
+        brand: payload.brand,
+        model: payload.model,
+        year: payload.year,
+        price_ghs: payload.priceGHS,
+        condition: payload.condition,
+        source_country: payload.sourceCountry,
+        mileage: payload.mileage,
+        fuel_type: payload.fuelType,
+        engine_capacity: payload.engineCapacity,
+        colors: payload.colors,
+        features: payload.selectedFeatures,
+        description: payload.description,
+        images: payload.images,
+        created_at: payload.created_at
+      };
+      
       if (isNew) {
-        await supabase.from('vehicles').insert([payload]);
+        await supabase.from('vehicles').insert([dbPayload]);
       } else {
-        await supabase.from('vehicles').update(payload).eq('id', payload.id);
+        await supabase.from('vehicles').update(dbPayload).eq('id', payload.id);
       }
     } catch (_) {}
 

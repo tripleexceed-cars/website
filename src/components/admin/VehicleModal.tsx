@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Package, DollarSign, Image as ImageIcon, FileText } from 'lucide-react';
+import { X, Package, DollarSign, Image as ImageIcon, FileText, Check } from 'lucide-react';
 
 interface VehicleModalProps {
   isOpen: boolean;
@@ -9,19 +9,38 @@ interface VehicleModalProps {
   vehicle?: any | null;
 }
 
+const PREDEFINED_FEATURES = [
+  'Autopilot / Advanced ADAS',
+  'Panoramic Roof',
+  'Massage Seats',
+  'Night Vision',
+  'Burmester Audio',
+  'Float Mode',
+  'Tank Turn',
+  'Active Suspension',
+  'Bespoke Interior',
+  'Armored Specs',
+  'Carbon Fiber Trim',
+  'Rear Entertainment System'
+];
+
 export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: VehicleModalProps) {
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState(2026);
-  const [priceGHS, setPriceGHS] = useState(0);
+  const [priceGHS, setPriceGHS] = useState<number | ''>('');
   const [condition, setCondition] = useState('Brand New');
   const [sourceCountry, setSourceCountry] = useState('USA');
-  const [mileage, setMileage] = useState(0);
-  const [fuelType, setFuelType] = useState('Electric');
+  const [mileage, setMileage] = useState<number | ''>(0);
+  const [fuelType, setFuelType] = useState('Pure Electric (EV)');
+  const [engineCapacity, setEngineCapacity] = useState('');
+  const [color, setColor] = useState('');
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showFeaturesDropdown, setShowFeaturesDropdown] = useState(false);
 
   useEffect(() => {
     if (vehicle) {
@@ -29,11 +48,14 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setBrand(vehicle.brand || '');
       setModel(vehicle.model || '');
       setYear(vehicle.year || 2026);
-      setPriceGHS(vehicle.priceGHS || 0);
+      setPriceGHS(vehicle.priceGHS || '');
       setCondition(vehicle.condition || 'Brand New');
       setSourceCountry(vehicle.sourceCountry || 'USA');
       setMileage(vehicle.mileage || 0);
-      setFuelType(vehicle.fuelType || 'Electric');
+      setFuelType(vehicle.fuelType || 'Pure Electric (EV)');
+      setEngineCapacity(vehicle.engineCapacity || '');
+      setColor(vehicle.colors ? vehicle.colors[0] : '');
+      setSelectedFeatures(vehicle.selectedFeatures || []);
       setDescription(vehicle.description || '');
       setImageUrl(vehicle.images?.[0] || '');
     } else {
@@ -45,7 +67,10 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setCondition('Brand New');
       setSourceCountry('USA');
       setMileage(0);
-      setFuelType('Electric');
+      setFuelType('Pure Electric (EV)');
+      setEngineCapacity('');
+      setColor('');
+      setSelectedFeatures([]);
       setDescription('');
       setImageUrl('');
     }
@@ -68,6 +93,14 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
     }
   };
 
+  const toggleFeature = (feature: string) => {
+    if (selectedFeatures.includes(feature)) {
+      setSelectedFeatures(selectedFeatures.filter(f => f !== feature));
+    } else {
+      setSelectedFeatures([...selectedFeatures, feature]);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -83,6 +116,9 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
         sourceCountry,
         mileage: Number(mileage),
         fuelType,
+        engineCapacity: engineCapacity || 'N/A',
+        colors: color ? [color] : [],
+        selectedFeatures,
         description,
         images: [imageUrl || 'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=1200']
       });
@@ -121,7 +157,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6 max-h-[70vh] overflow-y-auto pr-2">
+          <form onSubmit={handleSubmit} className="space-y-6 max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2 md:col-span-2">
                 <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Display Name</label>
@@ -215,10 +251,22 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                   onChange={e => setFuelType(e.target.value)}
                   className="w-full bg-[#151515] border border-brand-white/5 p-3.5 text-xs text-brand-white focus:border-brand-gold/50 outline-none uppercase tracking-wider"
                 >
-                  <option value="Electric">Pure Electric (EV)</option>
-                  <option value="Hybrid">PHEV / Hybrid</option>
-                  <option value="Gasoline">High-Output V8 / V12</option>
+                  <option value="Pure Electric (EV)">Pure Electric (EV)</option>
+                  <option value="Petrol">Petrol</option>
+                  <option value="Diesel">Diesel</option>
+                  <option value="High-Output V8 / V12">High-Output V8 / V12</option>
                 </select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Engine Capacity / Liters</label>
+                <input 
+                  type="text" 
+                  placeholder="e.g. 2.0L Turbo" 
+                  value={engineCapacity} 
+                  onChange={e => setEngineCapacity(e.target.value)}
+                  className="w-full bg-brand-white/5 border border-brand-white/5 p-3.5 text-xs text-brand-white focus:border-brand-gold/50 outline-none font-mono"
+                />
               </div>
 
               <div className="space-y-2">
@@ -229,6 +277,57 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                   onChange={e => setMileage(Number(e.target.value))}
                   className="w-full bg-brand-white/5 border border-brand-white/5 p-3.5 text-xs text-brand-white focus:border-brand-gold/50 outline-none font-mono"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Color</label>
+                <input 
+                  type="text" 
+                  placeholder="e.g. Obsidian Black" 
+                  value={color} 
+                  onChange={e => setColor(e.target.value)}
+                  className="w-full bg-brand-white/5 border border-brand-white/5 p-3.5 text-xs text-brand-white focus:border-brand-gold/50 outline-none font-mono"
+                />
+              </div>
+
+              <div className="space-y-2 md:col-span-2 relative">
+                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Key Functionalities</label>
+                <div 
+                  className="w-full bg-brand-white/5 border border-brand-white/5 p-3.5 text-xs text-brand-white focus:border-brand-gold/50 outline-none cursor-pointer flex justify-between items-center"
+                  onClick={() => setShowFeaturesDropdown(!showFeaturesDropdown)}
+                >
+                  <span className={selectedFeatures.length === 0 ? 'text-brand-white/40' : ''}>
+                    {selectedFeatures.length > 0 ? `${selectedFeatures.length} capabilities selected` : 'Select key functionalities...'}
+                  </span>
+                </div>
+                {showFeaturesDropdown && (
+                  <div className="absolute z-10 w-full mt-1 bg-[#1a1a1a] border border-brand-gold/30 shadow-2xl max-h-48 overflow-y-auto">
+                    {PREDEFINED_FEATURES.map((feature) => (
+                      <div 
+                        key={feature} 
+                        className="flex items-center px-4 py-3 hover:bg-brand-white/5 cursor-pointer"
+                        onClick={() => toggleFeature(feature)}
+                      >
+                        <div className={`w-4 h-4 mr-3 border flex items-center justify-center transition-colors ${selectedFeatures.includes(feature) ? 'bg-brand-gold border-brand-gold text-brand-black' : 'border-brand-white/20'}`}>
+                          {selectedFeatures.includes(feature) && <Check size={12} />}
+                        </div>
+                        <span className="text-xs text-brand-white/80">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {selectedFeatures.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {selectedFeatures.map(f => (
+                      <div key={f} className="px-3 py-1 bg-brand-white/10 text-[9px] uppercase tracking-widest text-brand-gold font-bold rounded-full flex items-center gap-2">
+                        {f}
+                        <button type="button" onClick={() => toggleFeature(f)} className="hover:text-brand-white">
+                          <X size={10} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2 md:col-span-2">

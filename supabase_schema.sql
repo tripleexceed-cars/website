@@ -40,6 +40,9 @@ CREATE TABLE IF NOT EXISTS public.vehicles (
     source_country TEXT NOT NULL,
     mileage NUMERIC NOT NULL,
     fuel_type TEXT NOT NULL,
+    engine_capacity TEXT,
+    colors TEXT[] DEFAULT '{}',
+    features TEXT[] DEFAULT '{}',
     description TEXT,
     images TEXT[] NOT NULL DEFAULT '{}',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
