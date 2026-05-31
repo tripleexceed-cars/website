@@ -39,7 +39,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
   const [color, setColor] = useState('');
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [description, setDescription] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [showFeaturesDropdown, setShowFeaturesDropdown] = useState(false);
 
@@ -59,7 +59,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setColor(vehicle.colors ? vehicle.colors[0] : '');
       setSelectedFeatures(vehicle.selectedFeatures || []);
       setDescription(vehicle.description || '');
-      setImageUrl(vehicle.images?.[0] || '');
+      setImageUrls(vehicle.images || []);
     } else {
       setName('');
       setBrand('');
@@ -75,25 +75,39 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setColor('');
       setSelectedFeatures([]);
       setDescription('');
-      setImageUrl('');
+      setImageUrls([]);
     }
   }, [vehicle, isOpen]);
 
   if (!isOpen) return null;
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    if (imageUrls.length + files.length > 6) {
+      alert('You can only upload up to 6 images.');
+      return;
+    }
+
+    files.forEach(file => {
       if (file.size > 5 * 1024 * 1024) {
-        alert('File size exceeds 5MB limit.');
+        alert(`File ${file.name} exceeds 5MB limit.`);
         return;
       }
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImageUrl(reader.result as string);
+        setImageUrls(prev => {
+          if (prev.length >= 6) return prev;
+          return [...prev, reader.result as string];
+        });
       };
       reader.readAsDataURL(file);
-    }
+    });
+  };
+
+  const removeImage = (indexToRemove: number) => {
+    setImageUrls(prev => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   const toggleFeature = (feature: string) => {
@@ -124,7 +138,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
         colors: color ? [color] : [],
         selectedFeatures,
         description,
-        images: [imageUrl || 'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=1200']
+        images: imageUrls.length > 0 ? imageUrls : ['https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=1200']
       });
       onClose();
     } catch (err) {
@@ -346,28 +360,34 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Asset Image (Select from Device)</label>
-                <div className="flex items-center gap-4">
-                  <label className="cursor-pointer flex-1 border-2 border-dashed border-brand-white/10 hover:border-brand-gold/50 p-6 text-center rounded-xl bg-brand-white/5 transition-colors group block">
-                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-                    <div className="flex flex-col items-center gap-2">
-                      <ImageIcon size={28} className="text-brand-gold group-hover:scale-110 transition-transform" />
-                      <span className="text-xs text-brand-white font-bold uppercase tracking-widest">Browse Local Device</span>
-                      <span className="text-[10px] text-brand-silver">Supports PNG, JPG, WEBP (up to 5MB)</span>
-                    </div>
-                  </label>
-                  {imageUrl && (
-                    <div className="w-28 h-28 rounded-xl overflow-hidden border border-brand-gold/30 flex-shrink-0 relative group">
-                      <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button 
-                          type="button" 
-                          onClick={() => setImageUrl('')} 
-                          className="text-red-500 font-bold text-xs uppercase tracking-widest p-2"
-                        >
-                          Clear
-                        </button>
+                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Asset Images (Max 6)</label>
+                <div className="flex flex-col gap-4">
+                  {imageUrls.length < 6 && (
+                    <label className="cursor-pointer border-2 border-dashed border-brand-white/10 hover:border-brand-gold/50 p-6 text-center rounded-xl bg-brand-white/5 transition-colors group block">
+                      <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
+                      <div className="flex flex-col items-center gap-2">
+                        <ImageIcon size={28} className="text-brand-gold group-hover:scale-110 transition-transform" />
+                        <span className="text-xs text-brand-white font-bold uppercase tracking-widest">Browse Local Device</span>
+                        <span className="text-[10px] text-brand-silver">Supports PNG, JPG, WEBP (up to 5MB). Select multiple files.</span>
                       </div>
+                    </label>
+                  )}
+                  {imageUrls.length > 0 && (
+                    <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
+                      {imageUrls.map((url, idx) => (
+                        <div key={idx} className="aspect-square rounded-xl overflow-hidden border border-brand-gold/30 flex-shrink-0 relative group">
+                          <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button 
+                              type="button" 
+                              onClick={() => removeImage(idx)} 
+                              className="text-red-500 hover:text-red-400 p-2"
+                            >
+                              <X size={20} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
