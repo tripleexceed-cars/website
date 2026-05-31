@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabaseService } from '../../lib/supabaseService';
 import { X, Package, DollarSign, Image as ImageIcon, FileText, Check } from 'lucide-react';
 
 interface VehicleModalProps {
@@ -42,6 +43,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
   const [description, setDescription] = useState('');
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [showFeaturesDropdown, setShowFeaturesDropdown] = useState(false);
 
   useEffect(() => {
@@ -84,29 +86,41 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
 
   if (!isOpen) return null;
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+    const files: File[] = Array.from(e.target.files);
+    if (!files.length) return;
 
     if (imageUrls.length + files.length > 6) {
       alert('You can only upload up to 6 images.');
       return;
     }
 
-    files.forEach(file => {
-      if (file.size > 5 * 1024 * 1024) {
-        alert(`File ${file.name} exceeds 5MB limit.`);
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImageUrls(prev => {
-          if (prev.length >= 6) return prev;
-          return [...prev, reader.result as string];
-        });
-      };
-      reader.readAsDataURL(file);
-    });
+    setIsUploading(true);
+
+    try {
+      const uploadedUrls = await Promise.all(
+        files.map(async (file) => {
+          if (file.size > 5 * 1024 * 1024) {
+            alert(`File ${file.name} exceeds 5MB limit.`);
+            return null;
+          }
+          return await supabaseService.uploadImage(file);
+        })
+      );
+
+      const validUrls = uploadedUrls.filter(url => url !== null) as string[];
+      
+      setImageUrls(prev => {
+        const newUrls = [...prev, ...validUrls];
+        return newUrls.slice(0, 6);
+      });
+    } catch (err) {
+      console.error(err);
+      alert('Failed to upload image. Please check your internet connection or file size.');
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const removeImage = (indexToRemove: number) => {
@@ -123,6 +137,10 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploading) {
+      alert('Please wait for images to finish uploading.');
+      return;
+    }
     setLoading(true);
     try {
       await onSave({
@@ -379,13 +397,22 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                 <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Asset Images (Max 6)</label>
                 
                 {imageUrls.length === 0 ? (
-                  <label className="cursor-pointer border-2 border-dashed border-brand-white/10 hover:border-brand-gold/50 p-6 text-center rounded-xl bg-brand-white/5 transition-colors group block">
-                    <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
-                    <div className="flex flex-col items-center gap-2">
-                      <ImageIcon size={28} className="text-brand-gold group-hover:scale-110 transition-transform" />
-                      <span className="text-xs text-brand-white font-bold uppercase tracking-widest">Browse Local Device</span>
-                      <span className="text-[10px] text-brand-silver">Supports PNG, JPG, WEBP (up to 5MB). You can select multiple files.</span>
-                    </div>
+                  <label className="cursor-pointer border-2 border-dashed border-brand-white/10 hover:border-brand-gold/50 p-6 text-center rounded-xl bg-brand-white/5 transition-colors group block relative">
+                    {isUploading ? (
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-8 h-8 border-2 border-brand-gold border-t-transparent animate-spin rounded-full" />
+                        <span className="text-xs text-brand-gold font-bold uppercase tracking-widest">Uploading...</span>
+                      </div>
+                    ) : (
+                      <>
+                        <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" disabled={isUploading} />
+                        <div className="flex flex-col items-center gap-2">
+                          <ImageIcon size={28} className="text-brand-gold group-hover:scale-110 transition-transform" />
+                          <span className="text-xs text-brand-white font-bold uppercase tracking-widest">Browse Local Device</span>
+                          <span className="text-[10px] text-brand-silver">Supports PNG, JPG, WEBP (up to 5MB). You can select multiple files.</span>
+                        </div>
+                      </>
+                    )}
                   </label>
                 ) : (
                   <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
@@ -405,11 +432,17 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                     ))}
                     {imageUrls.length < 6 && (
                       <label className="aspect-square rounded-xl border-2 border-dashed border-brand-white/10 hover:border-brand-gold/50 flex flex-col items-center justify-center cursor-pointer transition-colors bg-brand-white/5 group relative">
-                        <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
-                        <div className="w-10 h-10 rounded-full border border-brand-gold/30 flex items-center justify-center group-hover:bg-brand-gold/10 transition-colors">
-                          <span className="text-brand-gold text-2xl font-light mb-1">+</span>
-                        </div>
-                        <span className="text-[9px] uppercase tracking-widest text-brand-white/50 mt-2 font-bold">Add Photo</span>
+                        {isUploading ? (
+                          <div className="w-6 h-6 border-2 border-brand-gold border-t-transparent animate-spin rounded-full" />
+                        ) : (
+                          <>
+                            <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" disabled={isUploading} />
+                            <div className="w-10 h-10 rounded-full border border-brand-gold/30 flex items-center justify-center group-hover:bg-brand-gold/10 transition-colors">
+                              <span className="text-brand-gold text-2xl font-light mb-1">+</span>
+                            </div>
+                            <span className="text-[9px] uppercase tracking-widest text-brand-white/50 mt-2 font-bold">Add Photo</span>
+                          </>
+                        )}
                       </label>
                     )}
                   </div>

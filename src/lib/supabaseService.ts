@@ -107,7 +107,7 @@ export const supabaseService = {
         .select('*')
         .order('created_at', { ascending: false });
       if (!error && data) {
-        return data.map((v: any) => ({
+        const mappedData = data.map((v: any) => ({
           ...v,
           priceUSD: v.price_usd,
           promoPriceUSD: v.promo_price_usd,
@@ -192,6 +192,31 @@ export const supabaseService = {
     vehiclesCache = updatedList;
     localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
     return payload;
+  },
+
+  async uploadImage(file: File): Promise<string> {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      const { error: uploadError, data } = await supabase.storage
+        .from('vehicles')
+        .upload(filePath, file);
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from('vehicles')
+        .getPublicUrl(filePath);
+
+      return publicUrlData.publicUrl;
+    } catch (error) {
+      console.error('Error uploading image: ', error);
+      throw error;
+    }
   },
 
   async deleteVehicle(id: string) {
