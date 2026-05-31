@@ -47,8 +47,9 @@ export default function Login() {
         await login(staffUser);
         navigate('/dashboard');
       }
-    } catch (err) {
-      alert('Authentication protocol failed');
+    } catch (err: any) {
+      console.error("Login Error:", err);
+      alert(`Authentication protocol failed: ${err.message || 'Unknown error'}`);
     } finally {
       setLoading(false);
     }
