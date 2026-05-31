@@ -1,12 +1,16 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Search, ArrowRight } from 'lucide-react';
+import { Menu, X, Search, ArrowRight, ShoppingBag } from 'lucide-react';
 import { NAVIGATION } from '../../constants';
+import { useFavorites } from '../../contexts/FavoritesContext';
+import FavoritesDrawer from './FavoritesDrawer';
 
 export default function Navbar() {
+  const { favorites } = useFavorites();
   const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
@@ -68,6 +72,17 @@ export default function Navbar() {
             className="text-brand-silver hover:text-brand-white transition-colors"
           >
             <Search size={18} />
+          </button>
+          <button
+            onClick={() => setIsFavoritesOpen(true)}
+            className="text-brand-white hover:text-brand-gold transition-colors p-2 relative"
+          >
+            <ShoppingBag size={20} />
+            {favorites.length > 0 && (
+              <span className="absolute top-0 right-0 bg-brand-gold text-brand-black text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center translate-x-1 -translate-y-1">
+                {favorites.length}
+              </span>
+            )}
           </button>
         </div>
 
@@ -160,6 +175,11 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Favorites Drawer */}
+      <FavoritesDrawer 
+        isOpen={isFavoritesOpen} 
+        onClose={() => setIsFavoritesOpen(false)} 
+      />
     </nav>
   );
 }

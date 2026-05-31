@@ -90,9 +90,17 @@ const mapCustomer = (c: any) => ({
   joinedAt: c.created_at
 });
 
+let vehiclesCache: any[] | null = null;
+let lastFetchTime = 0;
+
 export const supabaseService = {
   // Vehicles
-  async getVehicles() {
+  async getVehicles(force = false) {
+    // Return cached data immediately if it's less than 5 minutes old and we're not forcing a refresh
+    if (!force && vehiclesCache && Date.now() - lastFetchTime < 300000) {
+      return vehiclesCache;
+    }
+
     try {
       const { data, error } = await supabase
         .from('vehicles')
@@ -110,6 +118,9 @@ export const supabaseService = {
           selectedFeatures: v.features || [],
           availabilityStatus: v.availability_status || 'Available'
         }));
+        vehiclesCache = mappedData;
+        lastFetchTime = Date.now();
+        return mappedData;
       }
     } catch (_) {}
 
@@ -178,6 +189,7 @@ export const supabaseService = {
       console.error('Supabase Error:', e);
     }
 
+    vehiclesCache = updatedList;
     localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
     return payload;
   },
@@ -185,6 +197,7 @@ export const supabaseService = {
   async deleteVehicle(id: string) {
     const list = await this.getVehicles();
     const updatedList = list.filter((v: any) => v.id !== id);
+    vehiclesCache = updatedList;
     localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
 
     try {

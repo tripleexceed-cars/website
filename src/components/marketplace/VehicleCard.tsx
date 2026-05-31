@@ -1,9 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Shield, ArrowRight, MapPin } from 'lucide-react';
+import { Shield, ArrowRight, MapPin, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useFavorites } from '../../contexts/FavoritesContext';
 
 export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key }) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const favored = isFavorite(vehicle.id);
+  
   return (
     <Link to={`/vehicle/${vehicle.id}`} className="block group">
       <div className="luxury-glass overflow-hidden relative">
@@ -28,6 +32,12 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
           
           {/* Badge */}
           <div className="absolute top-4 right-4 flex space-x-2">
+            <button 
+              onClick={(e) => { e.preventDefault(); toggleFavorite(vehicle.id); }}
+              className="px-2 py-1 bg-black/80 backdrop-blur-md border border-brand-gold/20 flex items-center justify-center shadow-md hover:bg-brand-gold/20 transition-colors"
+            >
+              <Heart size={14} className={favored ? "fill-brand-gold text-brand-gold" : "text-brand-gold"} />
+            </button>
             <span className="px-3 py-1 bg-brand-gold text-white text-[9px] font-bold uppercase tracking-widest shadow-md shadow-red-600/20">
               {vehicle.condition}
             </span>

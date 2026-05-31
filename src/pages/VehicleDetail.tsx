@@ -5,10 +5,11 @@ import {
   ChevronLeft, ChevronRight, Shield, Globe, 
   CheckCircle2, Info, Package, Calendar, Fuel, 
   Gauge, MapPin, ArrowRight, MessageCircle, X,
-  Activity, Palette
+  Activity, Palette, Heart
 } from 'lucide-react';
 
 import { supabaseService } from '../lib/supabaseService';
+import { useFavorites } from '../contexts/FavoritesContext';
 
 export default function VehicleDetail() {
   const { id } = useParams();
@@ -18,6 +19,7 @@ export default function VehicleDetail() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -232,6 +234,14 @@ export default function VehicleDetail() {
                     <MessageCircle size={18} />
                     WhatsApp
                   </a>
+                  <button
+                    onClick={() => toggleFavorite(vehicle.id)}
+                    className="btn-premium px-8 flex items-center justify-center gap-3"
+                    title={isFavorite(vehicle.id) ? "Remove from Favorites" : "Add to Favorites"}
+                  >
+                    <Heart size={18} className={isFavorite(vehicle.id) ? "fill-brand-gold text-brand-gold" : ""} />
+                    {isFavorite(vehicle.id) ? "Saved" : "Save"}
+                  </button>
                 </>
               )}
             </div>
