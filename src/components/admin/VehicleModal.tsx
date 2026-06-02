@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabaseService } from '../../lib/supabaseService';
+import { compressImage } from '../../utils/imageCompression';
 import { X, Package, DollarSign, Image as ImageIcon, FileText, Check } from 'lucide-react';
 
 interface VehicleModalProps {
@@ -101,11 +102,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
     try {
       const uploadedUrls = await Promise.all(
         files.map(async (file) => {
-          if (file.size > 5 * 1024 * 1024) {
-            alert(`File ${file.name} exceeds 5MB limit.`);
-            return null;
-          }
-          return await supabaseService.uploadImage(file);
+          const compressedFile = await compressImage(file);
+          return await supabaseService.uploadImage(compressedFile);
         })
       );
 
