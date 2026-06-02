@@ -37,8 +37,9 @@ export default function AdminInventory() {
       try {
         await supabaseService.deleteVehicle(id);
         setVehicles(prev => prev.filter(v => v.id !== id));
-      } catch (err) {
-        alert('Delete failed');
+      } catch (err: any) {
+        console.error(err);
+        alert(`Delete failed: ${err?.message || err}`);
       }
     }
   };
@@ -112,7 +113,7 @@ export default function AdminInventory() {
                 <div className="aspect-[16/10] overflow-hidden relative">
                   <img src={vehicle.images[0]} alt={vehicle.name} className="w-full h-full object-cover grayscale" />
                   <div className="absolute inset-0 bg-brand-black/40 group-hover:bg-transparent transition-all" />
-                  <div className="absolute top-4 right-4 flex gap-2">
+                  <div className="absolute top-4 right-4 flex gap-2 z-10">
                     <button 
                       onClick={() => { setSelectedVehicle(vehicle); setIsModalOpen(true); }}
                       className="p-2 bg-brand-black/80 backdrop-blur-md text-brand-gold hover:bg-brand-gold hover:text-black transition-all"

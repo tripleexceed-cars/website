@@ -235,9 +235,13 @@ export const supabaseService = {
 
     try {
       const { error } = await supabase.from('vehicles').delete().eq('id', id);
-      if (error) console.error('Supabase Delete Error:', error);
+      if (error) {
+        console.error('Supabase Delete Error:', error);
+        throw error;
+      }
     } catch (e) {
       console.error('Supabase Error:', e);
+      throw e;
     }
   },
 
