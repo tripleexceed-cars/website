@@ -198,7 +198,11 @@ export const supabaseService = {
     }
 
     vehiclesCache = updatedList;
-    localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
+    try {
+      localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
+    } catch (err) {
+      console.warn('LocalStorage quota exceeded, skipping local cache update', err);
+    }
     return payload;
   },
 
@@ -243,7 +247,11 @@ export const supabaseService = {
       const list = await this.getVehicles();
       const updatedList = list.filter((v: any) => v.id !== id);
       vehiclesCache = updatedList;
-      localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
+      try {
+        localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
+      } catch (err) {
+        console.warn('LocalStorage quota exceeded, skipping local cache update', err);
+      }
     } catch (e) {
       console.error('Supabase Error:', e);
       throw e;
