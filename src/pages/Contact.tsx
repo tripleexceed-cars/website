@@ -49,7 +49,7 @@ export default function Contact() {
               Our team of luxury automotive experts is available 24/7 to assist with your custom sourcing and global acquisition requirements.
             </p>
           </div>
-          
+
           <div className="space-y-8">
             <div className="flex items-center gap-6">
               <div className="w-12 h-12 bg-brand-gold/10 flex items-center justify-center text-brand-gold">
@@ -67,6 +67,8 @@ export default function Contact() {
               <div>
                 <p className="text-[10px] uppercase tracking-widest text-brand-white/30 font-bold">Secure Line</p>
                 <p className="text-brand-white">+233 243 145 384</p>
+                <p className="text-brand-white">+233 546 422 998</p>
+                <p className="text-brand-white">+233 547 586 943</p>
               </div>
             </div>
             <div className="flex items-center gap-6">
@@ -82,7 +84,7 @@ export default function Contact() {
         </div>
 
         {submitted ? (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="luxury-glass p-12 text-center space-y-6 flex flex-col items-center justify-center border border-brand-gold/30"
@@ -94,7 +96,7 @@ export default function Contact() {
             <p className="text-xs text-brand-silver/80 max-w-md uppercase tracking-widest leading-relaxed">
               Your inquiry has been successfully logged directly into our administrative command core. A senior procurement specialist will contact you via your secure line shortly.
             </p>
-            <button 
+            <button
               onClick={() => {
                 setSubmitted(false);
                 setName('');
@@ -111,33 +113,33 @@ export default function Contact() {
           <form onSubmit={handleSubmit} className="luxury-glass p-10 space-y-6 relative border border-brand-white/10">
             <div className="space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Identity (Full Name)</label>
-              <input 
-                type="text" 
+              <input
+                type="text"
                 required
                 value={name}
                 onChange={e => setName(e.target.value)}
-                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-medium focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20" 
-                placeholder="Lord Osei Danquah" 
+                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-medium focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20"
+                placeholder="Lord Osei Danquah"
               />
             </div>
 
             <div className="space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Email Account</label>
-              <input 
-                type="email" 
+              <input
+                type="email"
                 required
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-mono focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20" 
-                placeholder="identity@danquahgroup.com" 
+                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-mono focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20"
+                placeholder="identity@danquahgroup.com"
               />
             </div>
 
             <div className="space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Phone Number (With Country Code)</label>
               <div className="flex gap-3">
-                <select 
-                  value={countryCode} 
+                <select
+                  value={countryCode}
                   onChange={e => setCountryCode(e.target.value)}
                   className="w-28 bg-[#151515] border border-brand-white/10 py-4 px-3 text-xs font-mono focus:outline-none focus:border-brand-gold/50 text-brand-gold font-bold"
                 >
@@ -149,20 +151,20 @@ export default function Contact() {
                   <option value="+234">+234 (NG)</option>
                   <option value="+27">+27 (ZA)</option>
                 </select>
-                <input 
-                  type="tel" 
+                <input
+                  type="tel"
                   required
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="flex-1 bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-mono focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20" 
-                  placeholder="24 458 1923" 
+                  className="flex-1 bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-mono focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20"
+                  placeholder="24 458 1923"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Inquiry Classification</label>
-              <select 
+              <select
                 value={inquiryType}
                 onChange={e => setInquiryType(e.target.value)}
                 className="w-full bg-[#151515] border border-brand-white/10 py-4 px-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 text-brand-white"
@@ -176,18 +178,18 @@ export default function Contact() {
 
             <div className="space-y-2">
               <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Message Specification</label>
-              <textarea 
-                rows={5} 
+              <textarea
+                rows={5}
                 required
                 value={message}
                 onChange={e => setMessage(e.target.value)}
-                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-medium focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20" 
+                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-medium focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20"
                 placeholder="Specify precise make, model year, or bespoke delivery preferences..."
               />
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={loading}
               className="w-full btn-premium-filled py-4 flex items-center justify-center gap-3 font-bold text-xs uppercase tracking-widest"
             >

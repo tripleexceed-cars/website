@@ -31,9 +31,9 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-8">
             <Link to="/" className="flex flex-col items-start justify-center group pt-1">
-              <img 
-                src="/images/logo-racing.png" 
-                alt="Triple Exceed Racing Logo" 
+              <img
+                src="/images/logo-racing.png"
+                alt="Triple Exceed Racing Logo"
                 className="w-36 h-12 object-contain invert brightness-0 group-hover:scale-110 transition-transform duration-500 drop-shadow-[0_0_10px_rgba(255,255,255,0.4)] -mb-2.5 -ml-2"
               />
               <span className="text-2xl font-black tracking-tighter uppercase text-brand-white group-hover:text-red-600 transition-colors duration-300 relative z-10">
@@ -72,9 +72,13 @@ export default function Footer() {
                 <MapPin size={18} className="text-brand-gold mt-1 flex-shrink-0" />
                 <span className="text-sm text-brand-silver/60 leading-relaxed">Tema Community 25,<br />Accra. Ghana</span>
               </li>
-              <li className="flex items-center space-x-4">
-                <Phone size={18} className="text-brand-gold" />
-                <span className="text-sm text-brand-silver/60">+233 243 145 384</span>
+              <li className="flex items-start space-x-4">
+                <Phone size={18} className="text-brand-gold mt-1 flex-shrink-0" />
+                <div className="flex flex-col space-y-1">
+                  <span className="text-sm text-brand-silver/60">+233 243 145 384</span>
+                  <span className="text-sm text-brand-silver/60">+233 546 422 998</span>
+                  <span className="text-sm text-brand-silver/60">+233 547 586 943</span>
+                </div>
               </li>
               <li className="flex items-center space-x-4">
                 <Mail size={18} className="text-brand-gold" />
@@ -86,7 +90,7 @@ export default function Footer() {
           {/* Newsletter/Action */}
           <div className="space-y-8">
             <h4 className="text-xs uppercase tracking-[0.4em] font-bold text-brand-gold">Elevate Your Fleet</h4>
-            <button 
+            <button
               onClick={() => openServiceModal('General Inquiry')}
               className="w-full btn-premium-filled"
             >
@@ -117,10 +121,10 @@ export default function Footer() {
           <span className="text-brand-gold font-bold">Surgically Crafted by Zerivon Tech</span>
         </div>
         <div className="flex items-center gap-6">
-          <a 
-            href="https://wa.me/233243145384" 
-            target="_blank" 
-            rel="noopener noreferrer" 
+          <a
+            href="https://wa.me/233243145384"
+            target="_blank"
+            rel="noopener noreferrer"
             className="group relative flex items-center gap-3 bg-green-500/10 border border-green-500/20 px-4 py-2 hover:bg-green-500/20 transition-all"
           >
             <div className="relative">
@@ -147,34 +151,34 @@ export default function Footer() {
             <form className="space-y-6" onSubmit={handleWhatsAppInquiry}>
               <div className="space-y-2">
                 <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Full Name</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   className="w-full bg-brand-white/5 border border-brand-white/5 py-4 px-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 transition-all"
                   placeholder="Your Name"
                   value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Email Address</label>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   required
                   className="w-full bg-brand-white/5 border border-brand-white/5 py-4 px-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 transition-all"
                   placeholder="Your Email"
                   value={formData.email}
-                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Additional Details</label>
-                <textarea 
+                <textarea
                   rows={4}
                   className="w-full bg-brand-white/5 border border-brand-white/5 py-4 px-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 transition-all"
                   placeholder="How can we assist you?"
                   value={formData.details}
-                  onChange={(e) => setFormData({...formData, details: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, details: e.target.value })}
                 />
               </div>
               <button type="submit" className="w-full btn-premium-filled py-4 flex items-center justify-center gap-3">
