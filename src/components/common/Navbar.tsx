@@ -86,13 +86,32 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Toggle */}
-        <button
-          className="lg:hidden text-brand-white hover:text-brand-gold transition-colors"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
+        {/* Mobile Toggle and Actions */}
+        <div className="flex lg:hidden items-center space-x-4">
+          <button
+            onClick={() => setIsSearchOpen(true)}
+            className="text-brand-white hover:text-brand-gold transition-colors p-2"
+          >
+            <Search size={20} />
+          </button>
+          <button
+            onClick={() => setIsFavoritesOpen(true)}
+            className="text-brand-white hover:text-brand-gold transition-colors p-2 relative"
+          >
+            <ShoppingBag size={20} />
+            {favorites.length > 0 && (
+              <span className="absolute top-0 right-0 bg-brand-gold text-brand-black text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center translate-x-1 -translate-y-1">
+                {favorites.length}
+              </span>
+            )}
+          </button>
+          <button
+            className="text-brand-white hover:text-brand-gold transition-colors p-2"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
+        </div>
       </div>
 
       {/* Search Overlay */}
