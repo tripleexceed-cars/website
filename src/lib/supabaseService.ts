@@ -228,17 +228,22 @@ export const supabaseService = {
   },
 
   async deleteVehicle(id: string) {
-    const list = await this.getVehicles();
-    const updatedList = list.filter((v: any) => v.id !== id);
-    vehiclesCache = updatedList;
-    localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
-
     try {
-      const { error } = await supabase.from('vehicles').delete().eq('id', id);
+      const { data, error } = await supabase.from('vehicles').delete().eq('id', id).select();
+      
       if (error) {
         console.error('Supabase Delete Error:', error);
         throw error;
       }
+      
+      if (!data || data.length === 0) {
+        throw new Error("Database refused deletion. This usually means your Supabase Table lacks a 'Delete' Policy (RLS). Please check your Supabase Dashboard policies.");
+      }
+
+      const list = await this.getVehicles();
+      const updatedList = list.filter((v: any) => v.id !== id);
+      vehiclesCache = updatedList;
+      localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
     } catch (e) {
       console.error('Supabase Error:', e);
       throw e;
