@@ -163,8 +163,9 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
         images: imageUrls.length > 0 ? imageUrls : ['https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=1200']
       });
       onClose();
-    } catch (err) {
-      alert('Failed to save asset protocol');
+    } catch (err: any) {
+      console.error(err);
+      alert(`Failed to save asset protocol: ${err?.message || err}`);
     } finally {
       setLoading(false);
     }
