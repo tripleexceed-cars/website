@@ -31,12 +31,14 @@ function ScrollToTop() {
 function AppContent() {
   const location = useLocation();
   const isAuthPage = location.pathname.includes('/login') || location.pathname.includes('/signup');
+  const isDashboard = location.pathname.startsWith('/dashboard');
+  const chromeless = isAuthPage || isDashboard;
 
   return (
     <div className={`relative ${isAuthPage ? 'h-screen overflow-hidden' : 'min-h-screen flex flex-col'}`}>
       <ScrollToTop />
       <NetworkStatus />
-      {!isAuthPage && <Navbar />}
+      {!chromeless && <Navbar />}
       <main className={isAuthPage ? 'h-full' : 'flex-grow'}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -58,7 +60,7 @@ function AppContent() {
           <Route path="/cookies" element={<Legal />} />
         </Routes>
       </main>
-      {!isAuthPage && <Footer />}
+      {!chromeless && <Footer />}
     </div>
   );
 }

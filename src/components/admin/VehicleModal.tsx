@@ -163,7 +163,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       onClose();
     } catch (err: any) {
       console.error(err);
-      alert(`Failed to save asset protocol: ${err?.message || err}`);
+      alert(`Could not save the vehicle: ${err?.message || err}`);
     } finally {
       setLoading(false);
     }
@@ -171,109 +171,109 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900 overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm sm:items-center">
         <motion.div 
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          initial={{ opacity: 0, scale: 0.97, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="luxury-glass p-8 max-w-2xl w-full relative border border-brand-gold my-8 space-y-6"
+          exit={{ opacity: 0, scale: 0.97, y: 16 }}
+          className="my-8 w-full max-w-2xl rounded-2xl border border-line bg-white shadow-xl"
         >
-          <div className="flex justify-between items-center pb-4 border-b border-line">
-            <div className="space-y-1">
-              <div className="flex items-center space-x-2">
-                <span className="w-4 h-[1px] bg-brand-gold" />
-                <span className="text-brand-gold uppercase tracking-[0.12em] text-[9px] font-bold">Asset Registry</span>
-              </div>
-              <h3 className="text-2xl font-display font-medium text-brand-white">
-                {vehicle ? 'Modify Fleet Asset' : 'Onboard New Asset'}
+          <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+            <div>
+              <h3 className="text-lg font-semibold text-brand-white">
+                {vehicle ? 'Edit vehicle' : 'Add vehicle'}
               </h3>
+              <p className="mt-0.5 text-sm text-brand-silver">
+                {vehicle ? 'Update the listing details shown on the marketplace.' : 'Create a listing for the marketplace.'}
+              </p>
             </div>
             <button 
               onClick={onClose}
-              className="p-2 text-brand-silver hover:text-brand-white transition-colors"
+              className="rounded-lg p-2 text-brand-silver transition-colors hover:bg-slate-100 hover:text-brand-white"
+              aria-label="Close"
             >
-              <X size={20} />
+              <X size={18} />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6 max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleSubmit} className="custom-scrollbar max-h-[70vh] space-y-5 overflow-y-auto px-6 py-5">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2 md:col-span-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Display Name</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Display Name</label>
                 <input 
                   type="text" 
                   required
                   placeholder="e.g. Rolls-Royce Spectre" 
                   value={name} 
                   onChange={e => setName(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none uppercase tracking-wider"
+                  className="input-soft"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Brand</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Brand</label>
                 <input 
                   type="text" 
                   required
                   placeholder="e.g. Rolls-Royce" 
                   value={brand} 
                   onChange={e => setBrand(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none"
+                  className="input-soft"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Model</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Model</label>
                 <input 
                   type="text" 
                   required
                   placeholder="e.g. Spectre" 
                   value={model} 
                   onChange={e => setModel(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none"
+                  className="input-soft"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Model Year</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Model Year</label>
                 <input 
                   type="number" 
                   required
                   value={year} 
                   onChange={e => setYear(Number(e.target.value))}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none font-mono"
+                  className="input-soft font-mono"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Valuation (USD)</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Valuation (USD)</label>
                 <input 
                   type="number" 
                   required
                   placeholder="95000" 
                   value={priceUSD} 
                   onChange={e => setPriceUSD(Number(e.target.value))}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none font-mono"
+                  className="input-soft font-mono"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Promo Price (USD) [Optional]</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Promo Price (USD) [Optional]</label>
                 <input 
                   type="number" 
                   placeholder="88000" 
                   value={promoPriceUSD} 
                   onChange={e => setPromoPriceUSD(e.target.value ? Number(e.target.value) : '')}
-                  className="w-full bg-surface-dark border border-brand-gold p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none font-mono"
+                  className="input-soft font-mono"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Condition</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Condition</label>
                 <select 
                   value={condition} 
                   onChange={e => setCondition(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none uppercase tracking-wider"
+                  className="input-soft"
                 >
                   <option value="Brand New">Brand New</option>
                   <option value="Pristine Used">Pristine Used</option>
@@ -282,11 +282,11 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Availability Status</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Availability Status</label>
                 <select 
                   value={availabilityStatus} 
                   onChange={e => setAvailabilityStatus(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none uppercase tracking-wider"
+                  className="input-soft"
                 >
                   <option value="Available">Available</option>
                   <option value="Sold">Sold</option>
@@ -294,11 +294,11 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Global Hub Source</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Global Hub Source</label>
                 <select 
                   value={sourceCountry} 
                   onChange={e => setSourceCountry(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none uppercase tracking-wider"
+                  className="input-soft"
                 >
                   <option value="USA">USA / Houston Hub</option>
                   <option value="China">China / Shenzhen Hub</option>
@@ -307,11 +307,11 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Propulsion Type</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Propulsion Type</label>
                 <select 
                   value={fuelType} 
                   onChange={e => setFuelType(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none uppercase tracking-wider"
+                  className="input-soft"
                 >
                   <option value="Pure Electric (EV)">Pure Electric (EV)</option>
                   <option value="Petrol">Petrol</option>
@@ -321,41 +321,41 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Engine Capacity / Liters</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Engine Capacity / Liters</label>
                 <input 
                   type="text" 
                   placeholder="e.g. 2.0L Turbo" 
                   value={engineCapacity} 
                   onChange={e => setEngineCapacity(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none font-mono"
+                  className="input-soft font-mono"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Mileage (KM)</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Mileage (KM)</label>
                 <input 
                   type="number" 
                   value={mileage} 
                   onChange={e => setMileage(Number(e.target.value))}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none font-mono"
+                  className="input-soft font-mono"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Color</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Color</label>
                 <input 
                   type="text" 
                   placeholder="e.g. Obsidian Black" 
                   value={color} 
                   onChange={e => setColor(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none font-mono"
+                  className="input-soft font-mono"
                 />
               </div>
 
               <div className="space-y-2 md:col-span-2 relative">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Key Functionalities</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Key Functionalities</label>
                 <div 
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none cursor-pointer flex justify-between items-center"
+                  className="input-soft cursor-pointer flex justify-between items-center"
                   onClick={() => setShowFeaturesDropdown(!showFeaturesDropdown)}
                 >
                   <span className={selectedFeatures.length === 0 ? 'text-brand-silver' : ''}>
@@ -363,17 +363,17 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                   </span>
                 </div>
                 {showFeaturesDropdown && (
-                  <div className="absolute z-10 w-full mt-1 bg-surface-dark border border-brand-gold max-h-48 overflow-y-auto">
+                  <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-line bg-white shadow-lg">
                     {PREDEFINED_FEATURES.map((feature) => (
                       <div 
                         key={feature} 
-                        className="flex items-center px-4 py-3 hover:bg-surface-dark cursor-pointer"
+                        className="flex cursor-pointer items-center px-4 py-2.5 hover:bg-slate-50"
                         onClick={() => toggleFeature(feature)}
                       >
-                        <div className={`w-4 h-4 mr-3 border flex items-center justify-center transition-colors ${selectedFeatures.includes(feature) ? 'bg-brand-gold border-brand-gold text-brand-black' : 'border-line'}`}>
+                        <div className={`mr-3 flex h-4 w-4 items-center justify-center rounded border transition-colors ${selectedFeatures.includes(feature) ? 'border-brand-gold bg-brand-gold text-white' : 'border-line-strong'}`}>
                           {selectedFeatures.includes(feature) && <Check size={12} />}
                         </div>
-                        <span className="text-xs text-brand-silver">{feature}</span>
+                        <span className="text-sm text-brand-white">{feature}</span>
                       </div>
                     ))}
                   </div>
@@ -381,7 +381,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                 {selectedFeatures.length > 0 && (
                   <div className="flex flex-wrap gap-2 pt-2">
                     {selectedFeatures.map(f => (
-                      <div key={f} className="px-3 py-1 bg-surface-dark text-[9px] uppercase tracking-wider text-brand-gold font-bold rounded-full flex items-center gap-2">
+                      <div key={f} className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-brand-gold">
                         {f}
                         <button type="button" onClick={() => toggleFeature(f)} className="hover:text-brand-white">
                           <X size={10} />
@@ -393,22 +393,22 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Asset Images (Max 6)</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Asset Images (Max 6)</label>
                 
                 {imageUrls.length === 0 ? (
-                  <label className="cursor-pointer border-2 border-dashed border-line hover:border-brand-gold p-6 text-center rounded-xl bg-surface-dark transition-colors group block relative">
+                  <label className="group relative block cursor-pointer rounded-xl border-2 border-dashed border-line bg-slate-50 p-6 text-center transition-colors hover:border-brand-gold">
                     {isUploading ? (
                       <div className="flex flex-col items-center gap-2">
                         <div className="w-8 h-8 border-2 border-brand-gold border-t-transparent animate-spin rounded-full" />
-                        <span className="text-xs text-brand-gold font-bold uppercase tracking-wider">Uploading...</span>
+                        <span className="text-sm font-medium text-brand-gold">Uploading…</span>
                       </div>
                     ) : (
                       <>
                         <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" disabled={isUploading} />
                         <div className="flex flex-col items-center gap-2">
                           <ImageIcon size={28} className="text-brand-gold group-hover:scale-110 transition-transform" />
-                          <span className="text-xs text-brand-white font-bold uppercase tracking-wider">Browse Local Device</span>
-                          <span className="text-[10px] text-brand-silver">Supports PNG, JPG, WEBP (up to 5MB). You can select multiple files.</span>
+                          <span className="text-sm font-medium text-brand-white">Upload images</span>
+                          <span className="text-xs text-brand-silver">PNG, JPG or WEBP up to 5MB. You can select multiple files.</span>
                         </div>
                       </>
                     )}
@@ -418,11 +418,11 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                     {imageUrls.map((url, idx) => (
                       <div key={idx} className="aspect-square rounded-xl overflow-hidden border border-brand-gold flex-shrink-0 relative group">
                         <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-brand-black flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute inset-0 flex items-center justify-center bg-slate-900/50 opacity-0 transition-opacity group-hover:opacity-100">
                           <button 
                             type="button" 
                             onClick={() => removeImage(idx)} 
-                            className="text-red-600 hover:text-red-600 p-2"
+                            className="rounded-lg bg-white p-2 text-rose-600 shadow-sm transition-colors hover:bg-white"
                           >
                             <X size={20} />
                           </button>
@@ -430,7 +430,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                       </div>
                     ))}
                     {imageUrls.length < 6 && (
-                      <label className="aspect-square rounded-xl border-2 border-dashed border-line hover:border-brand-gold flex flex-col items-center justify-center cursor-pointer transition-colors bg-surface-dark group relative">
+                      <label className="group relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-slate-50 transition-colors hover:border-brand-gold">
                         {isUploading ? (
                           <div className="w-6 h-6 border-2 border-brand-gold border-t-transparent animate-spin rounded-full" />
                         ) : (
@@ -439,7 +439,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                             <div className="w-10 h-10 rounded-full border border-brand-gold flex items-center justify-center group-hover:bg-gold-tint transition-colors">
                               <span className="text-brand-gold text-2xl font-light mb-1">+</span>
                             </div>
-                            <span className="text-[9px] uppercase tracking-wider text-brand-silver mt-2 font-bold">Add Photo</span>
+                            <span className="mt-2 text-[11px] font-medium text-brand-silver">Add photo</span>
                           </>
                         )}
                       </label>
@@ -449,31 +449,31 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Executive Summary / Description</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Executive Summary / Description</label>
                 <textarea 
                   rows={3} 
                   placeholder="Engineering specifications and bespoke features..."
                   value={description} 
                   onChange={e => setDescription(e.target.value)}
-                  className="w-full bg-surface-dark border border-line p-3.5 text-xs text-brand-white focus:border-brand-gold outline-none"
+                  className="input-soft"
                 />
               </div>
             </div>
 
-            <div className="flex gap-4 pt-6 border-t border-line">
+            <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
               <button 
                 type="button" 
                 onClick={onClose}
-                className="flex-1 py-4 border border-line text-brand-silver text-xs uppercase tracking-wider font-bold hover:border-line transition-colors"
+                className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
               >
-                Abort
+                Cancel
               </button>
               <button 
                 type="submit" 
                 disabled={loading}
-                className="flex-1 btn-premium-filled py-4 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="btn-premium-filled"
               >
-                {loading ? 'Executing...' : (vehicle ? 'Update Fleet Asset' : 'Commit New Asset')}
+                {loading ? 'Saving…' : (vehicle ? 'Save changes' : 'Add vehicle')}
               </button>
             </div>
           </form>
