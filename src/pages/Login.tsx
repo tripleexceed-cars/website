@@ -79,14 +79,10 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-brand-black flex">
-      {/* Left Column: Hero Showcase */}
+      {/* Left Column: Branding Hero */}
       <div className="hidden lg:flex w-1/2 relative overflow-hidden bg-brand-black items-end pb-16 pl-16">
         <div className="absolute inset-0">
-          <img 
-            src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&q=80&w=2000" 
-            alt="Luxury Automobile" 
-            className="w-full h-full object-cover scale-105 hover:scale-100 transition-transform duration-[20s] ease-out"
-          />
+          {/* Brand showcase area - kept minimal */}
         </div>
         
         <div className="relative z-10 w-full max-w-xl border border-line bg-brand-black p-8 md:p-10">
@@ -110,12 +106,9 @@ export default function Login() {
           </motion.div>
         </div>
       </div>
-
+      
       {/* Right Column: Authentication Interface */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 relative">
-        <div className="absolute inset-0 overflow-hidden lg:hidden pointer-events-none">
-        </div>
-
         <motion.div 
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -145,10 +138,10 @@ export default function Login() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 onSubmit={handlePasswordReset} 
-                className="luxury-glass p-8 space-y-6 relative overflow-hidden group"
+                className="p-8 space-y-6 relative overflow-hidden"
               >
                 
-                <div className="p-4 bg-gold-tint border border-brand-gold mb-6">
+                <div className="mb-6">
                   <p className="text-brand-gold text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
                     <Lock size={12} /> Security Protocol
                   </p>
@@ -160,81 +153,67 @@ export default function Login() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">New Permanent Key</label>
-                    <div className="relative group/input">
-                      <Key className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within/input:text-brand-gold transition-colors" size={16} />
+                    <div className="relative input-wrapper">
+                      <Key className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver" size={16} />
                       <input 
                         type={showNewPassword ? "text" : "password"} 
                         required
-                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-surface-dark transition-all text-brand-white"
+                        className="w-full bg-brand-matte border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-brand-matte transition-all text-brand-white"
                         placeholder="••••••••"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                       />
-                      <button 
-                        type="button" 
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-silver hover:text-brand-gold transition-colors p-1"
-                      >
-                        {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                      </button>
                     </div>
                   </div>
 
                   <div className="space-y-2">
                     <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Confirm Permanent Key</label>
-                    <div className="relative group/input">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within/input:text-brand-gold transition-colors" size={16} />
+                    <div className="relative input-wrapper">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver" size={16} />
                       <input 
                         type={showConfirmPassword ? "text" : "password"} 
                         required
-                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-surface-dark transition-all text-brand-white"
+                        className="w-full bg-brand-matte border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-brand-matte transition-all text-brand-white"
                         placeholder="••••••••"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                       />
-                      <button 
-                        type="button" 
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-silver hover:text-brand-gold transition-colors p-1"
-                      >
-                        {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                      </button>
                     </div>
                   </div>
                 </div>
-
+              
                 <button 
                   type="submit" 
                   disabled={loading}
-                  className="w-full btn-premium-filled py-4 flex items-center justify-center gap-3 group/btn mt-2"
+                  className="w-full py-4 rounded-lg bg-brand-gold text-white text-sm font-semibold transition-colors hover:bg-brand-gold-light disabled:bg-surface-dark disabled:text-brand-silver disabled:pointer-events-none flex items-center justify-center gap-3"
                 >
                   {loading ? 'Establishing Key...' : (
                     <>
                       <span>Activate Permanent Key</span>
-                      <ArrowRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
+                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </>
                   )}
                 </button>
               </motion.form>
             ) : (
-              <motion.form 
+              <motion-form 
                 key="login-form"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 onSubmit={handleSubmit} 
-                className="luxury-glass p-8 space-y-6 relative overflow-hidden group"
+                className="p-8 space-y-6 relative overflow-hidden"
               >
                 
                 <div className="space-y-5">
                   <div className="space-y-2">
                     <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Username</label>
-                    <div className="relative group/input">
-                      <User className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within/input:text-brand-gold transition-colors" size={16} />
+                    <div className="input-wrapper">
+                      <User className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver" size={16} />
                       <input 
                         type="text" 
                         required
-                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-4 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-surface-dark transition-all text-brand-white"
+                        className="w-full bg-brand-matte border border-line py-3.5 pl-12 pr-4 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-brand-matte transition-all text-brand-white"
                         placeholder="identity_str"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
@@ -247,40 +226,33 @@ export default function Login() {
                       <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Access Key</label>
                       <a href="#" className="text-[9px] text-brand-silver hover:text-brand-gold transition-colors uppercase tracking-wider font-bold">Forgot Key?</a>
                     </div>
-                    <div className="relative group/input">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within/input:text-brand-gold transition-colors" size={16} />
+                    <div className="input-wrapper">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver" size={16} />
                       <input 
                         type={showPassword ? "text" : "password"} 
                         required
-                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-surface-dark transition-all text-brand-white"
+                        className="w-full bg-brand-matte border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-brand-matte transition-all text-brand-white"
                         placeholder="••••••••"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                       />
-                      <button 
-                        type="button" 
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-silver hover:text-brand-gold transition-colors p-1"
-                      >
-                        {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                      </button>
                     </div>
                   </div>
                 </div>
-
+              
                 <button 
                   type="submit" 
                   disabled={loading}
-                  className="w-full btn-premium-filled py-4 flex items-center justify-center gap-3 group/btn mt-2"
+                  className="w-full py-4 rounded-lg bg-brand-gold text-white text-sm font-semibold transition-colors hover:bg-brand-gold-light disabled:bg-surface-dark disabled:text-brand-silver disabled:pointer-events-none flex items-center justify-center gap-3"
                 >
                   {loading ? 'Authenticating...' : (
                     <>
                       <span>Establish Connection</span>
-                      <ArrowRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
+                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </>
                   )}
                 </button>
-              </motion.form>
+              </motion-form>
             )}
           </AnimatePresence>
 

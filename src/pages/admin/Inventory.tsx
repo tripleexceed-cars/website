@@ -99,13 +99,15 @@ export default function AdminInventory() {
             <h1 className="text-4xl font-display font-medium">Fleet Inventory</h1>
           </div>
 
-          <button 
-            onClick={() => { setSelectedVehicle(null); setIsModalOpen(true); }}
-            className="btn-premium-filled py-3 px-8 flex items-center gap-3"
-          >
-            <Plus size={18} />
-            Add Asset
-          </button>
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => { setSelectedVehicle(null); setIsModalOpen(true); }}
+              className="btn-premium-filled py-3 px-8 flex items-center gap-3"
+            >
+              <Plus size={18} />
+              Add Asset
+            </button>
+          </div>
         </div>
 
         {hasLegacyImages && (
@@ -133,7 +135,7 @@ export default function AdminInventory() {
         )}
 
         {(migrating || migrationResult) && (
-          <div className="mb-8 rounded-xl border border-line bg-surface-dark px-5 py-4 text-sm text-brand-silver">
+          <div className="mb-8 rounded-xl border border-line bg-brand-matte px-5 py-4 text-sm text-brand-silver">
             {migrating && migrationProgress
               ? `Moving ${migrationProgress.current} of ${migrationProgress.total}: ${migrationProgress.name}`
               : migrationResult}
@@ -141,25 +143,26 @@ export default function AdminInventory() {
         )}
 
         {/* Controls */}
-        <div className="luxury-glass p-6 mb-8 flex flex-col md:flex-row gap-6">
-          <div className="flex-1 relative group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within:text-brand-gold transition-colors" size={18} />
-            <input 
-              type="text" 
-              placeholder="Search by model or VIN..."
-              className="w-full bg-surface-dark border border-line py-3 pl-12 pr-4 text-xs tracking-wider uppercase focus:outline-none focus:border-brand-gold transition-all text-brand-white"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          
-          <div className="flex gap-4">
-            <button className="px-6 bg-surface-dark border border-line text-[10px] uppercase tracking-wider font-bold text-brand-silver hover:text-brand-gold transition-all flex items-center gap-2">
-              <Filter size={14} /> Filter
-            </button>
-            <div className="flex bg-surface-dark p-1 border border-line">
-              <button className="p-2 bg-brand-gold text-brand-black"><LayoutGrid size={16} /></button>
-              <button className="p-2 text-brand-silver"><ListIcon size={16} /></button>
+        <div className="p-6 mb-8 border border-line bg-brand-matte">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <Search className="text-brand-silver text-sm" size={16} />
+              <input 
+                type="text" 
+                placeholder="Search by model or VIN..."
+                className="w-full bg-brand-matte border border-line py-3 px-4 text-xs tracking-wider uppercase focus:outline-none focus:border-brand-gold transition-colors text-brand-white"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2">
+              <button className="px-4 py-2 text-[10px] uppercase tracking-wider font-bold text-brand-silver hover:text-brand-gold transition-all flex items-center gap-2">
+                <Filter size={14} /> Filter
+              </button>
+              <div className="flex bg-brand-matte p-1 border border-line">
+                <button className="p-2 bg-brand-gold text-brand-black"><LayoutGrid size={16} /></button>
+                <button className="p-2 text-brand-silver"><ListIcon size={16} /></button>
+              </div>
             </div>
           </div>
         </div>
@@ -170,11 +173,11 @@ export default function AdminInventory() {
             <div className="w-12 h-12 border-2 border-brand-gold border-t-transparent animate-spin rounded-full" />
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {vehicles.filter(v => v.name.toLowerCase().includes(search.toLowerCase())).map((vehicle) => (
-              <div key={vehicle.id} className="luxury-glass overflow-hidden group">
+              <div key={vehicle.id} className="rounded-xl border border-line bg-brand-matte overflow-hidden group">
                 <div className="aspect-[16/10] overflow-hidden relative">
-                  <img src={vehicle.images[0]} alt={vehicle.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  <img src={vehicle.images?.[0]} alt={vehicle.name} className="w-full h-full object-cover" />
                   <div className="absolute top-4 right-4 flex gap-2 z-10">
                     <button 
                       onClick={() => { setSelectedVehicle(vehicle); setIsModalOpen(true); }}
@@ -190,7 +193,7 @@ export default function AdminInventory() {
                     </button>
                   </div>
                 </div>
-                <div className="p-6 space-y-4">
+                <div className="p-5 space-y-3">
                   <div className="flex justify-between items-start">
                     <div>
                       <h3 className="font-display font-medium text-brand-white">{vehicle.name}</h3>
@@ -208,7 +211,7 @@ export default function AdminInventory() {
                     </div>
                   </div>
                   
-                  <div className="pt-4 border-t border-line flex justify-between items-center">
+                  <div className="pt-3 border-t border-line flex justify-between items-center">
                     <div className="flex items-center gap-2 text-brand-gold">
                       <Shield size={12} />
                       <span className="text-[9px] uppercase tracking-wider font-bold">Verified Status</span>
@@ -220,13 +223,6 @@ export default function AdminInventory() {
             ))}
           </div>
         )}
-
-        <VehicleModal 
-          isOpen={isModalOpen} 
-          onClose={() => setIsModalOpen(false)} 
-          onSave={handleSaveVehicle} 
-          vehicle={selectedVehicle} 
-        />
       </div>
     </div>
   );
