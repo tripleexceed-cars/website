@@ -1,3 +1,61 @@
+export const dataUrlToCompressedFile = (
+  dataUrl: string,
+  name: string,
+  maxSize = 1200,
+  quality = 0.72
+): Promise<File> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.src = dataUrl;
+
+    img.onload = () => {
+      let width = img.width;
+      let height = img.height;
+
+      if (width > maxSize || height > maxSize) {
+        if (width > height) {
+          height = Math.round((height * maxSize) / width);
+          width = maxSize;
+        } else {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
+        }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Canvas is not supported in this browser.'));
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error('Could not compress this image.'));
+            return;
+          }
+          resolve(
+            new File([blob], `${name}.jpg`, {
+              type: 'image/jpeg',
+              lastModified: Date.now(),
+            })
+          );
+        },
+        'image/jpeg',
+        quality
+      );
+    };
+
+    img.onerror = () => reject(new Error('Could not read this image.'));
+  });
+};
+
 export const compressImage = async (file: File): Promise<File> => {
   return new Promise((resolve, reject) => {
     // Only compress image files

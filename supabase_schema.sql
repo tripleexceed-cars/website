@@ -156,3 +156,31 @@ ON CONFLICT (id) DO NOTHING;
 ALTER TABLE public.protocols ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Allow public read access on protocols" ON public.protocols FOR SELECT USING (true);
 CREATE POLICY "Allow public update on protocols" ON public.protocols FOR UPDATE USING (true);
+
+-- =========================================================
+-- STORAGE: VEHICLE IMAGES
+-- Run this section in the Supabase SQL editor to create the
+-- public vehicles bucket and allow the site to upload photos.
+-- Without these policies, image uploads fail with
+-- "new row violates row-level security policy".
+-- =========================================================
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('vehicles', 'vehicles', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+DROP POLICY IF EXISTS "Public read vehicle images" ON storage.objects;
+CREATE POLICY "Public read vehicle images" ON storage.objects
+  FOR SELECT USING (bucket_id = 'vehicles');
+
+DROP POLICY IF EXISTS "Public upload vehicle images" ON storage.objects;
+CREATE POLICY "Public upload vehicle images" ON storage.objects
+  FOR INSERT WITH CHECK (bucket_id = 'vehicles');
+
+DROP POLICY IF EXISTS "Public update vehicle images" ON storage.objects;
+CREATE POLICY "Public update vehicle images" ON storage.objects
+  FOR UPDATE USING (bucket_id = 'vehicles');
+
+DROP POLICY IF EXISTS "Public delete vehicle images" ON storage.objects;
+CREATE POLICY "Public delete vehicle images" ON storage.objects
+  FOR DELETE USING (bucket_id = 'vehicles');

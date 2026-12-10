@@ -8,11 +8,13 @@ interface PageHeroProps {
   subtitle?: string;
   crumb?: string;
   children?: ReactNode;
+  padding?: 'normal' | 'compact';
 }
 
-export default function PageHero({ eyebrow, title, subtitle, crumb, children }: PageHeroProps) {
+export default function PageHero({ eyebrow, title, subtitle, crumb, children, padding = 'normal' }: PageHeroProps) {
+  const paddingClasses = padding === 'compact' ? 'pt-20 pb-8 md:pt-24 md:pb-10' : 'pt-32 pb-14 md:pt-36 md:pb-16';
   return (
-    <section className="bg-gold-tint border-b border-line pt-32 pb-14 md:pt-36 md:pb-16">
+    <section className={`bg-gold-tint border-b border-line ${paddingClasses}`}>
       <div className="max-w-7xl mx-auto px-6 md:px-8 text-center">
         {crumb && (
           <nav className="flex items-center justify-center gap-1.5 text-xs text-brand-silver mb-5">

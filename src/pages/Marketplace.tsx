@@ -60,6 +60,7 @@ export default function Marketplace() {
         crumb="Fleet"
         title="The fleet"
         subtitle="Every car here is inspected and ready to ship. Cannot see what you want? We can source it."
+        padding="compact"
       />
 
       <div className="max-w-7xl mx-auto px-6 md:px-8 pt-10">

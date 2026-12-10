@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { MOCK_VEHICLES } from '../data/mockVehicles';
+import { dataUrlToCompressedFile } from '../utils/imageCompression';
 
 const MOCK_INQUIRIES = [
   {
@@ -315,6 +316,70 @@ export const supabaseService = {
       console.error('Error uploading image: ', error);
       throw error;
     }
+  },
+
+  // One-time maintenance: move legacy base64 images into Supabase Storage
+  async migrateVehicleImages(
+    onProgress?: (info: { current: number; total: number; name: string }) => void
+  ) {
+    const list = await this.getVehicles(true);
+    const total = list.length;
+    let migrated = 0;
+    let uploaded = 0;
+    let failed = 0;
+
+    for (let index = 0; index < list.length; index++) {
+      const vehicle = list[index];
+      const images = Array.isArray(vehicle.images) ? vehicle.images : [];
+      const hasBase64 = images.some(
+        (img: string) => typeof img === 'string' && img.startsWith('data:')
+      );
+
+      if (!hasBase64) {
+        onProgress?.({ current: index + 1, total, name: vehicle.name });
+        continue;
+      }
+
+      const newImages: string[] = [];
+      for (let i = 0; i < images.length; i++) {
+        const img = images[i];
+        if (typeof img === 'string' && img.startsWith('data:')) {
+          try {
+            const file = await dataUrlToCompressedFile(img, `${vehicle.id}-${i}`, 1200, 0.72);
+            const url = await this.uploadImage(file);
+            newImages.push(url);
+            uploaded++;
+          } catch (error) {
+            console.error('Could not migrate image', vehicle.name, i, error);
+            newImages.push(img);
+            failed++;
+          }
+        } else {
+          newImages.push(img);
+        }
+      }
+
+      try {
+        const { error } = await supabase
+          .from('vehicles')
+          .update({ images: newImages })
+          .eq('id', vehicle.id);
+        if (error) throw error;
+        migrated++;
+      } catch (error) {
+        console.error('Could not update vehicle images', vehicle.name, error);
+        failed++;
+      }
+
+      onProgress?.({ current: index + 1, total, name: vehicle.name });
+    }
+
+    vehiclesCache = null;
+    vehiclesListCache = null;
+    lastFetchTime = 0;
+    lastListFetchTime = 0;
+
+    return { migrated, uploaded, failed, total };
   },
 
   async deleteVehicle(id: string) {

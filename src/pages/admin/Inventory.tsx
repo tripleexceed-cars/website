@@ -17,6 +17,9 @@ export default function AdminInventory() {
   // Modal State
   const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [migrating, setMigrating] = useState(false);
+  const [migrationProgress, setMigrationProgress] = useState<{ current: number; total: number; name: string } | null>(null);
+  const [migrationResult, setMigrationResult] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchVehicles = async () => {
@@ -56,6 +59,34 @@ export default function AdminInventory() {
     });
   };
 
+  const handleMigrateImages = async () => {
+    if (!window.confirm('Move all legacy images to Supabase Storage? This runs once and may take a minute.')) {
+      return;
+    }
+
+    setMigrating(true);
+    setMigrationResult(null);
+
+    try {
+      const result = await supabaseService.migrateVehicleImages(setMigrationProgress);
+      const fresh = await supabaseService.getVehicles(true);
+      setVehicles(fresh);
+      setMigrationResult(
+        `Migrated ${result.migrated} of ${result.total} vehicles and uploaded ${result.uploaded} images.` +
+        (result.failed ? ` ${result.failed} items failed, see the console for details.` : '')
+      );
+    } catch (err: any) {
+      setMigrationResult(`Migration failed: ${err?.message || err}`);
+    } finally {
+      setMigrating(false);
+      setMigrationProgress(null);
+    }
+  };
+
+  const hasLegacyImages = vehicles.some(v =>
+    (v.images || []).some((img: string) => typeof img === 'string' && img.startsWith('data:'))
+  );
+
   return (
     <div className="min-h-screen bg-brand-black pt-24 pb-12">
       <div className="max-w-7xl mx-auto px-6">
@@ -76,6 +107,38 @@ export default function AdminInventory() {
             Add Asset
           </button>
         </div>
+
+        {hasLegacyImages && (
+          <div className="rounded-xl border border-line bg-brand-matte p-5 md:p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gold-tint text-brand-gold flex items-center justify-center flex-shrink-0">
+                <Package size={20} />
+              </div>
+              <div>
+                <p className="font-semibold text-brand-white">Speed up the fleet page</p>
+                <p className="text-sm text-brand-silver mt-1 max-w-2xl">
+                  Some cars still store their photos inside the database. Move them to Supabase Storage once and
+                  the fleet listing will load from small image URLs instead of megabytes of base64 text.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleMigrateImages}
+              disabled={migrating}
+              className="btn-premium-filled shrink-0 disabled:opacity-60"
+            >
+              {migrating ? 'Migrating...' : 'Migrate images'}
+            </button>
+          </div>
+        )}
+
+        {(migrating || migrationResult) && (
+          <div className="mb-8 rounded-xl border border-line bg-surface-dark px-5 py-4 text-sm text-brand-silver">
+            {migrating && migrationProgress
+              ? `Moving ${migrationProgress.current} of ${migrationProgress.total}: ${migrationProgress.name}`
+              : migrationResult}
+          </div>
+        )}
 
         {/* Controls */}
         <div className="luxury-glass p-6 mb-8 flex flex-col md:flex-row gap-6">
@@ -111,7 +174,7 @@ export default function AdminInventory() {
             {vehicles.filter(v => v.name.toLowerCase().includes(search.toLowerCase())).map((vehicle) => (
               <div key={vehicle.id} className="luxury-glass overflow-hidden group">
                 <div className="aspect-[16/10] overflow-hidden relative">
-                  <img src={vehicle.images[0]} alt={vehicle.name} className="w-full h-full object-cover" />
+                  <img src={vehicle.images[0]} alt={vehicle.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   <div className="absolute top-4 right-4 flex gap-2 z-10">
                     <button 
                       onClick={() => { setSelectedVehicle(vehicle); setIsModalOpen(true); }}
