@@ -542,7 +542,9 @@ export default function Dashboard() {
         <img src="/images/logo-racing.png" alt={SITE_NAME} className="h-7 w-auto object-contain brightness-0 invert" />
         <div className="leading-tight">
           <p className="text-sm font-bold text-white">{SITE_NAME}</p>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-blue-100">Admin console</p>
+          <p className="text-[11px] font-medium uppercase tracking-wider text-blue-100">
+            {user?.role === 'client' ? 'My account' : 'Admin console'}
+          </p>
         </div>
         {mobile && (
           <button onClick={() => setMobileNavOpen(false)} className="ml-auto rounded-lg p-2 text-blue-100 hover:bg-white/10 hover:text-white" aria-label="Close menu">
