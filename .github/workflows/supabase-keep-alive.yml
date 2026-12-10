@@ -1,0 +1,63 @@
+name: Supabase keep alive
+
+on:
+  schedule:
+    # Runs every 4th day of the month at 06:00 UTC.
+    # GitHub may delay scheduled runs by a few minutes under load.
+    - cron: '0 6 */4 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: supabase-keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Ping Supabase database
+        env:
+          SUPABASE_URL: https://pltashchsgkjeqyrmgtk.supabase.co
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -e
+
+          KEY="$SUPABASE_ANON_KEY"
+          if [ -z "$KEY" ]; then
+            KEY=$(grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' src/lib/supabase.ts | head -n 1)
+          fi
+
+          if [ -z "$KEY" ]; then
+            echo "No Supabase anon key found. Add it as the SUPABASE_ANON_KEY repository secret."
+            exit 1
+          fi
+
+          STATUS=$(curl -sS -o /tmp/supabase-response.txt -w "%{http_code}" \
+            -H "apikey: $KEY" \
+            -H "Authorization: Bearer $KEY" \
+            "$SUPABASE_URL/rest/v1/vehicles?select=id&limit=1")
+
+          echo "Supabase responded with HTTP $STATUS"
+          cat /tmp/supabase-response.txt
+
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            echo "Keep-alive ping failed. The project may be paused or the key may be invalid."
+            exit 1
+          fi
+
+      - name: Record keep-alive heartbeat
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/keep-alive/last-ping.txt
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .github/keep-alive/last-ping.txt
+          git commit -m "chore: supabase keep-alive heartbeat [skip ci]" || echo "Nothing to commit"
+          git push
