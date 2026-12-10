@@ -595,12 +595,25 @@ export const supabaseService = {
 
   // Customers
   async getCustomers() {
-    const { data, error } = await supabase
-      .from('customers')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    return data.map(mapCustomer);
+    try {
+      const { data, error } = await supabase
+        .from('customers')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data) {
+        const mapped = data.map(mapCustomer);
+        localStorage.setItem('te_customers', JSON.stringify(mapped));
+        return mapped;
+      }
+    } catch (_) {}
+
+    const local = localStorage.getItem('te_customers');
+    if (local) {
+      try {
+        return JSON.parse(local);
+      } catch (_) {}
+    }
+    return [];
   },
 
   async saveCustomer(customer: any) {
@@ -688,6 +701,8 @@ export const supabaseService = {
       username: newUser.email,
       email: newUser.email,
       name: newUser.name,
+      phone: newUser.phone,
+      createdAt: newUser.createdAt,
       role: 'client' as const
     };
   },
@@ -705,8 +720,47 @@ export const supabaseService = {
       username: user.email,
       email: user.email,
       name: user.name,
+      phone: user.phone || '',
+      createdAt: user.createdAt,
       role: 'client' as const
     };
+  },
+
+  async updateClientProfile(email: string, updates: { name: string; phone?: string }) {
+    const target = email.trim().toLowerCase();
+    const users = await this.getClientUsers();
+    const user = users.find((u: any) => (u.email || '').toLowerCase() === target);
+    if (!user) throw new Error('No visitor account found for this email.');
+
+    const nextProfile = { name: updates.name.trim(), phone: (updates.phone || '').trim() };
+    const updated = users.map((u: any) =>
+      (u.email || '').toLowerCase() === target ? { ...u, ...nextProfile } : u
+    );
+    localStorage.setItem('te_client_users', JSON.stringify(updated));
+
+    try {
+      await supabase.from('client_users').update({
+        name: nextProfile.name,
+        phone: nextProfile.phone
+      }).eq('email', target);
+    } catch (_) {}
+
+    return nextProfile;
+  },
+
+  async changeClientPassword(email: string, currentPassword: string, newPassword: string) {
+    const target = email.trim().toLowerCase();
+    const users = await this.getClientUsers();
+    const user = users.find((u: any) => (u.email || '').toLowerCase() === target);
+    if (!user) throw new Error('No visitor account found for this email.');
+
+    const currentHash = await hashPassword(currentPassword);
+    if (currentHash !== user.passwordHash) {
+      throw new Error('Your current password is incorrect.');
+    }
+
+    await this.updateClientPassword(email, newPassword);
+    return true;
   },
 
   async updateClientPassword(email: string, newPassword: string) {

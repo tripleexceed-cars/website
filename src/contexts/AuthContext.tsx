@@ -8,12 +8,15 @@ export interface User {
   email?: string;
   role: UserRole;
   name?: string;
+  phone?: string;
+  createdAt?: string;
   isFirstLogin?: boolean;
 }
 
 interface AuthContextType {
   user: User | null;
   login: (userOrEmail: User | string, roleParam?: UserRole) => Promise<void>;
+  updateUser: (updates: Partial<User>) => void;
   logout: () => Promise<void>;
   loading: boolean;
 }
@@ -49,13 +52,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('te_user', JSON.stringify(newUser));
   };
 
+  const updateUser = (updates: Partial<User>) => {
+    setUser(prev => {
+      if (!prev) return prev;
+      const next = { ...prev, ...updates };
+      localStorage.setItem('te_user', JSON.stringify(next));
+      return next;
+    });
+  };
+
   const logout = async () => {
     setUser(null);
     localStorage.removeItem('te_user');
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, updateUser, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

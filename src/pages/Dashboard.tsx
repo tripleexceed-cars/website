@@ -3,13 +3,15 @@ import {
   LayoutDashboard, Package, CheckCircle, Ship, Users, Mail, Shield, Settings,
   LogOut, Plus, Pencil, Trash2, Clock, Anchor, Search, X, Menu, KeyRound,
   Database, Cloud, RefreshCw, Save, Globe, DollarSign, Inbox, Wallet,
-  AlertCircle, Calendar, ArrowUpRight, ArrowLeft, MailOpen, Check, Car
+  AlertCircle, Calendar, ArrowUpRight, ArrowLeft, MailOpen, Check, Car, Heart, Lock
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { MOCK_VEHICLES } from '../data/mockVehicles';
 import { supabaseService } from '../lib/supabaseService';
 import VehicleModal from '../components/admin/VehicleModal';
+import VehicleCard from '../components/marketplace/VehicleCard';
+import { useFavorites } from '../contexts/FavoritesContext';
 import { useNavigate } from 'react-router-dom';
 import { SITE_NAME } from '../constants';
 
@@ -123,7 +125,8 @@ function EmptyState({
 }
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user, updateUser, logout } = useAuth();
+  const { favorites } = useFavorites();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('overview');
@@ -136,6 +139,7 @@ export default function Dashboard() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [staffList, setStaffList] = useState<any[]>([]);
   const [inquiries, setInquiries] = useState<any[]>([]);
+  const [clientAccounts, setClientAccounts] = useState<any[]>([]);
   const [resetRequests, setResetRequests] = useState<any[]>([]);
   const [issuingResetId, setIssuingResetId] = useState<string | null>(null);
   const [issuedReset, setIssuedReset] = useState<{ email: string; name: string; tempPassword: string } | null>(null);
@@ -148,6 +152,18 @@ export default function Dashboard() {
   const [bookingFilter, setBookingFilter] = useState('All');
   const [clientSearch, setClientSearch] = useState('');
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+
+  // Visitor account area
+  const [accountTab, setAccountTab] = useState<'overview' | 'reservations' | 'deliveries' | 'saved' | 'profile'>('overview');
+  const [profileName, setProfileName] = useState('');
+  const [profilePhone, setProfilePhone] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileNotice, setProfileNotice] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [passwordSaving, setPasswordSaving] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
   // Staff modal
   const [showStaffModal, setShowStaffModal] = useState(false);
@@ -179,7 +195,7 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [v, b, s, c, st, inq, pr, proto] = await Promise.all([
+        const [v, b, s, c, st, inq, pr, cu, proto] = await Promise.all([
           supabaseService.getVehicles(),
           supabaseService.getBookings(),
           supabaseService.getShipments(),
@@ -187,6 +203,7 @@ export default function Dashboard() {
           supabaseService.getStaffUsers(),
           supabaseService.getInquiries(),
           supabaseService.getPasswordResetRequests(),
+          supabaseService.getClientUsers(),
           supabaseService.getProtocols()
         ]);
         setVehicles(v.length > 0 ? v : MOCK_VEHICLES);
@@ -196,6 +213,7 @@ export default function Dashboard() {
         setStaffList(st);
         setInquiries(inq);
         setResetRequests(pr);
+        setClientAccounts(cu);
         setExchangeRate(proto.exchangeRate);
         setInspectionFee(proto.inspectionFee);
         setMaintenanceMode(proto.maintenanceMode);
@@ -207,6 +225,13 @@ export default function Dashboard() {
     };
     fetchData();
   }, []);
+
+  useEffect(() => {
+    if (user?.role === 'client') {
+      setProfileName(user.name || '');
+      setProfilePhone(user.phone || '');
+    }
+  }, [user?.role, user?.name, user?.phone]);
 
   const handleLogout = async () => {
     await logout();
@@ -340,6 +365,54 @@ export default function Dashboard() {
     }
   };
 
+  const handleSaveClientProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setProfileSaving(true);
+    setProfileNotice('');
+    try {
+      const saved = await supabaseService.updateClientProfile(user.email || user.username, {
+        name: profileName,
+        phone: profilePhone
+      });
+      updateUser({ name: saved.name, phone: saved.phone });
+      setProfileNotice('Your profile has been updated.');
+    } catch (err: any) {
+      alert(err?.message || 'Could not update your profile.');
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleChangeClientPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setPasswordError('');
+    setProfileNotice('');
+
+    if (newPassword.length < 6) {
+      setPasswordError('Your new password must be at least 6 characters long.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError('The new passwords do not match.');
+      return;
+    }
+
+    setPasswordSaving(true);
+    try {
+      await supabaseService.changeClientPassword(user.email || user.username, currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setProfileNotice('Your password has been changed.');
+    } catch (err: any) {
+      setPasswordError(err?.message || 'Could not change your password.');
+    } finally {
+      setPasswordSaving(false);
+    }
+  };
+
   const handleSaveProtocols = async () => {
     setSavingProtocols(true);
     try {
@@ -390,10 +463,29 @@ export default function Dashboard() {
   const pendingBookings = bookings.filter(b => b.status !== 'Confirmed').length;
   const pendingResets = resetRequests.filter(r => r.status === 'Pending');
   const badges: Record<string, number> = { bookings: pendingBookings, inquiries: unreadCount, resets: pendingResets.length };
-  const activeClient = customers.find(c => c.id === selectedClientId) || null;
+
+  // The admin client directory combines saved customers with registered visitor accounts.
+  const directory = [...customers];
+  clientAccounts.forEach(account => {
+    const exists = directory.some(c => normalizeEmail(c.email) === normalizeEmail(account.email));
+    if (!exists) {
+      directory.push({
+        id: `client-${account.id}`,
+        name: account.name || account.email,
+        email: account.email,
+        phone: account.phone || '',
+        tier: 'Registered',
+        joinedAt: account.createdAt
+      });
+    }
+  });
+
+  const activeClient = directory.find(c => c.id === selectedClientId) || null;
   const meta = activeTab === 'users' && activeClient
     ? { title: 'Client profile', subtitle: `${activeClient.name} · ${activeClient.email || 'No email on file'}` }
-    : (PAGE_META[activeTab] || PAGE_META.overview);
+    : user?.role === 'client'
+      ? { title: 'My account', subtitle: 'Reservations, deliveries, saved cars, and profile settings.' }
+      : (PAGE_META[activeTab] || PAGE_META.overview);
 
   const filteredVehicles = vehicles.filter(v => {
     const q = fleetSearch.trim().toLowerCase();
@@ -408,7 +500,7 @@ export default function Dashboard() {
     return matchesQuery && matchesStatus;
   });
 
-  const filteredClients = customers.filter(c => {
+  const filteredClients = directory.filter(c => {
     const q = clientSearch.trim().toLowerCase();
     if (!q) return true;
     return [c.name, c.email, c.phone, c.tier].some(val => String(val || '').toLowerCase().includes(q));
@@ -505,73 +597,259 @@ export default function Dashboard() {
       const email = normalizeEmail(user.email || user.username);
       const myBookings = email ? bookings.filter(b => normalizeEmail(b.email) === email) : [];
       const myShipments = email ? shipments.filter(s => normalizeEmail(s.customerEmail) === email) : [];
+      const myInquiries = email ? inquiries.filter(i => normalizeEmail(i.email) === email) : [];
+      const savedVehicles = vehicles.filter(v => favorites.includes(v.id));
+      const latestBooking = myBookings[0];
+      const activeShipment = myShipments.find(s => s.progress < 100) || myShipments[0];
+      const accountTabs: { id: typeof accountTab; label: string; icon: React.ElementType }[] = [
+        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+        { id: 'reservations', label: 'Reservations', icon: CheckCircle },
+        { id: 'deliveries', label: 'Deliveries', icon: Ship },
+        { id: 'saved', label: 'Saved cars', icon: Heart },
+        { id: 'profile', label: 'Profile & security', icon: Shield }
+      ];
 
       return (
         <div className="space-y-6 animate-fade-in">
           <div className="rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6">
-            <h2 className="text-lg font-semibold text-brand-white">Welcome back, {user.name || user.username}</h2>
-            <p className="mt-1 text-sm text-brand-silver">
-              Track your reservations and deliveries here, or browse the latest arrivals.
-            </p>
-            <button onClick={() => navigate('/marketplace')} className="btn-premium-filled mt-4">
-              Browse the fleet <ArrowUpRight size={16} />
-            </button>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <StatCard icon={CheckCircle} label="Your reservations" value={myBookings.length} hint={`${myBookings.filter(b => b.status === 'Confirmed').length} confirmed`} tone="emerald" />
-            <StatCard icon={Ship} label="Your shipments" value={myShipments.length} hint={`${myShipments.filter(s => s.progress < 100).length} in transit`} tone="amber" />
-          </div>
-
-          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
-            <div className="border-b border-line px-5 py-4">
-              <h3 className="text-sm font-semibold text-brand-white">Reservations</h3>
-              <p className="mt-0.5 text-xs text-brand-silver">Vehicles you have reserved.</p>
-            </div>
-            {myBookings.length === 0 ? (
-              <EmptyState icon={CheckCircle} title="No reservations yet" description="When you reserve a vehicle it will appear here." />
-            ) : (
-              <div className="divide-y divide-line">
-                {myBookings.map(booking => (
-                  <div key={booking.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-brand-white">{booking.vehicleName}</p>
-                      <p className="mt-0.5 text-xs text-brand-silver">{booking.id} · {formatDate(booking.created_at)}</p>
-                    </div>
-                    <p className="text-sm font-semibold text-brand-white">{formatMoney(booking.vehiclePriceUSD)}</p>
-                    <Badge status={booking.status} />
-                  </div>
-                ))}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-brand-gold">
+                  {initials(user.name || user.email || user.username)}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="truncate text-lg font-semibold text-brand-white">
+                    Welcome back, {user.name || user.username}
+                  </h2>
+                  <p className="truncate text-sm text-brand-silver">{user.email || user.username}</p>
+                  {(user.phone || user.createdAt) && (
+                    <p className="mt-0.5 truncate text-xs text-brand-silver">
+                      {[user.phone, user.createdAt ? `Member since ${formatDate(user.createdAt)}` : null].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
+                </div>
               </div>
-            )}
+              <button onClick={() => navigate('/marketplace')} className="btn-premium-filled shrink-0">
+                Browse the fleet <ArrowUpRight size={16} />
+              </button>
+            </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
-            <div className="border-b border-line px-5 py-4">
-              <h3 className="text-sm font-semibold text-brand-white">Deliveries</h3>
-              <p className="mt-0.5 text-xs text-brand-silver">Progress of your vehicles in transit.</p>
-            </div>
-            {myShipments.length === 0 ? (
-              <EmptyState icon={Ship} title="No active deliveries" description="A shipment starts automatically once your reservation is approved." />
-            ) : (
-              <div className="divide-y divide-line">
-                {myShipments.map(shipment => (
-                  <div key={shipment.id} className="px-5 py-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-brand-white">{shipment.vehicleName}</p>
-                        <p className="mt-0.5 text-xs text-brand-silver">{shipment.trackingId} · {shipment.status} · ETA {shipment.eta}</p>
+          <div className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1.5 shadow-sm">
+            {accountTabs.map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => { setAccountTab(tab.id); setProfileNotice(''); setPasswordError(''); }}
+                className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                  accountTab === tab.id ? 'bg-blue-50 text-brand-gold' : 'text-slate-600 hover:bg-slate-50 hover:text-brand-white'
+                }`}
+              >
+                <tab.icon size={16} />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {accountTab === 'overview' && (
+            <div className="space-y-6">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard icon={CheckCircle} label="Reservations" value={myBookings.length} hint={`${myBookings.filter(b => b.status === 'Confirmed').length} confirmed`} tone="emerald" />
+                <StatCard icon={Ship} label="Deliveries" value={myShipments.length} hint={`${myShipments.filter(s => s.progress < 100).length} in transit`} tone="amber" />
+                <StatCard icon={Heart} label="Saved cars" value={savedVehicles.length} hint="Vehicles you are watching" tone="blue" />
+                <StatCard icon={Mail} label="Messages" value={myInquiries.length} hint={`${myInquiries.filter(i => i.status === 'Unread').length} unread`} tone="violet" />
+              </div>
+
+              <div className="grid gap-6 xl:grid-cols-2">
+                <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+                  <div className="flex items-center justify-between border-b border-line px-5 py-4">
+                    <h3 className="text-sm font-semibold text-brand-white">Latest reservation</h3>
+                    <button onClick={() => setAccountTab('reservations')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+                      View all <ArrowUpRight size={14} />
+                    </button>
+                  </div>
+                  {latestBooking ? (
+                    <div className="px-5 py-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-brand-white">{latestBooking.vehicleName}</p>
+                          <p className="mt-0.5 text-xs text-brand-silver">{latestBooking.id} · {formatDate(latestBooking.created_at)}</p>
+                        </div>
+                        <Badge status={latestBooking.status} />
                       </div>
-                      <Badge status={shipment.status} />
+                      <p className="mt-3 text-lg font-semibold text-brand-white">{formatMoney(latestBooking.vehiclePriceUSD)}</p>
                     </div>
-                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-brand-gold" style={{ width: `${shipment.progress}%` }} />
-                    </div>
+                  ) : (
+                    <EmptyState icon={CheckCircle} title="No reservations yet" description="When you reserve a vehicle it will appear here." action={<button onClick={() => navigate('/marketplace')} className="btn-premium">Browse the fleet</button>} />
+                  )}
+                </div>
+
+                <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+                  <div className="flex items-center justify-between border-b border-line px-5 py-4">
+                    <h3 className="text-sm font-semibold text-brand-white">Current delivery</h3>
+                    <button onClick={() => setAccountTab('deliveries')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+                      View all <ArrowUpRight size={14} />
+                    </button>
                   </div>
+                  {activeShipment ? (
+                    <div className="px-5 py-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-brand-white">{activeShipment.vehicleName}</p>
+                          <p className="mt-0.5 text-xs text-brand-silver">{activeShipment.status} · ETA {activeShipment.eta}</p>
+                        </div>
+                        <span className="text-sm font-semibold text-brand-gold">{activeShipment.progress}%</span>
+                      </div>
+                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full rounded-full bg-brand-gold" style={{ width: `${activeShipment.progress}%` }} />
+                      </div>
+                    </div>
+                  ) : (
+                    <EmptyState icon={Ship} title="No active deliveries" description="A shipment starts automatically once your reservation is approved." />
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {accountTab === 'reservations' && (
+            <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="border-b border-line px-5 py-4">
+                <h3 className="text-sm font-semibold text-brand-white">Reservations</h3>
+                <p className="mt-0.5 text-xs text-brand-silver">Vehicles you have reserved.</p>
+              </div>
+              {myBookings.length === 0 ? (
+                <EmptyState icon={CheckCircle} title="No reservations yet" description="When you reserve a vehicle it will appear here." action={<button onClick={() => navigate('/marketplace')} className="btn-premium">Browse the fleet</button>} />
+              ) : (
+                <div className="divide-y divide-line">
+                  {myBookings.map(booking => (
+                    <div key={booking.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-brand-white">{booking.vehicleName}</p>
+                        <p className="mt-0.5 text-xs text-brand-silver">{booking.id} · {formatDate(booking.created_at)}</p>
+                      </div>
+                      <p className="text-sm font-semibold text-brand-white">{formatMoney(booking.vehiclePriceUSD)}</p>
+                      <Badge status={booking.status} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {accountTab === 'deliveries' && (
+            <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+              <div className="border-b border-line px-5 py-4">
+                <h3 className="text-sm font-semibold text-brand-white">Deliveries</h3>
+                <p className="mt-0.5 text-xs text-brand-silver">Progress of your vehicles in transit.</p>
+              </div>
+              {myShipments.length === 0 ? (
+                <EmptyState icon={Ship} title="No active deliveries" description="A shipment starts automatically once your reservation is approved." />
+              ) : (
+                <div className="divide-y divide-line">
+                  {myShipments.map(shipment => (
+                    <div key={shipment.id} className="px-5 py-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-brand-white">{shipment.vehicleName}</p>
+                          <p className="mt-0.5 text-xs text-brand-silver">{shipment.trackingId} · {shipment.status} · ETA {shipment.eta}</p>
+                        </div>
+                        <Badge status={shipment.status} />
+                      </div>
+                      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full rounded-full bg-brand-gold" style={{ width: `${shipment.progress}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {accountTab === 'saved' && (
+            savedVehicles.length === 0 ? (
+              <div className="rounded-xl border border-line bg-white shadow-sm">
+                <EmptyState
+                  icon={Heart}
+                  title="No saved cars yet"
+                  description="Tap the heart on any vehicle to save it here for later."
+                  action={<button onClick={() => navigate('/marketplace')} className="btn-premium">Discover the fleet</button>}
+                />
+              </div>
+            ) : (
+              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {savedVehicles.map(vehicle => (
+                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
                 ))}
               </div>
-            )}
-          </div>
+            )
+          )}
+
+          {accountTab === 'profile' && (
+            <div className="space-y-6">
+              {profileNotice && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                  {profileNotice}
+                </div>
+              )}
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                <form onSubmit={handleSaveClientProfile} className="rounded-xl border border-line bg-white shadow-sm">
+                  <div className="border-b border-line px-5 py-4">
+                    <h3 className="text-sm font-semibold text-brand-white">Profile details</h3>
+                    <p className="mt-0.5 text-xs text-brand-silver">How we reach you about your vehicles.</p>
+                  </div>
+                  <div className="space-y-4 px-5 py-5">
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Full name</label>
+                      <input value={profileName} onChange={e => setProfileName(e.target.value)} required className="input-soft" />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Phone number</label>
+                      <input type="tel" value={profilePhone} onChange={e => setProfilePhone(e.target.value)} placeholder="+233 24 000 0000" className="input-soft" />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Email address</label>
+                      <input value={user.email || user.username} disabled className="input-soft bg-surface-dark text-brand-silver" />
+                      <p className="mt-1.5 text-xs text-brand-silver">Contact us if you need to change your email.</p>
+                    </div>
+                    <button type="submit" disabled={profileSaving} className="btn-premium-filled w-full">
+                      <Save size={16} /> {profileSaving ? 'Saving…' : 'Save profile'}
+                    </button>
+                  </div>
+                </form>
+
+                <form onSubmit={handleChangeClientPassword} className="rounded-xl border border-line bg-white shadow-sm">
+                  <div className="flex items-center gap-2 border-b border-line px-5 py-4">
+                    <Lock size={16} className="text-slate-400" />
+                    <div>
+                      <h3 className="text-sm font-semibold text-brand-white">Change password</h3>
+                      <p className="mt-0.5 text-xs text-brand-silver">Use at least 6 characters.</p>
+                    </div>
+                  </div>
+                  <div className="space-y-4 px-5 py-5">
+                    {passwordError && (
+                      <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{passwordError}</div>
+                    )}
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Current password</label>
+                      <input type="password" required autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} className="input-soft" />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-white">New password</label>
+                      <input type="password" required autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} className="input-soft" />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Confirm new password</label>
+                      <input type="password" required autoComplete="new-password" value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)} className="input-soft" />
+                    </div>
+                    <button type="submit" disabled={passwordSaving} className="btn-premium w-full">
+                      <KeyRound size={16} /> {passwordSaving ? 'Updating…' : 'Update password'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
         </div>
       );
     }
@@ -585,7 +863,7 @@ export default function Dashboard() {
           <StatCard icon={Package} label="Fleet assets" value={vehicles.length} hint={`${availableVehicles} available for sale`} tone="blue" />
           <StatCard icon={CheckCircle} label="Confirmed bookings" value={bookings.filter(b => b.status === 'Confirmed').length} hint={`${pendingBookings} awaiting review`} tone="emerald" />
           <StatCard icon={Ship} label="Active shipments" value={inTransit} hint={`${shipments.length} total shipment records`} tone="amber" />
-          <StatCard icon={Users} label="Registered clients" value={customers.length} hint="Customer accounts on file" tone="violet" />
+          <StatCard icon={Users} label="Registered clients" value={directory.length} hint="Customer accounts on file" tone="violet" />
         </div>
 
         <div className="grid gap-6 xl:grid-cols-3">
@@ -1185,7 +1463,7 @@ export default function Dashboard() {
 
   const renderClients = () => {
     if (selectedClientId) {
-      const client = customers.find(c => c.id === selectedClientId);
+      const client = directory.find(c => c.id === selectedClientId);
       if (client) return renderClientDetail(client);
     }
 
@@ -1201,12 +1479,12 @@ export default function Dashboard() {
             className="input-soft pl-9"
           />
         </div>
-        <span className="text-xs text-brand-silver">{filteredClients.length} of {customers.length} clients</span>
+        <span className="text-xs text-brand-silver">{filteredClients.length} of {directory.length} clients</span>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
         {filteredClients.length === 0 ? (
-          <EmptyState icon={Users} title="No clients found" description={customers.length === 0 ? 'Customers who create an account will appear here.' : 'Try a different search term.'} />
+          <EmptyState icon={Users} title="No clients found" description={directory.length === 0 ? 'Visitors who create an account will appear here automatically.' : 'Try a different search term.'} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left">

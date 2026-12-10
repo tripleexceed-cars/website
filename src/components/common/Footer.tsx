@@ -149,9 +149,14 @@ export default function Footer() {
             <p className="text-center md:text-right">
               © 2026 {SITE_NAME}. All rights reserved.
             </p>
-            <p className="text-[11px] text-gray-500">
-              Developed by <span className="font-semibold text-gray-300">Triple Exceed</span>
-            </p>
+            <a
+              href="https://zerivontech.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group text-[11px] text-gray-500 transition-colors hover:text-gray-300"
+            >
+              Developed by <span className="font-semibold text-gray-300 transition-colors group-hover:text-white">Zerivon Tech</span>
+            </a>
           </div>
         </div>
       </div>
