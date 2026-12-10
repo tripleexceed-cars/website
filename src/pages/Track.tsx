@@ -39,6 +39,7 @@ export default function Track() {
         crumb="Track"
         title="Track your delivery"
         subtitle="Enter the tracking ID we sent you to see live updates."
+        bgImage="https://images.unsplash.com/photo-1552519507-da3b1414fced?auto=format&fit=crop&w=1600"
       />
 
       <div className="max-w-3xl mx-auto px-6 relative z-10 pt-12 space-y-12">

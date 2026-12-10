@@ -61,6 +61,7 @@ export default function Marketplace() {
         title="The fleet"
         subtitle="Every car here is inspected and ready to ship. Cannot see what you want? We can source it."
         padding="compact"
+        bgImage="https://images.unsplash.com/photo-1552519507-da3b1414fced?auto=format&fit=crop&w=1600"
       />
 
       <div className="max-w-7xl mx-auto px-6 md:px-8 pt-10">

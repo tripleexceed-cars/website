@@ -9,12 +9,24 @@ interface PageHeroProps {
   crumb?: string;
   children?: ReactNode;
   padding?: 'normal' | 'compact';
+  bgImage?: string;
 }
 
-export default function PageHero({ eyebrow, title, subtitle, crumb, children, padding = 'normal' }: PageHeroProps) {
+export default function PageHero({ eyebrow, title, subtitle, crumb, children, padding = 'normal', bgImage }: PageHeroProps) {
   const paddingClasses = padding === 'compact' ? 'pt-20 pb-8 md:pt-24 md:pb-10' : 'pt-32 pb-14 md:pt-36 md:pb-16';
+  const hasBgImage = !!bgImage;
+  const baseClass = 'border-b border-line';
+  const sectionClass = hasBgImage
+    ? `${baseClass} bg-black/55 ${paddingClasses}`
+    : `bg-gold-tint ${baseClass} ${paddingClasses}`;
+  const sectionStyle = hasBgImage
+    ? {
+        backgroundImage: `url(${bgImage})`,
+        filter: 'blur(8px)',
+      }
+    : undefined;
   return (
-    <section className={`bg-gold-tint border-b border-line ${paddingClasses}`}>
+    <section className={sectionClass} style={sectionStyle}>
       <div className="max-w-7xl mx-auto px-6 md:px-8 text-center">
         {crumb && (
           <nav className="flex items-center justify-center gap-1.5 text-xs text-brand-silver mb-5">

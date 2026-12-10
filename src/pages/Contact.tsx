@@ -45,6 +45,7 @@ export default function Contact() {
         crumb="Contact"
         title="Let’s find your next car."
         subtitle="Tell us what you’re looking for and we’ll get back to you quickly, usually the same day."
+        bgImage="https://images.unsplash.com/photo-1552519507-da3b1414fced?auto=format&fit=crop&w=1600"
       />
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 pt-14 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">

@@ -48,6 +48,7 @@ export default function HowItWorks() {
         crumb="How it works"
         title="Simple, transparent, start to finish."
         subtitle="Importing a car should not feel complicated. Here is exactly what happens, step by step."
+        bgImage="https://images.unsplash.com/photo-1552519507-da3b1414fced?auto=format&fit=crop&w=1600"
       />
 
       <div className="max-w-5xl mx-auto px-6 md:px-8 relative z-10 pt-14 space-y-16 md:space-y-20">
