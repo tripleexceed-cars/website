@@ -5,7 +5,7 @@ import PageHero from '../components/common/PageHero';
 
 export default function About() {
   return (
-    <div className="bg-brand-black min-h-screen">
+    <div className="pb-24 bg-brand-black min-h-screen">
       <PageHero
         eyebrow="Our story"
         crumb="About"
@@ -13,7 +13,7 @@ export default function About() {
         subtitle="Triple Exceed started with a simple idea: importing a car should feel personal, honest and stress-free."
       />
 
-      <main className="max-w-6xl mx-auto px-6 md:px-8 pt-16 space-y-24 md:space-y-32">
+      <div className="max-w-6xl mx-auto px-6 md:px-8 pt-16 space-y-24 md:space-y-32">
         {/* Story */}
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div className="space-y-8">
@@ -43,7 +43,7 @@ export default function About() {
             </div>
           </div>
 
-          <div className="relative rounded-2xl overflow-hidden border border-line bg-brand-matte aspect-square">
+          <div className="relative rounded-2xl overflow-hidden border border-line aspect-square bg-surface-dark">
             <img
               src="https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=1600"
               alt="A Triple Exceed vehicle"
@@ -68,7 +68,7 @@ export default function About() {
               transition={{ delay: i * 0.08 }}
               className="rounded-2xl border border-line bg-brand-matte p-7 hover:border-brand-gold transition-colors"
             >
-              <div className="w-12 h-12 rounded-2xl bg-brand-gold border border-brand-gold flex items-center justify-center text-brand-gold">
+              <div className="w-12 h-12 rounded-2xl bg-gold-tint border border-brand-gold flex items-center justify-center text-brand-gold">
                 {value.icon}
               </div>
               <h3 className="mt-6 text-lg font-semibold text-brand-white">{value.title}</h3>
@@ -80,7 +80,7 @@ export default function About() {
         {/* Partners */}
         <div className="py-12 border-y border-line space-y-8">
           <p className="text-center text-[11px] uppercase tracking-[0.12em] text-brand-silver font-semibold">
-            Trusted partners & networks
+            Trusted partners &amp; networks
           </p>
           <div className="flex flex-wrap justify-center items-center gap-x-14 gap-y-6">
             {['TESLA', 'BYD', 'TOYOTA', 'MANHEIM', 'MAERSK'].map((brand) => (
@@ -93,7 +93,7 @@ export default function About() {
 
         {/* CTA */}
         <div className="rounded-2xl border border-line bg-brand-matte p-12 md:p-16 text-center space-y-6 relative overflow-hidden">
-          <div className="absolute inset-0 bg-brand-gold/55" />
+          <div className="absolute inset-0 bg-gold-tint" />
           <div className="relative z-10 space-y-6">
             <h2 className="font-display text-3xl md:text-4xl font-semibold text-brand-white text-balance">
               Ready to find something special?
@@ -107,7 +107,7 @@ export default function About() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
