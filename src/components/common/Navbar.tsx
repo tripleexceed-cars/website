@@ -126,14 +126,16 @@ export default function Navbar() {
             )}
           </button>
           {user ? (
-            <Link
-              to="/dashboard"
-              className={`hidden rounded-lg px-3 py-2 text-sm font-semibold transition-colors xl:inline-flex ${
-                transparent ? 'text-white hover:bg-white/10' : 'text-brand-white hover:bg-surface-dark'
-              }`}
-            >
-              Dashboard
-            </Link>
+            user.role === 'client' && (
+              <Link
+                to="/dashboard"
+                className={`hidden rounded-lg px-3 py-2 text-sm font-semibold transition-colors xl:inline-flex ${
+                  transparent ? 'text-white hover:bg-white/10' : 'text-brand-white hover:bg-surface-dark'
+                }`}
+              >
+                My account
+              </Link>
+            )
           ) : (
             <>
               <Link
@@ -149,14 +151,16 @@ export default function Navbar() {
               </Link>
             </>
           )}
-          <Link
-            to={user ? '/dashboard' : '/client/login'}
-            className={`rounded-lg p-2.5 transition-colors xl:hidden ${iconClass}`}
-            aria-label={user ? 'Go to dashboard' : 'Sign in'}
-            title={user ? 'Dashboard' : 'Sign in'}
-          >
-            <User size={18} />
-          </Link>
+          {(!user || user.role === 'client') && (
+            <Link
+              to={user ? '/dashboard' : '/client/login'}
+              className={`rounded-lg p-2.5 transition-colors xl:hidden ${iconClass}`}
+              aria-label={user ? 'My account' : 'Sign in'}
+              title={user ? 'My account' : 'Sign in'}
+            >
+              <User size={18} />
+            </Link>
+          )}
           <Link to="/marketplace" className="btn-premium-filled ml-1.5 !px-5 !py-2.5">
             Browse Fleet
           </Link>
@@ -212,15 +216,16 @@ export default function Navbar() {
                 {item.name}
               </Link>
             ))}
-            {user ? (
+            {user?.role === 'client' && (
               <Link
                 to="/dashboard"
                 className="btn-premium mt-2"
                 onClick={() => setIsOpen(false)}
               >
-                Go to dashboard
+                My account
               </Link>
-            ) : (
+            )}
+            {!user && (
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Link
                   to="/client/login"
