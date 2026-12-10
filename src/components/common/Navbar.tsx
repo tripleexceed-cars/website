@@ -139,24 +139,24 @@ export default function Navbar() {
           ) : (
             <>
               <Link
-                to="/client/login"
+                to="/login"
                 className={`hidden rounded-lg px-3 py-2 text-sm font-semibold transition-colors xl:inline-flex ${
                   transparent ? 'text-white hover:bg-white/10' : 'text-brand-white hover:bg-surface-dark'
                 }`}
               >
-                Sign in
+                Login
               </Link>
-              <Link to="/client/signup" className="btn-premium ml-1.5 hidden !px-4 !py-2.5 xl:inline-flex">
-                Create account
+              <Link to="/signup" className="btn-premium ml-1.5 hidden !px-4 !py-2.5 xl:inline-flex">
+                Sign up
               </Link>
             </>
           )}
           {(!user || user.role === 'client') && (
             <Link
-              to={user ? '/dashboard' : '/client/login'}
+              to={user ? '/dashboard' : '/login'}
               className={`rounded-lg p-2.5 transition-colors xl:hidden ${iconClass}`}
-              aria-label={user ? 'My account' : 'Sign in'}
-              title={user ? 'My account' : 'Sign in'}
+              aria-label={user ? 'My account' : 'Login'}
+              title={user ? 'My account' : 'Login'}
             >
               <User size={18} />
             </Link>
@@ -228,18 +228,18 @@ export default function Navbar() {
             {!user && (
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Link
-                  to="/client/login"
+                  to="/login"
                   className="rounded-lg border border-line px-3 py-3 text-center text-sm font-semibold text-brand-white transition-colors hover:border-brand-gold"
                   onClick={() => setIsOpen(false)}
                 >
-                  Sign in
+                  Login
                 </Link>
                 <Link
-                  to="/client/signup"
+                  to="/signup"
                   className="rounded-lg border border-line px-3 py-3 text-center text-sm font-semibold text-brand-white transition-colors hover:border-brand-gold"
                   onClick={() => setIsOpen(false)}
                 >
-                  Create account
+                  Sign up
                 </Link>
               </div>
             )}

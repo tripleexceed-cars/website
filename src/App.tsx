@@ -51,6 +51,8 @@ function AppContent() {
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/vehicle/:id" element={<VehicleDetail />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
           <Route path="/client/login" element={<Login />} />
           <Route path="/admin/login" element={<Login />} />
           <Route path="/client/signup" element={<Signup />} />

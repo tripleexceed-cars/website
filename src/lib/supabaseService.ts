@@ -153,6 +153,17 @@ const withTimeout = <T,>(p: PromiseLike<T>, ms = 12000) =>
     new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
   ]);
 
+const hashPassword = async (password: string) => {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.subtle) {
+      const bytes = new TextEncoder().encode(password);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (_) {}
+  return `plain:${password}`;
+};
+
 let vehiclesCache: any[] | null = null;
 let lastFetchTime = 0;
 let vehiclesListCache: any[] | null = null;
@@ -603,6 +614,86 @@ export const supabaseService = {
       if (error) throw error;
       return mapCustomer(data[0]);
     }
+  },
+
+  // Site visitor accounts
+  async getClientUsers() {
+    try {
+      const { data, error } = await supabase.from('client_users').select('*').order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        return data.map(u => ({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone,
+          passwordHash: u.password_hash,
+          createdAt: u.created_at
+        }));
+      }
+    } catch (_) {}
+
+    const local = localStorage.getItem('te_client_users');
+    if (local) {
+      try {
+        return JSON.parse(local);
+      } catch (_) {}
+    }
+    return [];
+  },
+
+  async registerClient(payload: { name: string; email: string; phone?: string; password: string }) {
+    const email = payload.email.trim().toLowerCase();
+    const users = await this.getClientUsers();
+    if (users.some((u: any) => (u.email || '').toLowerCase() === email)) {
+      throw new Error('An account with this email already exists. Try signing in instead.');
+    }
+
+    const newUser = {
+      id: `client-${Date.now()}`,
+      name: payload.name.trim(),
+      email,
+      phone: payload.phone?.trim() || '',
+      passwordHash: await hashPassword(payload.password),
+      createdAt: new Date().toISOString()
+    };
+
+    localStorage.setItem('te_client_users', JSON.stringify([newUser, ...users]));
+
+    try {
+      await supabase.from('client_users').insert([{
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        phone: newUser.phone,
+        password_hash: newUser.passwordHash,
+        created_at: newUser.createdAt
+      }]);
+    } catch (_) {}
+
+    return {
+      id: newUser.id,
+      username: newUser.email,
+      email: newUser.email,
+      name: newUser.name,
+      role: 'client' as const
+    };
+  },
+
+  async verifyClientLogin(email: string, password: string) {
+    const users = await this.getClientUsers();
+    const user = users.find((u: any) => (u.email || '').toLowerCase() === email.trim().toLowerCase());
+    if (!user) return null;
+
+    const hash = await hashPassword(password);
+    if (hash !== user.passwordHash) return null;
+
+    return {
+      id: user.id,
+      username: user.email,
+      email: user.email,
+      name: user.name,
+      role: 'client' as const
+    };
   },
 
   // Staff & RBAC Governance

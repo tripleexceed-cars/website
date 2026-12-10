@@ -10,6 +10,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
   
   // Mandatory First-Login Reset state
   const [requireReset, setRequireReset] = useState(false);
@@ -23,7 +24,7 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isClientLogin = location.pathname.includes('/client/');
+  const isClientLogin = !location.pathname.startsWith('/admin');
   const role = isClientLogin ? 'client' : 'admin';
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,7 +32,13 @@ export default function Login() {
     setLoading(true);
     try {
       if (isClientLogin) {
-        await login(username, 'client');
+        setError('');
+        const clientUser = await supabaseService.verifyClientLogin(username, password);
+        if (!clientUser) {
+          setError('Incorrect email or password. Please try again.');
+          return;
+        }
+        await login(clientUser);
         navigate('/dashboard');
       } else {
         const staffUser = await supabaseService.verifyStaffLogin(username, password);
@@ -49,7 +56,11 @@ export default function Login() {
       }
     } catch (err: any) {
       console.error("Login Error:", err);
-      alert(`Authentication protocol failed: ${err.message || 'Unknown error'}`);
+      if (isClientLogin) {
+        setError(err?.message || 'We could not sign you in. Please try again.');
+      } else {
+        alert(`Authentication protocol failed: ${err.message || 'Unknown error'}`);
+      }
     } finally {
       setLoading(false);
     }
@@ -76,6 +87,94 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  if (isClientLogin) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-brand-black px-4 py-12">
+        <Link to="/" className="flex items-center gap-2.5">
+          <img src="/images/logo-racing.png" alt="Triple Exceed" className="h-8 w-auto object-contain brightness-0" />
+          <span className="font-display text-xl font-bold leading-none tracking-tight text-brand-white">
+            Triple <span className="text-brand-gold">Exceed</span>
+          </span>
+        </Link>
+
+        <div className="mt-8 w-full max-w-md rounded-2xl border border-line bg-brand-matte p-6 shadow-sm sm:p-8">
+          <h1 className="text-2xl font-bold text-brand-white">Welcome back</h1>
+          <p className="mt-1 text-sm text-brand-silver">
+            Log in to see your reservations, deliveries and saved cars.
+          </p>
+
+          {error && (
+            <div className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-brand-white">Email address</label>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="you@example.com"
+                className="input-soft"
+              />
+            </div>
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-sm font-medium text-brand-white">Password</label>
+                <a
+                  href="mailto:tripleexceed@gmail.com?subject=Password%20reset%20request"
+                  className="text-xs font-medium text-brand-gold hover:underline"
+                >
+                  Forgot password?
+                </a>
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Your password"
+                  className="input-soft pr-11"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-brand-silver transition-colors hover:text-brand-white"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading} className="btn-premium-filled w-full">
+              {loading ? 'Signing in…' : 'Log in'}
+              {!loading && <ArrowRight size={16} />}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-brand-silver">
+            New to Triple Exceed?{' '}
+            <Link to="/signup" className="font-semibold text-brand-gold hover:underline">
+              Create an account
+            </Link>
+          </p>
+        </div>
+
+        <p className="mt-6 text-center text-xs text-brand-silver">
+          © {new Date().getFullYear()} Triple Exceed. All rights reserved.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-brand-black flex">
@@ -283,15 +382,6 @@ export default function Login() {
               </motion.form>
             )}
           </AnimatePresence>
-
-          {isClientLogin && !requireReset && (
-            <p className="mt-5 text-center text-sm text-brand-silver">
-              New to Triple Exceed?{' '}
-              <Link to="/client/signup" className="font-semibold text-brand-gold hover:underline">
-                Create an account
-              </Link>
-            </p>
-          )}
 
           <p className="text-left mt-8 text-[10px] uppercase tracking-wider text-brand-silver">
             &copy; {new Date().getFullYear()} Triple Exceed Automobile Ltd.
