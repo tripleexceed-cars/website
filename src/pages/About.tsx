@@ -77,13 +77,13 @@ export default function About() {
           ))}
         </div>
 
-        {/* Partners */}
+        {/* Brands */}
         <div className="py-12 border-y border-line space-y-8">
           <p className="text-center text-[11px] uppercase tracking-[0.12em] text-brand-silver font-semibold">
             Brands we work with
           </p>
           <div className="flex flex-wrap justify-center items-center gap-x-14 gap-y-6">
-            {['TESLA', 'BYD', 'TOYOTA', 'MANHEIM', 'MAERSK'].map((brand) => (
+            {['TESLA', 'BYD', 'TOYOTA', 'HONDA', 'BMW', 'AUDI', 'HYUNDAI', 'NISSAN', 'KIA', 'FORD', 'VOLKSWAGEN', 'PORSCHE', 'VOLVO', 'MAERSK'].map((brand) => (
               <a
                 key={brand}
                 href={`/marketplace?q=${brand}`}

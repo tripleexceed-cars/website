@@ -36,7 +36,6 @@ export default function FAQ() {
         crumb="FAQ"
         title="Things people ask"
         subtitle="Everything you need to know before you start. Cannot find your answer? Just ask."
-        bgImage="https://images.unsplash.com/photo-1552519507-da3b1414fced?auto=format&fit=crop&w=1600"
       />
 
       <div className="max-w-3xl mx-auto px-6 relative z-10 pt-12 space-y-12">

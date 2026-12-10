@@ -25,7 +25,7 @@ export default function Legal() {
         title="Legal and privacy"
         crumb="Legal"
         subtitle="Plain-English policies covering how we protect your data and the terms that apply when you import a vehicle with us."
-        bgImage="https://images.unsplash.com/photo-1552519507-da3b1414fced?auto=format&fit=crop&w=1600"
+        
       >
         <div className="flex flex-wrap justify-center gap-3">
           {[

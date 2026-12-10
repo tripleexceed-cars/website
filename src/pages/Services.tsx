@@ -47,7 +47,6 @@ export default function Services() {
         crumb="Services"
         title="Everything it takes to get the right car home."
         subtitle="One team, one point of contact, from the first search to the day the keys are in your hand."
-        bgImage="https://images.unsplash.com/photo-1552519507-da3b1414fced?auto=format&fit=crop&w=1600"
       />
 
       <div className="max-w-7xl mx-auto px-6 md:px-8 relative z-10 pt-16 space-y-20 md:space-y-24">
