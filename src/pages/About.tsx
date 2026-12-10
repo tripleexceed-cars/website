@@ -11,7 +11,6 @@ export default function About() {
         crumb="About"
         title="More than a car. A better way to get it."
         subtitle="Triple Exceed started with a simple idea: importing a car should feel personal, honest and stress-free."
-        bgImage="https://images.unsplash.com/photo-1552519507-da3b1414fced?auto=format&fit=crop&w=1600"
       />
 
       <div className="max-w-6xl mx-auto px-6 md:px-8 pt-16 space-y-24 md:space-y-32">
