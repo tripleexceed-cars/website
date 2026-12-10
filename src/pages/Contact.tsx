@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, CheckCircle, Send } from 'lucide-react';
 import { supabaseService } from '../lib/supabaseService';
+import PageHero from '../components/common/PageHero';
 
 export default function Contact() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [countryCode, setCountryCode] = useState('+233');
   const [phone, setPhone] = useState('');
-  const [inquiryType, setInquiryType] = useState('General Sourcing');
+  const [inquiryType, setInquiryType] = useState('General sourcing');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -16,70 +17,57 @@ export default function Contact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !phone || !message) {
-      alert('Please complete all identification and inquiry fields.');
+      alert('Please fill in all the fields so we can get back to you.');
       return;
     }
     setLoading(true);
     try {
       const fullPhone = `${countryCode} ${phone}`;
-      await supabaseService.createInquiry({
-        name,
-        email,
-        phone: fullPhone,
-        inquiryType,
-        message
-      });
+      await supabaseService.createInquiry({ name, email, phone: fullPhone, inquiryType, message });
       setSubmitted(true);
     } catch (err) {
-      alert('Failed to transmit message protocol.');
+      alert('Something went wrong sending your message. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  const contactItems = [
+    { icon: <Mail size={20} />, label: 'Email us', value: 'tripleexceed@gmail.com' },
+    { icon: <Phone size={20} />, label: 'Call us', value: '+233 243 145 384\n+233 546 422 998\n+233 547 586 943' },
+    { icon: <MapPin size={20} />, label: 'Visit us', value: 'Tema Community 25, Accra, Ghana' },
+  ];
+
   return (
-    <div className="pt-32 pb-24 bg-brand-black min-h-screen px-6">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20">
-        <div className="space-y-12">
-          <div className="space-y-6">
-            <h1 className="text-5xl md:text-7xl font-display font-medium text-brand-white leading-tight">
-              Connect with <br /><span className="gold-gradient">The Hub</span>
-            </h1>
-            <p className="text-brand-silver/60 text-lg">
-              Our team of luxury automotive experts is available 24/7 to assist with your custom sourcing and global acquisition requirements.
+    <div className="pb-24 bg-brand-black min-h-screen">
+      <PageHero
+        eyebrow="Get in touch"
+        crumb="Contact"
+        title="Let’s find your next car."
+        subtitle="Tell us what you’re looking for and we’ll get back to you quickly, usually the same day."
+      />
+
+      <div className="max-w-6xl mx-auto px-6 md:px-8 pt-14 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
+        <div className="space-y-10">
+          <div className="space-y-4">
+            <h2 className="text-2xl md:text-3xl font-bold text-brand-white">Talk to a real person</h2>
+            <p className="text-brand-silver leading-relaxed max-w-md">
+              Call, email or visit us. We are happy to answer questions before you commit.
             </p>
           </div>
 
-          <div className="space-y-8">
-            <div className="flex items-center gap-6">
-              <div className="w-12 h-12 bg-brand-gold/10 flex items-center justify-center text-brand-gold">
-                <Mail size={20} />
+          <div className="space-y-4">
+            {contactItems.map((item) => (
+              <div key={item.label} className="flex items-start gap-4 rounded-2xl border border-line bg-brand-matte p-5">
+                <div className="w-11 h-11 rounded-xl bg-gold-tint flex items-center justify-center text-brand-gold flex-shrink-0">
+                  {item.icon}
+                </div>
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">{item.label}</p>
+                  <p className="text-brand-white whitespace-pre-line mt-1 text-sm leading-relaxed">{item.value}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-widest text-brand-white/30 font-bold">Email Protocol</p>
-                <p className="text-brand-white">tripleexceed@gmail.com</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-6">
-              <div className="w-12 h-12 bg-brand-gold/10 flex items-center justify-center text-brand-gold">
-                <Phone size={20} />
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-widest text-brand-white/30 font-bold">Secure Line</p>
-                <p className="text-brand-white">+233 243 145 384</p>
-                <p className="text-brand-white">+233 546 422 998</p>
-                <p className="text-brand-white">+233 547 586 943</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-6">
-              <div className="w-12 h-12 bg-brand-gold/10 flex items-center justify-center text-brand-gold">
-                <MapPin size={20} />
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-widest text-brand-white/30 font-bold">Global Hub</p>
-                <p className="text-brand-white">Tema Community 25, Accra. Ghana</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -87,61 +75,41 @@ export default function Contact() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="luxury-glass p-12 text-center space-y-6 flex flex-col items-center justify-center border border-brand-gold/30"
+            className="rounded-2xl border border-brand-gold bg-brand-matte p-12 text-center flex flex-col items-center justify-center gap-5"
           >
-            <div className="w-16 h-16 bg-green-500/10 border border-green-500/30 flex items-center justify-center text-green-400">
+            <div className="w-16 h-16 rounded-2xl bg-green-tint border border-green-500 flex items-center justify-center text-green-700">
               <CheckCircle size={32} />
             </div>
-            <h3 className="text-3xl font-display font-medium text-brand-white">Protocol Transmitted</h3>
-            <p className="text-xs text-brand-silver/80 max-w-md uppercase tracking-widest leading-relaxed">
-              Your inquiry has been successfully logged directly into our administrative command core. A senior procurement specialist will contact you via your secure line shortly.
+            <h3 className="font-display text-2xl font-semibold text-brand-white">Message sent</h3>
+            <p className="text-sm text-brand-silver max-w-sm leading-relaxed">
+              Thanks for reaching out. One of our team will call or email you shortly to talk through the details.
             </p>
             <button
-              onClick={() => {
-                setSubmitted(false);
-                setName('');
-                setEmail('');
-                setPhone('');
-                setMessage('');
-              }}
-              className="mt-6 border border-brand-gold/30 hover:border-brand-gold py-3 px-8 text-xs text-brand-gold uppercase tracking-widest font-bold transition-all"
+              onClick={() => { setSubmitted(false); setName(''); setEmail(''); setPhone(''); setMessage(''); }}
+              className="btn-premium mt-2"
             >
-              Submit Another Inquiry
+              Send another message
             </button>
           </motion.div>
         ) : (
-          <form onSubmit={handleSubmit} className="luxury-glass p-10 space-y-6 relative border border-brand-white/10">
-            <div className="space-y-2">
-              <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Identity (Full Name)</label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={e => setName(e.target.value)}
-                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-medium focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20"
-                placeholder="Lord Osei Danquah"
-              />
+          <form onSubmit={handleSubmit} className="rounded-2xl border border-line bg-brand-matte p-7 md:p-8 space-y-5">
+            <div className="space-y-1.5">
+              <label className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">Full name</label>
+              <input type="text" required value={name} onChange={e => setName(e.target.value)} className="input-soft" placeholder="Your name" />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Email Account</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-mono focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20"
-                placeholder="identity@danquahgroup.com"
-              />
+            <div className="space-y-1.5">
+              <label className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">Email</label>
+              <input type="email" required value={email} onChange={e => setEmail(e.target.value)} className="input-soft" placeholder="you@example.com" />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Phone Number (With Country Code)</label>
-              <div className="flex gap-3">
+            <div className="space-y-1.5">
+              <label className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">Phone</label>
+              <div className="flex gap-2.5">
                 <select
                   value={countryCode}
                   onChange={e => setCountryCode(e.target.value)}
-                  className="w-28 bg-[#151515] border border-brand-white/10 py-4 px-3 text-xs font-mono focus:outline-none focus:border-brand-gold/50 text-brand-gold font-bold"
+                  className="input-soft !w-32 !px-3"
                 >
                   <option value="+233">+233 (GH)</option>
                   <option value="+1">+1 (US/CA)</option>
@@ -151,50 +119,36 @@ export default function Contact() {
                   <option value="+234">+234 (NG)</option>
                   <option value="+27">+27 (ZA)</option>
                 </select>
-                <input
-                  type="tel"
-                  required
-                  value={phone}
-                  onChange={e => setPhone(e.target.value)}
-                  className="flex-1 bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-mono focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20"
-                  placeholder="24 458 1923"
-                />
+                <input type="tel" required value={phone} onChange={e => setPhone(e.target.value)} className="input-soft flex-1" placeholder="24 458 1923" />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Inquiry Classification</label>
+            <div className="space-y-1.5">
+              <label className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">What’s this about?</label>
               <select
                 value={inquiryType}
                 onChange={e => setInquiryType(e.target.value)}
-                className="w-full bg-[#151515] border border-brand-white/10 py-4 px-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 text-brand-white"
+                className="input-soft"
               >
-                <option value="General Sourcing">General Sourcing</option>
-                <option value="Logistics Inquiry">Logistics Inquiry</option>
-                <option value="VIP Fleet Consultation">VIP Fleet Consultation</option>
-                <option value="Armored & Bespoke Builds">Armored & Bespoke Builds</option>
+                <option value="General sourcing">General sourcing</option>
+                <option value="Logistics inquiry">Logistics inquiry</option>
+                <option value="VIP fleet consultation">VIP fleet consultation</option>
+                <option value="Armored & bespoke builds">Armored & bespoke builds</option>
               </select>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Message Specification</label>
+            <div className="space-y-1.5">
+              <label className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">Message</label>
               <textarea
-                rows={5}
-                required
-                value={message}
-                onChange={e => setMessage(e.target.value)}
-                className="w-full bg-brand-white/5 border border-brand-white/10 py-4 px-4 text-xs font-medium focus:outline-none focus:border-brand-gold/50 text-brand-white placeholder:text-brand-white/20"
-                placeholder="Specify precise make, model year, or bespoke delivery preferences..."
+                rows={4} required value={message} onChange={e => setMessage(e.target.value)}
+                className="input-soft resize-none"
+                placeholder="Tell us the make, model and year you have in mind…"
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full btn-premium-filled py-4 flex items-center justify-center gap-3 font-bold text-xs uppercase tracking-widest"
-            >
+            <button type="submit" disabled={loading} className="btn-premium-filled w-full">
               <Send size={16} />
-              {loading ? 'Transmitting...' : 'Transmit Message'}
+              {loading ? 'Sending…' : 'Send message'}
             </button>
           </form>
         )}

@@ -7,45 +7,60 @@ interface FavoritesContextType {
   clearFavorites: () => void;
 }
 
+const STORAGE_KEY = 'te_favorites';
+
+function readStoredFavorites(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((id): id is string => typeof id === 'string');
+  } catch {
+    return [];
+  }
+}
+
 const FavoritesContext = createContext<FavoritesContextType | undefined>(undefined);
 
 export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [favorites, setFavorites] = useState<string[]>([]);
+  // Read synchronously on first render so the initial save effect never wipes
+  // existing favorites before they have had a chance to load.
+  const [favorites, setFavorites] = useState<string[]>(readStoredFavorites);
 
-  // Load from local storage on mount
+  // Persist whenever favorites change.
   useEffect(() => {
-    const saved = localStorage.getItem('te_favorites');
-    if (saved) {
-      try {
-        setFavorites(JSON.parse(saved));
-      } catch (e) {
-        console.error('Error loading favorites from local storage', e);
-      }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+    } catch (e) {
+      console.error('Error saving favorites to local storage', e);
     }
-  }, []);
-
-  // Save to local storage whenever it changes
-  useEffect(() => {
-    localStorage.setItem('te_favorites', JSON.stringify(favorites));
   }, [favorites]);
 
-  const toggleFavorite = (id: string) => {
-    setFavorites(prev => {
-      if (prev.includes(id)) {
-        return prev.filter(vId => vId !== id);
-      } else {
-        return [...prev, id];
+  // Keep multiple open tabs in sync.
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY) {
+        setFavorites(readStoredFavorites());
       }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((vId) => vId !== id);
+      }
+      return [...prev, id];
     });
   };
 
-  const isFavorite = (id: string) => {
-    return favorites.includes(id);
-  };
+  const isFavorite = (id: string) => favorites.includes(id);
 
-  const clearFavorites = () => {
-    setFavorites([]);
-  };
+  const clearFavorites = () => setFavorites([]);
 
   return (
     <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite, clearFavorites }}>

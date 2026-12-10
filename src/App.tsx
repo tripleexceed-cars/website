@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { FavoritesProvider } from './contexts/FavoritesContext';
@@ -19,12 +20,21 @@ import Contact from './pages/Contact';
 import Track from './pages/Track';
 import NetworkStatus from './components/common/NetworkStatus';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 function AppContent() {
   const location = useLocation();
   const isAuthPage = location.pathname.includes('/login') || location.pathname.includes('/signup');
 
   return (
     <div className={`relative ${isAuthPage ? 'h-screen overflow-hidden' : 'min-h-screen flex flex-col'}`}>
+      <ScrollToTop />
       <NetworkStatus />
       {!isAuthPage && <Navbar />}
       <main className={isAuthPage ? 'h-full' : 'flex-grow'}>

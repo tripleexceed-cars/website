@@ -90,8 +90,50 @@ const mapCustomer = (c: any) => ({
   joinedAt: c.created_at
 });
 
+const mapVehicle = (v: any) => ({
+  ...v,
+  priceUSD: v.price_usd,
+  promoPriceUSD: v.promo_price_usd,
+  sourceCountry: v.source_country,
+  fuelType: v.fuel_type,
+  engineCapacity: v.engine_capacity,
+  colors: v.colors || [],
+  selectedFeatures: v.features || [],
+  availabilityStatus: v.availability_status || 'Available'
+});
+
+const mapVehicleList = (v: any) => ({
+  ...mapVehicle(v),
+  images: v.thumb ? [v.thumb] : []
+});
+
+const LIST_SELECT =
+  'id,name,brand,model,year,price_usd,promo_price_usd,condition,source_country,mileage,fuel_type,availability_status,created_at,thumb:images->>0';
+
+const withTimeout = <T,>(p: PromiseLike<T>, ms = 12000) =>
+  Promise.race<T>([
+    Promise.resolve(p),
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+  ]);
+
 let vehiclesCache: any[] | null = null;
 let lastFetchTime = 0;
+let vehiclesListCache: any[] | null = null;
+let lastListFetchTime = 0;
+
+const fallbackList = () => {
+  const local = localStorage.getItem('te_vehicles_db');
+  if (local) {
+    try {
+      const parsed = JSON.parse(local);
+      return parsed.map((v: any) => ({ ...v, images: v.images?.length ? [v.images[0]] : [] }));
+    } catch (_) {}
+  }
+  if (vehiclesCache) {
+    return vehiclesCache.map((v: any) => ({ ...v, images: v.images?.length ? [v.images[0]] : [] }));
+  }
+  return [];
+};
 
 export const supabaseService = {
   // Vehicles
@@ -107,17 +149,7 @@ export const supabaseService = {
         .select('*')
         .order('created_at', { ascending: false });
       if (!error && data) {
-        const mappedData = data.map((v: any) => ({
-          ...v,
-          priceUSD: v.price_usd,
-          promoPriceUSD: v.promo_price_usd,
-          sourceCountry: v.source_country,
-          fuelType: v.fuel_type,
-          engineCapacity: v.engine_capacity,
-          colors: v.colors || [],
-          selectedFeatures: v.features || [],
-          availabilityStatus: v.availability_status || 'Available'
-        }));
+        const mappedData = data.map(mapVehicle);
         vehiclesCache = mappedData;
         lastFetchTime = Date.now();
         return mappedData;
@@ -129,6 +161,58 @@ export const supabaseService = {
       return [];
     }
     return JSON.parse(local);
+  },
+
+  // Lightweight listing: only the first image per car, cached for 5 minutes
+  async getVehiclesList(force = false) {
+    if (!force && vehiclesListCache && Date.now() - lastListFetchTime < 300000) {
+      return vehiclesListCache;
+    }
+
+    try {
+      const { data, error } = await withTimeout(
+        supabase
+          .from('vehicles')
+          .select(LIST_SELECT)
+          .order('created_at', { ascending: false }),
+      );
+      if (!error && data) {
+        vehiclesListCache = data.map(mapVehicleList);
+        lastListFetchTime = Date.now();
+        return vehiclesListCache;
+      }
+    } catch (_) {}
+
+    return fallbackList();
+  },
+
+  // Full record for the detail page only
+  async getVehicleById(id: string) {
+    try {
+      const { data, error } = await withTimeout(
+        supabase
+          .from('vehicles')
+          .select('*')
+          .eq('id', id)
+          .maybeSingle(),
+      );
+      if (!error && data) {
+        return mapVehicle(data);
+      }
+    } catch (_) {}
+
+    const local = localStorage.getItem('te_vehicles_db');
+    if (local) {
+      try {
+        const list = JSON.parse(local);
+        const found = list.find((v: any) => v.id === id);
+        if (found) return found;
+      } catch (_) {}
+    }
+    if (vehiclesCache) {
+      return vehiclesCache.find((v: any) => v.id === id) || null;
+    }
+    return null;
   },
 
   async saveVehicle(vehicle: any) {
@@ -198,6 +282,8 @@ export const supabaseService = {
     }
 
     vehiclesCache = updatedList;
+    vehiclesListCache = null;
+    lastListFetchTime = 0;
     try {
       localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
     } catch (err) {
@@ -247,6 +333,8 @@ export const supabaseService = {
       const list = await this.getVehicles();
       const updatedList = list.filter((v: any) => v.id !== id);
       vehiclesCache = updatedList;
+      vehiclesListCache = null;
+      lastListFetchTime = 0;
       try {
         localStorage.setItem('te_vehicles_db', JSON.stringify(updatedList));
       } catch (err) {

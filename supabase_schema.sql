@@ -1,5 +1,5 @@
 -- ==============================================================================
--- TRIPLE EXCEED AUTOMOBILE — MASTER SUPABASE SQL SCHEMA v2.6
+-- TRIPLE EXCEED AUTOMOBILE | MASTER SUPABASE SQL SCHEMA v2.6
 -- ==============================================================================
 -- Execute this complete script in your Supabase SQL Editor to initialize all 
 -- platform tables, default admin/staff accounts, and row-level security policies.

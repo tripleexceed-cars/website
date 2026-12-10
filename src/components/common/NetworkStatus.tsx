@@ -25,7 +25,7 @@ export default function NetworkStatus() {
           initial={{ y: -100 }}
           animate={{ y: 0 }}
           exit={{ y: -100 }}
-          className="fixed top-0 left-0 right-0 z-[100] bg-red-500 text-white py-2 px-4 text-center text-xs font-bold uppercase tracking-widest flex items-center justify-center space-x-2"
+          className="fixed top-0 left-0 right-0 z-[100] bg-red-500 text-white py-2 px-4 text-center text-xs font-bold uppercase tracking-wider flex items-center justify-center space-x-2"
         >
           <WifiOff size={14} />
           <span>Connection Lost | Protocol Suspended</span>

@@ -63,7 +63,7 @@ export default function AdminInventory() {
           <div className="space-y-4">
             <div className="flex items-center space-x-4">
               <span className="w-8 h-[1px] bg-brand-gold" />
-              <span className="text-brand-gold uppercase tracking-[0.4em] text-[10px] font-bold">Asset Management</span>
+              <span className="text-brand-gold uppercase tracking-[0.12em] text-[10px] font-bold">Asset Management</span>
             </div>
             <h1 className="text-4xl font-display font-medium">Fleet Inventory</h1>
           </div>
@@ -80,23 +80,23 @@ export default function AdminInventory() {
         {/* Controls */}
         <div className="luxury-glass p-6 mb-8 flex flex-col md:flex-row gap-6">
           <div className="flex-1 relative group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-white/20 group-focus-within:text-brand-gold transition-colors" size={18} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within:text-brand-gold transition-colors" size={18} />
             <input 
               type="text" 
               placeholder="Search by model or VIN..."
-              className="w-full bg-brand-white/5 border border-brand-white/5 py-3 pl-12 pr-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 transition-all text-brand-white"
+              className="w-full bg-surface-dark border border-line py-3 pl-12 pr-4 text-xs tracking-wider uppercase focus:outline-none focus:border-brand-gold transition-all text-brand-white"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           
           <div className="flex gap-4">
-            <button className="px-6 bg-brand-white/5 border border-brand-white/5 text-[10px] uppercase tracking-widest font-bold text-brand-white/40 hover:text-brand-gold transition-all flex items-center gap-2">
+            <button className="px-6 bg-surface-dark border border-line text-[10px] uppercase tracking-wider font-bold text-brand-silver hover:text-brand-gold transition-all flex items-center gap-2">
               <Filter size={14} /> Filter
             </button>
-            <div className="flex bg-brand-white/5 p-1 border border-brand-white/5">
+            <div className="flex bg-surface-dark p-1 border border-line">
               <button className="p-2 bg-brand-gold text-brand-black"><LayoutGrid size={16} /></button>
-              <button className="p-2 text-brand-white/20"><ListIcon size={16} /></button>
+              <button className="p-2 text-brand-silver"><ListIcon size={16} /></button>
             </div>
           </div>
         </div>
@@ -111,18 +111,17 @@ export default function AdminInventory() {
             {vehicles.filter(v => v.name.toLowerCase().includes(search.toLowerCase())).map((vehicle) => (
               <div key={vehicle.id} className="luxury-glass overflow-hidden group">
                 <div className="aspect-[16/10] overflow-hidden relative">
-                  <img src={vehicle.images[0]} alt={vehicle.name} className="w-full h-full object-cover grayscale" />
-                  <div className="absolute inset-0 bg-brand-black/40 group-hover:bg-transparent transition-all" />
+                  <img src={vehicle.images[0]} alt={vehicle.name} className="w-full h-full object-cover" />
                   <div className="absolute top-4 right-4 flex gap-2 z-10">
                     <button 
                       onClick={() => { setSelectedVehicle(vehicle); setIsModalOpen(true); }}
-                      className="p-2 bg-brand-black/80 backdrop-blur-md text-brand-gold hover:bg-brand-gold hover:text-black transition-all"
+                      className="p-2 bg-brand-black text-brand-gold hover:bg-brand-gold hover:text-black transition-all"
                     >
                       <Edit size={14} />
                     </button>
                     <button 
                       onClick={() => handleDelete(vehicle.id)}
-                      className="p-2 bg-brand-black/80 backdrop-blur-md text-red-500 hover:bg-red-500 hover:text-white transition-all"
+                      className="p-2 bg-brand-black text-red-600 hover:bg-red-500 hover:text-white transition-all"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -132,12 +131,12 @@ export default function AdminInventory() {
                   <div className="flex justify-between items-start">
                     <div>
                       <h3 className="font-display font-medium text-brand-white">{vehicle.name}</h3>
-                      <p className="text-[10px] text-brand-white/30 uppercase tracking-widest">{vehicle.id}</p>
+                      <p className="text-[10px] text-brand-silver uppercase tracking-wider">{vehicle.id}</p>
                     </div>
                     <div className="text-right">
                       {vehicle.promoPriceUSD ? (
                         <>
-                          <span className="text-brand-white/40 line-through text-xs mr-2">${vehicle.priceUSD?.toLocaleString()}</span>
+                          <span className="text-brand-silver line-through text-xs mr-2">${vehicle.priceUSD?.toLocaleString()}</span>
                           <span className="text-brand-gold font-bold">${vehicle.promoPriceUSD?.toLocaleString()}</span>
                         </>
                       ) : (
@@ -146,12 +145,12 @@ export default function AdminInventory() {
                     </div>
                   </div>
                   
-                  <div className="pt-4 border-t border-brand-white/5 flex justify-between items-center">
-                    <div className="flex items-center gap-2 text-brand-gold/60">
+                  <div className="pt-4 border-t border-line flex justify-between items-center">
+                    <div className="flex items-center gap-2 text-brand-gold">
                       <Shield size={12} />
-                      <span className="text-[9px] uppercase tracking-widest font-bold">Verified Status</span>
+                      <span className="text-[9px] uppercase tracking-wider font-bold">Verified Status</span>
                     </div>
-                    <span className="text-[9px] text-brand-white/40 uppercase tracking-widest">Added {new Date().toLocaleDateString()}</span>
+                    <span className="text-[9px] text-brand-silver uppercase tracking-wider">Added {new Date().toLocaleDateString()}</span>
                   </div>
                 </div>
               </div>

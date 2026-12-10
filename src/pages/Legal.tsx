@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Shield, FileText, Lock, Scale, Cookie, CheckCircle, Clock, ArrowLeft, Building2, Globe, Database, Key } from 'lucide-react';
+import { Shield, FileText, Lock, Scale, Cookie, CheckCircle, Clock, Building2, Globe, Database, Key } from 'lucide-react';
+import PageHero from '../components/common/PageHero';
 
 export default function Legal() {
   const location = useLocation();
@@ -19,74 +20,61 @@ export default function Legal() {
   }, [location]);
 
   return (
-    <div className="pt-32 pb-24 bg-brand-black min-h-screen relative overflow-hidden">
-      {/* Background Matrix */}
-      <div className="absolute inset-0 bg-[radial-gradient(#222_1px,transparent_1px)] [background-size:24px_24px] opacity-30 pointer-events-none" />
-      <div className="absolute top-1/3 left-0 w-[500px] h-[500px] bg-red-600/10 rounded-full blur-[150px] pointer-events-none -translate-x-1/2" />
-      <div className="absolute bottom-10 right-0 w-[500px] h-[500px] bg-red-950/20 rounded-full blur-[150px] pointer-events-none translate-x-1/2" />
+    <div className="pb-24 bg-brand-black min-h-screen">
+      <PageHero
+        title="Legal and privacy"
+        crumb="Legal"
+        subtitle="Plain-English policies covering how we protect your data and the terms that apply when you import a vehicle with us."
+      >
+        <div className="flex flex-wrap justify-center gap-3">
+          {[
+            { id: 'privacy', label: 'Privacy', icon: Lock, path: '/privacy' },
+            { id: 'terms', label: 'Terms of service', icon: Scale, path: '/terms' },
+            { id: 'cookies', label: 'Cookies', icon: Cookie, path: '/cookies' },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <Link
+                key={tab.id}
+                to={tab.path}
+                className={`flex items-center gap-2.5 px-6 py-3 rounded-lg text-sm font-semibold transition-all duration-300 border ${
+                  isActive
+                    ? 'bg-brand-gold text-white border-brand-gold'
+                    : 'bg-brand-matte text-brand-silver hover:text-brand-white border-line'
+                }`}
+              >
+                <Icon size={16} className={isActive ? 'text-white' : 'text-brand-gold'} />
+                {tab.label}
+              </Link>
+            );
+          })}
+        </div>
+      </PageHero>
 
-      <div className="max-w-6xl mx-auto px-6 relative z-10">
+      <div className="max-w-6xl mx-auto px-6 relative z-10 pt-14">
         <div className="space-y-16">
-          {/* Header */}
-          <div className="space-y-6 text-center max-w-3xl mx-auto">
-            <Link to="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-brand-gold hover:text-brand-white transition-colors">
-              <ArrowLeft size={14} /> Return to Showroom
-            </Link>
-            <h1 className="text-5xl md:text-7xl font-display font-medium text-brand-white">
-              Corporate <span className="gold-gradient">Governance</span>
-            </h1>
-            <p className="text-brand-silver text-lg leading-relaxed max-w-2xl mx-auto">
-              Comprehensive regulatory frameworks, data sovereignty protocols, and binding terms governing all international vehicle acquisitions.
-            </p>
-
-            {/* Document Switcher Tabs */}
-            <div className="flex flex-wrap justify-center gap-4 pt-6">
-              {[
-                { id: 'privacy', label: 'Privacy Protocol', icon: Lock, path: '/privacy' },
-                { id: 'terms', label: 'Terms of Service', icon: Scale, path: '/terms' },
-                { id: 'cookies', label: 'Cookie Policy', icon: Cookie, path: '/cookies' },
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <Link
-                    key={tab.id}
-                    to={tab.path}
-                    className={`flex items-center gap-3 px-8 py-4 rounded-xl text-xs uppercase tracking-widest font-extrabold transition-all duration-300 shadow-lg ${
-                      isActive
-                        ? 'bg-gradient-to-r from-red-600 to-red-800 text-white shadow-red-600/30 scale-105 border border-red-500/40'
-                        : 'bg-brand-white/5 text-brand-silver hover:bg-brand-white/10 border border-brand-white/10'
-                    }`}
-                  >
-                    <Icon size={16} className={isActive ? 'text-white' : 'text-brand-gold'} />
-                    {tab.label}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Document Content Box */}
           <motion.div
             key={activeTab}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="luxury-glass p-8 md:p-16 space-y-12 bg-[#121212]/90 rounded-2xl border border-white/10 shadow-2xl relative"
+            className="card-soft p-8 md:p-14 space-y-12"
           >
-            <div className="flex justify-between items-center pb-8 border-b border-brand-white/10">
+            <div className="flex justify-between items-center pb-8 border-b border-line">
               <div className="flex items-center gap-4">
                 <Shield className="text-brand-gold" size={32} />
                 <div>
-                  <span className="text-[10px] text-brand-gold uppercase tracking-[0.3em] font-extrabold">Official Record — Effective May 2026</span>
-                  <h2 className="text-3xl font-display font-medium text-white">
+                  <span className="text-[10px] text-brand-gold uppercase tracking-[0.12em] font-extrabold">Official record, effective May 2026</span>
+                    <h2 className="text-3xl font-display font-semibold text-brand-white">
                     {activeTab === 'privacy' && 'Privacy & Data Protection Protocol'}
                     {activeTab === 'terms' && 'Master Terms of Concierge & Importation'}
                     {activeTab === 'cookies' && 'Digital Tracking & Cookie Specification'}
                   </h2>
                 </div>
               </div>
-              <div className="hidden md:flex items-center gap-2 text-xs font-bold text-green-500 uppercase tracking-widest bg-green-500/10 px-4 py-2 rounded-full border border-green-500/20">
+              <div className="hidden md:flex items-center gap-2 text-xs font-bold text-green-700 uppercase tracking-wider bg-green-tint px-4 py-2 rounded-full border border-green-500">
                 <CheckCircle size={14} /> Fully Compliant
               </div>
             </div>
@@ -95,15 +83,15 @@ export default function Legal() {
               {/* PRIVACY POLICY */}
               {activeTab === 'privacy' && (
                 <>
-                  <div className="p-6 bg-brand-white/5 rounded-xl border border-brand-gold/20 flex gap-4 items-start">
+                  <div className="p-6 bg-surface-dark rounded-xl border border-brand-gold flex gap-4 items-start">
                     <Globe className="text-brand-gold flex-shrink-0 mt-1" size={24} />
-                    <p className="text-xs md:text-sm text-brand-white leading-relaxed m-0 font-bold tracking-wide">
-                      SUMMARY: Triple Exceed Automobile Ltd. maintains strict data privacy standards across our Accra Headquarters and our operational hubs in Houston (USA) and Shenzhen (China). We utilize military-grade encryption to protect client identification, financial records, and fleet acquisition dossiers.
+                    <p className="text-xs md:text-sm text-brand-white leading-relaxed m-0 font-medium">
+                      In short: Triple Exceed safeguards your personal data across our Accra office and our hubs in Houston and Shenzhen. We use strong encryption to protect your identity, payment details and order records.
                     </p>
                   </div>
 
                   <section className="space-y-4 pt-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       1. Data Controller Identity & Jurisdiction
                     </h3>
                     <p>
@@ -112,7 +100,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       2. Categorization of Processed Information
                     </h3>
                     <p>
@@ -127,7 +115,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       3. Operational Rationale & Legal Basis
                     </h3>
                     <p>
@@ -141,7 +129,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       4. Cross-Border Data Conduits & Storage Resilience
                     </h3>
                     <p>
@@ -150,7 +138,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       5. Client Sovereignty & Data Rights
                     </h3>
                     <p>
@@ -163,15 +151,15 @@ export default function Legal() {
               {/* TERMS OF SERVICE */}
               {activeTab === 'terms' && (
                 <>
-                  <div className="p-6 bg-brand-white/5 rounded-xl border border-brand-gold/20 flex gap-4 items-start">
+                  <div className="p-6 bg-surface-dark rounded-xl border border-brand-gold flex gap-4 items-start">
                     <Scale className="text-brand-gold flex-shrink-0 mt-1" size={24} />
-                    <p className="text-xs md:text-sm text-brand-white leading-relaxed m-0 font-bold tracking-wide">
-                      SUMMARY: These Master Terms constitute a legally binding agreement between you and Triple Exceed Automobile Ltd. They govern vehicle sourcing contracts, escrow financial settlements, 200-point surgical inspections, customs duty clearance at Tema/Takoradi ports, and white-glove concierge delivery across Ghana.
+                    <p className="text-xs md:text-sm text-brand-white leading-relaxed m-0 font-medium">
+                      In short: these terms form the agreement between you and Triple Exceed. They cover how we source and inspect your vehicle, handle payment, clear customs and deliver your car anywhere in Ghana.
                     </p>
                   </div>
 
                   <section className="space-y-4 pt-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       1. Preliminary Sourcing & Contract Formation
                     </h3>
                     <p>
@@ -180,7 +168,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       2. Surgical Inspection Protocol & Asset Verification
                     </h3>
                     <p>
@@ -189,7 +177,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       3. Financial Protocol, Customs Valuation, and Escrow
                     </h3>
                     <p>
@@ -202,7 +190,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       4. Logistics, Maritime Transit Risk, and Force Majeure
                     </h3>
                     <p>
@@ -211,7 +199,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       5. Title Transfer & Doorstep Concierge Handover
                     </h3>
                     <p>
@@ -220,7 +208,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       6. Governing Law & Dispute Resolution
                     </h3>
                     <p>
@@ -233,15 +221,15 @@ export default function Legal() {
               {/* COOKIE POLICY */}
               {activeTab === 'cookies' && (
                 <>
-                  <div className="p-6 bg-brand-white/5 rounded-xl border border-brand-gold/20 flex gap-4 items-start">
+                  <div className="p-6 bg-surface-dark rounded-xl border border-brand-gold flex gap-4 items-start">
                     <Cookie className="text-brand-gold flex-shrink-0 mt-1" size={24} />
-                    <p className="text-xs md:text-sm text-brand-white leading-relaxed m-0 font-bold tracking-wide">
-                      SUMMARY: Our digital platform utilizes specialized cookies, encrypted local storage arrays, and real-time telematics beacons to maintain authenticated user sessions, preserve fleet favorite lists (`te_favorites`), and optimize international server response times.
+                    <p className="text-xs md:text-sm text-brand-white leading-relaxed m-0 font-medium">
+                      In short: we use a small number of cookies and local storage to keep you signed in, remember your saved cars and make the site fast. You’re always in control of them.
                     </p>
                   </div>
 
                   <section className="space-y-4 pt-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       1. Definition of Digital Tracking Artifacts
                     </h3>
                     <p>
@@ -250,12 +238,12 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       2. Categorization of Platform Cookies
                     </h3>
                     <div className="space-y-6 pt-2">
-                      <div className="p-4 bg-brand-white/5 rounded-xl border-l-4 border-red-600 space-y-2">
-                        <h4 className="text-white font-bold text-base flex items-center gap-2">
+                      <div className="p-4 bg-surface-dark rounded-xl border-l-4 border-brand-red space-y-2">
+                        <h4 className="text-brand-white font-bold text-base flex items-center gap-2">
                           <Key size={16} className="text-brand-gold" /> Strictly Necessary Operational Tokens
                         </h4>
                         <p className="text-xs text-brand-silver">
@@ -263,8 +251,8 @@ export default function Legal() {
                         </p>
                       </div>
 
-                      <div className="p-4 bg-brand-white/5 rounded-xl border-l-4 border-brand-gold space-y-2">
-                        <h4 className="text-white font-bold text-base flex items-center gap-2">
+                      <div className="p-4 bg-surface-dark rounded-xl border-l-4 border-brand-gold space-y-2">
+                        <h4 className="text-brand-white font-bold text-base flex items-center gap-2">
                           <Database size={16} className="text-brand-gold" /> Client Preference & Persistence Storage
                         </h4>
                         <p className="text-xs text-brand-silver">
@@ -272,9 +260,9 @@ export default function Legal() {
                         </p>
                       </div>
 
-                      <div className="p-4 bg-brand-white/5 rounded-xl border-l-4 border-blue-500 space-y-2">
-                        <h4 className="text-white font-bold text-base flex items-center gap-2">
-                          <Globe size={16} className="text-blue-500" /> Global Performance & Telematics Beacons
+                      <div className="p-4 bg-surface-dark rounded-xl border-l-4 border-blue-500 space-y-2">
+                        <h4 className="text-brand-white font-bold text-base flex items-center gap-2">
+                          <Globe size={16} className="text-blue-700" /> Global Performance & Telematics Beacons
                         </h4>
                         <p className="text-xs text-brand-silver">
                           Monitors CDN distribution speeds between our global server nodes in Houston, Shenzhen, and Accra to dynamically optimize vehicle image loading and satellite tracking API latency.
@@ -284,7 +272,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       3. Third-Party Integration Frameworks
                     </h3>
                     <p>
@@ -293,7 +281,7 @@ export default function Legal() {
                   </section>
 
                   <section className="space-y-4">
-                    <h3 className="text-xl font-display font-medium text-white uppercase tracking-widest flex items-center gap-2 text-brand-gold">
+                    <h3 className="text-xl font-display font-medium text-brand-white uppercase tracking-wider flex items-center gap-2 text-brand-gold">
                       4. Managing Your Tracking Preferences
                     </h3>
                     <p>
@@ -305,7 +293,7 @@ export default function Legal() {
             </div>
 
             {/* Footer Acknowledgment Box */}
-            <div className="pt-8 border-t border-brand-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-brand-silver uppercase tracking-widest font-extrabold">
+            <div className="pt-8 border-t border-line flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-brand-silver uppercase tracking-wider font-extrabold">
               <div className="flex items-center gap-2">
                 <Building2 size={16} className="text-brand-gold" /> Triple Exceed Legal Compliance Department
               </div>

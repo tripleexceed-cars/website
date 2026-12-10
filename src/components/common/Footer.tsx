@@ -1,16 +1,16 @@
 import { useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, Twitter, Linkedin, Phone, Mail, MapPin, Plus, MessageCircle } from 'lucide-react';
+import {
+  Phone, Mail, MapPin, MessageCircle, ArrowUpRight, X, Send,
+} from 'lucide-react';
 import { SITE_NAME, NAVIGATION } from '../../constants';
 
 export default function Footer() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState('');
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    details: ''
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', details: '' });
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
 
   const openServiceModal = (service: string) => {
     setSelectedService(service);
@@ -24,181 +24,185 @@ export default function Footer() {
     setIsModalOpen(false);
   };
 
+  const handleSubscribe = (e: FormEvent) => {
+    e.preventDefault();
+    if (email.trim()) {
+      setSubscribed(true);
+      setEmail('');
+    }
+  };
+
   return (
-    <footer className="bg-brand-black border-t border-brand-white/10 pt-24 pb-12">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-24">
+    <footer className="bg-slate-900 text-white">
+      <div className="max-w-7xl mx-auto px-6 pt-16 pb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Brand */}
-          <div className="space-y-8">
-            <Link to="/" className="flex flex-col items-start justify-center group pt-1">
+          <div>
+            <Link to="/" className="inline-flex items-center gap-2.5 group">
               <img
                 src="/images/logo-racing.png"
-                alt="Triple Exceed Racing Logo"
-                className="w-36 h-12 object-contain invert brightness-0 group-hover:scale-110 transition-transform duration-500 drop-shadow-[0_0_10px_rgba(255,255,255,0.4)] -mb-2.5 -ml-2"
+                alt="Triple Exceed"
+                className="h-8 w-auto object-contain brightness-0 invert transition-transform duration-300 group-hover:scale-105"
               />
-              <span className="text-2xl font-black tracking-tighter uppercase text-brand-white group-hover:text-red-600 transition-colors duration-300 relative z-10">
-                Triple <span className="text-brand-gold">Exceed</span>
+              <span className="font-display text-xl font-bold tracking-tight leading-none text-white">
+                Triple <span className="text-blue-400">Exceed</span>
               </span>
             </Link>
-            <p className="text-brand-silver/60 text-sm leading-relaxed max-w-xs">
-              Defining the pinnacle of luxury vehicle importation. A surgical approach to global sourcing and logistics.
+            <p className="mt-4 text-sm leading-relaxed text-gray-400 max-w-xs">
+              Quality vehicles sourced from trusted markets and delivered across Ghana with
+              genuine care, end to end.
             </p>
-            <div className="flex space-x-4">
-              {[Facebook, Instagram, Twitter, Linkedin].map((Icon, idx) => (
-                <a key={idx} href="#" className="w-10 h-10 border border-brand-white/10 flex items-center justify-center text-brand-silver hover:border-brand-gold hover:text-brand-gold transition-all">
-                  <Icon size={18} />
-                </a>
-              ))}
-            </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="space-y-8">
-            <h4 className="text-xs uppercase tracking-[0.4em] font-bold text-brand-gold">Discovery</h4>
-            <ul className="space-y-4">
+          {/* Quick links */}
+          <div>
+            <h4 className="font-bold mb-4">Quick links</h4>
+            <ul className="space-y-3">
               {NAVIGATION.map((item) => (
                 <li key={item.name}>
-                  <Link to={item.href} className="text-sm text-brand-silver/60 hover:text-brand-white transition-colors">{item.name}</Link>
+                  <Link
+                    to={item.href}
+                    className="text-sm text-gray-400 hover:text-white transition-colors"
+                  >
+                    {item.name}
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
 
           {/* Contact */}
-          <div className="space-y-8">
-            <h4 className="text-xs uppercase tracking-[0.4em] font-bold text-brand-gold">Global Hub</h4>
-            <ul className="space-y-6">
-              <li className="flex items-start space-x-4">
-                <MapPin size={18} className="text-brand-gold mt-1 flex-shrink-0" />
-                <span className="text-sm text-brand-silver/60 leading-relaxed">Tema Community 25,<br />Accra. Ghana</span>
+          <div>
+            <h4 className="font-bold mb-4">Contact</h4>
+            <ul className="space-y-4 text-sm text-gray-400">
+              <li className="flex items-start gap-3">
+                <MapPin size={17} className="text-blue-400 mt-0.5 flex-shrink-0" />
+                <span>Tema Community 25,<br />Accra, Ghana</span>
               </li>
-              <li className="flex items-start space-x-4">
-                <Phone size={18} className="text-brand-gold mt-1 flex-shrink-0" />
-                <div className="flex flex-col space-y-1">
-                  <span className="text-sm text-brand-silver/60">+233 243 145 384</span>
-                  <span className="text-sm text-brand-silver/60">+233 546 422 998</span>
-                  <span className="text-sm text-brand-silver/60">+233 547 586 943</span>
+              <li className="flex items-start gap-3">
+                <Phone size={17} className="text-blue-400 mt-0.5 flex-shrink-0" />
+                <div className="flex flex-col gap-1">
+                  <span>+233 243 145 384</span>
+                  <span>+233 546 422 998</span>
+                  <span>+233 547 586 943</span>
                 </div>
               </li>
-              <li className="flex items-center space-x-4">
-                <Mail size={18} className="text-brand-gold" />
-                <span className="text-sm text-brand-silver/60">tripleexceed@gmail.com</span>
+              <li className="flex items-center gap-3">
+                <Mail size={17} className="text-blue-400 flex-shrink-0" />
+                <span>tripleexceed@gmail.com</span>
               </li>
             </ul>
           </div>
 
-          {/* Newsletter/Action */}
-          <div className="space-y-8">
-            <h4 className="text-xs uppercase tracking-[0.4em] font-bold text-brand-gold">Elevate Your Fleet</h4>
+          {/* Newsletter + CTA */}
+          <div>
+            <h4 className="font-bold mb-4">Stay in touch</h4>
+            <p className="text-sm text-gray-400 mb-4">
+              New arrivals and honest advice, no spam.
+            </p>
+            <form onSubmit={handleSubscribe} className="flex gap-2">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Your email"
+                className="min-w-0 flex-1 rounded-lg bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-400"
+              />
+              <button
+                type="submit"
+                aria-label="Subscribe"
+                className="p-2.5 rounded-lg bg-brand-gold text-white hover:bg-brand-gold-light transition-colors"
+              >
+                <Send size={16} />
+              </button>
+            </form>
+            {subscribed && (
+              <p className="mt-2 text-xs text-blue-400">You are on the list. Thank you.</p>
+            )}
             <button
               onClick={() => openServiceModal('General Inquiry')}
-              className="w-full btn-premium-filled"
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-semibold text-white hover:border-blue-400 transition-colors group"
             >
-              Request Consultation
+              Request a consultation
+              <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </button>
-            <p className="text-[10px] uppercase tracking-widest text-brand-silver/30 text-center">
-              Available 24/7 for VIP Clients
-            </p>
+            <a
+              href="https://wa.me/233243145384"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-2 text-[12px] font-semibold text-green-400 hover:text-green-300 transition-colors"
+            >
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              Live support on WhatsApp
+            </a>
           </div>
         </div>
 
-        {/* Legal */}
-        <div className="pt-12 border-t border-brand-white/5 flex flex-col md:flex-row justify-between items-center gap-8 text-brand-silver/40 text-[10px] uppercase tracking-[0.2em]">
-          <div className="flex space-x-8">
-            <Link to="/privacy" className="hover:text-brand-white transition-colors">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-brand-white transition-colors">Terms of Service</Link>
-            <Link to="/cookies" className="hover:text-brand-white transition-colors">Cookie Policy</Link>
+        <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-400">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+            <Link to="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link to="/terms" className="hover:text-white transition-colors">Terms</Link>
+            <Link to="/cookies" className="hover:text-white transition-colors">Cookies</Link>
           </div>
-          <p>© 2026 {SITE_NAME}. All Rights Reserved.</p>
+          <p className="text-center md:text-right">
+            © 2026 {SITE_NAME}. All rights reserved.
+          </p>
         </div>
       </div>
 
-      {/* Micro Footer Bar */}
-      <div className="bg-black py-6 px-6 md:px-10 flex flex-col md:flex-row justify-between items-center border-t border-brand-white/5 gap-4 mt-12">
-        <div className="text-[10px] text-brand-silver uppercase tracking-widest text-center md:text-left flex flex-col md:flex-row gap-2 md:gap-4">
-          <span>Triple Exceed Automobile Ltd. | Accra, Ghana</span>
-          <span className="hidden md:inline text-brand-white/10">|</span>
-          <span className="text-brand-gold font-bold">Surgically Crafted by Zerivon Tech</span>
-        </div>
-        <div className="flex items-center gap-6">
-          <a
-            href="https://wa.me/233243145384"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative flex items-center gap-3 bg-green-500/10 border border-green-500/20 px-4 py-2 hover:bg-green-500/20 transition-all"
-          >
-            <div className="relative">
-              <MessageCircle size={18} className="text-green-500" />
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-            </div>
-            <span className="text-[10px] text-green-500 uppercase tracking-widest font-bold">Live Support</span>
-          </a>
-        </div>
-      </div>
-
-      {/* Service Modal */}
+      {/* Consultation Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg bg-brand-matte border border-brand-white/10 p-10 animate-fade-in">
-            <button onClick={() => setIsModalOpen(false)} className="absolute top-6 right-6 text-brand-silver hover:text-brand-white">
+          <div className="absolute inset-0 bg-slate-900" onClick={() => setIsModalOpen(false)} />
+          <div className="relative w-full max-w-lg rounded-2xl border border-line bg-brand-matte p-8 md:p-10 animate-fade-in">
+            <button
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-5 right-5 p-2 rounded-lg text-brand-silver hover:text-brand-white hover:bg-surface-dark transition-colors"
+              aria-label="Close"
+            >
               <X size={20} />
             </button>
-            <div className="space-y-2 mb-8">
-              <span className="text-brand-gold uppercase tracking-[0.3em] text-[10px] font-bold">Consultation</span>
-              <h3 className="text-3xl font-display font-medium text-brand-white">{selectedService}</h3>
+            <div className="space-y-2 mb-7">
+              <span className="eyebrow">Consultation</span>
+              <h3 className="font-display text-2xl font-bold text-brand-white">{selectedService}</h3>
             </div>
-            <form className="space-y-6" onSubmit={handleWhatsAppInquiry}>
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Full Name</label>
+            <form className="space-y-4" onSubmit={handleWhatsAppInquiry}>
+              <div className="space-y-1.5">
+                <label className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">Full name</label>
                 <input
-                  type="text"
-                  required
-                  className="w-full bg-brand-white/5 border border-brand-white/5 py-4 px-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 transition-all"
-                  placeholder="Your Name"
+                  type="text" required placeholder="Your name"
+                  className="input-soft"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Email Address</label>
+              <div className="space-y-1.5">
+                <label className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">Email</label>
                 <input
-                  type="email"
-                  required
-                  className="w-full bg-brand-white/5 border border-brand-white/5 py-4 px-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 transition-all"
-                  placeholder="Your Email"
+                  type="email" required placeholder="you@example.com"
+                  className="input-soft"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-brand-gold font-bold">Additional Details</label>
+              <div className="space-y-1.5">
+                <label className="text-[11px] uppercase tracking-wider text-brand-silver font-semibold">How can we help?</label>
                 <textarea
-                  rows={4}
-                  className="w-full bg-brand-white/5 border border-brand-white/5 py-4 px-4 text-xs tracking-widest uppercase focus:outline-none focus:border-brand-gold/50 transition-all"
-                  placeholder="How can we assist you?"
+                  rows={4} placeholder="Tell us what you are looking for"
+                  className="input-soft resize-none"
                   value={formData.details}
                   onChange={(e) => setFormData({ ...formData, details: e.target.value })}
                 />
               </div>
-              <button type="submit" className="w-full btn-premium-filled py-4 flex items-center justify-center gap-3">
-                <MessageCircle size={18} />
-                Send Inquiry via WhatsApp
+              <button type="submit" className="btn-premium-filled w-full">
+                <MessageCircle size={17} />
+                Send via WhatsApp
               </button>
             </form>
           </div>
         </div>
       )}
     </footer>
-  );
-}
-
-// Helper to avoid build error
-function X({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="18" y1="6" x2="6" y2="18"></line>
-      <line x1="6" y1="6" x2="18" y2="18"></line>
-    </svg>
   );
 }

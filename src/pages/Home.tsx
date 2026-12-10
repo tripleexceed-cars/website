@@ -1,142 +1,332 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate, Link } from 'react-router-dom';
 import Hero from '../components/home/Hero';
+import BrandStrip from '../components/home/BrandStrip';
 import VehicleCard from '../components/marketplace/VehicleCard';
 import FloatingWhatsApp from '../components/common/FloatingWhatsApp';
 import { supabaseService } from '../lib/supabaseService';
-import { Shield, Globe, Anchor, Truck, ArrowRight, Zap } from 'lucide-react';
+import {
+  Search, ArrowRight, ShieldCheck, Anchor, Key, Star, ChevronDown,
+} from 'lucide-react';
+import { BRANDS, CONDITIONS, SOURCE_COUNTRIES } from '../constants';
+
+const STATS = [
+  { value: '20+', label: 'Cars delivered' },
+  { value: '100%', label: 'Client satisfaction' },
+  { value: '3+', label: 'Years experience' },
+  { value: '2', label: 'Global hubs' },
+];
+
+const SERVICES = [
+  { icon: Search, title: 'Vehicle sourcing', desc: 'We track down the exact car you want in trusted markets and share honest options.' },
+  { icon: ShieldCheck, title: 'Independent inspection', desc: 'A detailed multi-point check so what you see is exactly what arrives.' },
+  { icon: Anchor, title: 'Secure shipping', desc: 'Insured transit from the USA or China with tracking you can follow.' },
+  { icon: Key, title: 'Clearing and handover', desc: 'We handle customs, paperwork and delivery to your door.' },
+];
+
+const TESTIMONIALS = [
+  {
+    quote: 'They found the exact car I wanted and kept me updated the whole way. Clearing and delivery were completely stress free.',
+    name: 'Kwame A.',
+    location: 'Accra',
+  },
+  {
+    quote: 'Straight answers, fair pricing and no surprises at the port. This is how importing a car should feel.',
+    name: 'Ama O.',
+    location: 'Kumasi',
+  },
+  {
+    quote: 'The team handled everything from inspection to handover. I would use Triple Exceed again without hesitation.',
+    name: 'Daniel M.',
+    location: 'Tema',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'How long does delivery take?',
+    a: 'Most vehicles arrive within 6 to 10 weeks depending on the source market, shipping schedule and clearing at the port. We keep you updated at every stage.',
+  },
+  {
+    q: 'Can I track my car?',
+    a: 'Yes. Every shipment gets a tracking ID so you can follow progress from the source port all the way to handover in Ghana.',
+  },
+  {
+    q: 'Do you handle customs and paperwork?',
+    a: 'We take care of clearing, duty paperwork and every detail at the port, so you only need to collect your keys.',
+  },
+  {
+    q: 'What if I cannot find the car I want?',
+    a: 'Tell us the make, model and budget. We source specific vehicles from the USA and China, including rare and hard to find cars.',
+  },
+];
 
 export default function Home() {
+  const navigate = useNavigate();
   const [featuredVehicles, setFeaturedVehicles] = useState<any[]>([]);
+  const [loadingFeatured, setLoadingFeatured] = useState(true);
+  const [filters, setFilters] = useState({ q: '', source: 'All', brand: 'All', condition: 'All' });
 
   useEffect(() => {
     const fetchVehicles = async () => {
-      const data = await supabaseService.getVehicles();
-      setFeaturedVehicles(data.slice(0, 3));
+      try {
+        const data = await supabaseService.getVehiclesList();
+        setFeaturedVehicles(data.slice(0, 6));
+      } finally {
+        setLoadingFeatured(false);
+      }
     };
     fetchVehicles();
   }, []);
 
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (filters.q.trim()) params.set('q', filters.q.trim());
+    if (filters.source !== 'All') params.set('source', filters.source);
+    if (filters.brand !== 'All') params.set('brand', filters.brand);
+    if (filters.condition !== 'All') params.set('condition', filters.condition);
+    navigate(`/marketplace?${params.toString()}`);
+  };
+
   return (
     <div className="bg-brand-black min-h-screen">
       <Hero />
-      
 
-
-
-
-
-      {/* Featured Fleet */}
-      <section className="py-32 px-6 md:px-10">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
-            <div className="space-y-4">
-              <div className="flex items-center space-x-4">
-                <span className="w-12 h-[1px] bg-brand-gold" />
-                <span className="text-brand-gold uppercase tracking-[0.4em] text-xs font-bold font-display">
-                  Featured Fleet
-                </span>
+      {/* Search filters */}
+      <section id="search-filters" className="scroll-mt-20 bg-surface-dark border-b border-line py-6 md:py-8">
+        <div className="max-w-7xl mx-auto px-6">
+          <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 items-end">
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-brand-silver">Search</label>
+              <div className="relative">
+                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-silver" />
+                <input
+                  type="text"
+                  placeholder="Make or model"
+                  value={filters.q}
+                  onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+                  className="input-soft !pl-10 h-[46px]"
+                />
               </div>
-              <h2 className="text-4xl md:text-6xl font-display font-medium">Curated Excellence</h2>
             </div>
-            <a href="/marketplace" className="group flex items-center gap-3 text-brand-gold text-xs uppercase tracking-widest border-b border-brand-gold/30 pb-1 hover:border-brand-gold transition-all">
-              View Entire Inventory
-              <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-            </a>
+
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-brand-silver">Source</label>
+              <select
+                value={filters.source}
+                onChange={(e) => setFilters({ ...filters, source: e.target.value })}
+                className="input-soft h-[46px]"
+              >
+                <option value="All">All sources</option>
+                {SOURCE_COUNTRIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-brand-silver">Brand</label>
+              <select
+                value={filters.brand}
+                onChange={(e) => setFilters({ ...filters, brand: e.target.value })}
+                className="input-soft h-[46px]"
+              >
+                <option value="All">All brands</option>
+                {BRANDS.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-brand-silver">Condition</label>
+              <select
+                value={filters.condition}
+                onChange={(e) => setFilters({ ...filters, condition: e.target.value })}
+                className="input-soft h-[46px]"
+              >
+                <option value="All">All conditions</option>
+                {CONDITIONS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+
+            <button type="submit" className="btn-premium-filled h-[46px]">
+              <Search size={16} />
+              Search cars
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* Stats band */}
+      <section className="bg-brand-gold text-white py-10 md:py-14">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          {STATS.map((stat) => (
+            <div key={stat.label}>
+              <p className="text-3xl md:text-4xl font-bold">{stat.value}</p>
+              <p className="mt-1 text-sm text-blue-100">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Popular brands */}
+      <BrandStrip />
+
+      {/* Featured fleet */}
+      <section className="py-16 md:py-20 px-6 md:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12 space-y-3">
+            <h2 className="text-4xl md:text-5xl font-bold text-brand-white">Featured cars</h2>
+            <p className="text-brand-silver text-lg max-w-2xl mx-auto">
+              A small, considered selection from our current inventory, each one inspected and ready to ship.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-            {featuredVehicles.map((vehicle, idx) => (
-              <motion.div
-                key={vehicle.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                viewport={{ once: true }}
-              >
-                <VehicleCard vehicle={vehicle} />
-              </motion.div>
-            ))}
+          {loadingFeatured ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="rounded-xl border border-line bg-brand-matte overflow-hidden animate-pulse">
+                  <div className="aspect-[16/11] bg-surface-dark" />
+                  <div className="p-6 space-y-3">
+                    <div className="h-4 w-3/4 rounded bg-surface-dark" />
+                    <div className="h-3 w-1/2 rounded bg-surface-dark" />
+                    <div className="h-3 w-2/3 rounded bg-surface-dark" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : featuredVehicles.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {featuredVehicles.map((vehicle, idx) => (
+                <motion.div
+                  key={vehicle.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.06 }}
+                  viewport={{ once: true }}
+                >
+                  <VehicleCard vehicle={vehicle} />
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <div className="card-soft p-12 text-center text-brand-silver">
+              New vehicles are being added. Check back soon, or ask us to source something specific.
+            </div>
+          )}
+
+          <div className="text-center mt-10">
+            <Link to="/marketplace" className="btn-premium">
+              See all cars
+              <ArrowRight size={16} />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* The Protocol - Intense Logistics Section */}
-      <section className="py-32 bg-brand-matte border-y border-brand-white/5 relative overflow-hidden">
-        {/* Background Ambient Light */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-gold/5 rounded-full blur-[120px] translate-x-1/3 -translate-y-1/3" />
-        
-        <div className="max-w-7xl mx-auto px-6 md:px-10 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
-            <div className="space-y-12">
-              <div className="space-y-4">
-                <span className="text-brand-gold font-bold uppercase tracking-[0.4em] text-xs">The Surgical Method</span>
-                <h2 className="text-4xl md:text-5xl font-display font-medium leading-tight">A Protocol of <br />Absolute Precision</h2>
-              </div>
-              
-              <div className="space-y-10">
-                {[
-                  { step: '01', icon: <Shield className="text-brand-gold" size={24} />, title: 'Asset Verification', desc: 'Every vehicle undergoes a 200-point surgical inspection before acquisition to ensure tier-one quality.' },
-                  { step: '02', icon: <Globe className="text-brand-gold" size={24} />, title: 'Global Logistics', desc: 'Secure transportation from USA, China, or Dubai with real-time satellite tracking and secure handling.' },
-                  { step: '03', icon: <Anchor className="text-brand-gold" size={24} />, title: 'Customs Clearance', desc: 'Expert navigation of clearing protocols to ensure rapid, stress-free delivery at Ghana ports.' },
-                  { step: '04', icon: <Zap className="text-brand-gold" size={24} />, title: 'Final Handover', desc: 'Detailed detailing and multi-point check before delivery to your doorstep in Accra or Kumasi.' }
-                ].map((item) => (
-                  <div key={item.step} className="flex gap-8 group">
-                    <div className="flex-shrink-0 w-12 h-12 luxury-glass flex items-center justify-center border-brand-gold/20 group-hover:border-brand-gold transition-colors">
-                      {item.icon}
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-4">
-                        <span className="text-xs font-display font-bold text-brand-gold/40">{item.step}</span>
-                        <h4 className="text-lg font-display font-medium uppercase tracking-widest text-brand-white">{item.title}</h4>
-                      </div>
-                      <p className="text-brand-silver/60 text-sm leading-relaxed max-w-md">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+      {/* What we do */}
+      <section className="py-16 md:py-20 bg-brand-matte border-y border-line">
+        <div className="max-w-7xl mx-auto px-6 md:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <div className="order-2 lg:order-1 rounded-xl overflow-hidden border border-line aspect-[4/3]">
+            <img
+              src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1600&q=80"
+              alt="Vehicle sourcing"
+              className="w-full h-full object-cover"
+            />
+          </div>
 
-              <div className="pt-8">
-                <a href="/how-it-works" className="btn-premium">Explore our Process</a>
-              </div>
+          <div className="order-1 lg:order-2">
+            <span className="eyebrow">What we do</span>
+            <h2 className="mt-3 text-3xl md:text-4xl font-bold text-brand-white leading-tight">
+              Everything it takes to get the right car home
+            </h2>
+            <p className="mt-3 text-brand-silver leading-relaxed max-w-lg">
+              One team, one point of contact, from the first search to the day the keys are in your hand.
+            </p>
+
+            <div className="mt-8 space-y-5">
+              {SERVICES.map((service) => (
+                <div key={service.title} className="flex gap-4">
+                  <div className="w-12 h-12 rounded-lg bg-gold-tint flex items-center justify-center text-brand-gold flex-shrink-0">
+                    <service.icon size={22} />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-brand-white">{service.title}</h3>
+                    <p className="text-sm text-brand-silver mt-1 leading-relaxed">{service.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
 
-            <div className="relative aspect-[4/5] luxury-glass p-4 group">
-              <img
-                src="/images/process.png"
-                alt="Surgical Import Protocol"
-                className="w-full h-full object-cover grayscale brightness-75 transition-all duration-700 group-hover:grayscale-0 group-hover:brightness-100"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-black via-transparent to-transparent opacity-60" />
-              <div className="absolute bottom-12 left-12 right-12">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-[1px] bg-brand-gold" />
-                    <span className="text-brand-gold font-bold uppercase tracking-[0.5em] text-[10px]">Protocol Stage 01</span>
-                  </div>
-                  <h3 className="text-3xl text-brand-white font-display font-medium uppercase tracking-widest">Global Asset Sourcing</h3>
-                  <p className="text-white/40 text-[10px] leading-relaxed uppercase tracking-widest">Identifying the world's most exceptional automobiles for the Ghanaian elite.</p>
+            <Link to="/services" className="btn-premium mt-8">
+              Explore services
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-16 md:py-20 px-6 md:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12 space-y-3">
+            <h2 className="text-4xl md:text-5xl font-bold text-brand-white">What our clients say</h2>
+            <p className="text-brand-silver text-lg max-w-2xl mx-auto">
+              Real feedback from buyers who trusted us with their next car.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {TESTIMONIALS.map((t) => (
+              <div key={t.name} className="rounded-xl border border-line bg-brand-matte p-7 flex flex-col">
+                <div className="flex gap-1 mb-4">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} size={15} className="fill-brand-gold text-brand-gold" />
+                  ))}
+                </div>
+                <p className="text-sm leading-relaxed text-brand-silver flex-1">"{t.quote}"</p>
+                <div className="mt-6 pt-4 border-t border-line">
+                  <p className="font-semibold text-brand-white text-sm">{t.name}</p>
+                  <p className="text-xs text-brand-silver">{t.location}, Ghana</p>
                 </div>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Global Impact Section */}
-      <section className="py-32 bg-brand-black">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
-            {[
-              { label: 'Vehicles Delivered', val: '20+' },
-              { label: 'Client Satisfaction', val: '100%' },
-              { label: 'Global Hubs', val: '02' }
-            ].map(stat => (
-              <div key={stat.label} className="text-center space-y-4">
-                <p className="text-6xl md:text-8xl font-display font-medium gold-gradient">{stat.val}</p>
-                <p className="text-brand-gold uppercase tracking-[0.5em] text-[10px] font-bold">{stat.label}</p>
-              </div>
+      {/* FAQ */}
+      <section className="py-16 md:py-20 bg-surface-dark border-y border-line px-6">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-10 space-y-3">
+            <h2 className="text-4xl md:text-5xl font-bold text-brand-white">Frequently asked questions</h2>
+            <p className="text-brand-silver text-lg">Everything you need to know before you start.</p>
+          </div>
+
+          <div className="space-y-3">
+            {FAQS.map((faq) => (
+              <details
+                key={faq.q}
+                className="group rounded-xl border border-line bg-brand-matte"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold text-brand-white [&::-webkit-details-marker]:hidden">
+                  {faq.q}
+                  <ChevronDown size={18} className="text-brand-gold flex-shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="px-5 pb-5 text-sm leading-relaxed text-brand-silver">{faq.a}</p>
+              </details>
             ))}
+          </div>
+
+          <div className="text-center mt-8">
+            <Link to="/faq" className="text-sm font-semibold text-brand-gold hover:text-brand-gold-light transition-colors">
+              See all questions
+            </Link>
           </div>
         </div>
       </section>
