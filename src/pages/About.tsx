@@ -80,13 +80,25 @@ export default function About() {
         {/* Partners */}
         <div className="py-12 border-y border-line space-y-8">
           <p className="text-center text-[11px] uppercase tracking-[0.12em] text-brand-silver font-semibold">
-            Trusted partners &amp; networks
+            Brands we work with
           </p>
           <div className="flex flex-wrap justify-center items-center gap-x-14 gap-y-6">
             {['TESLA', 'BYD', 'TOYOTA', 'MANHEIM', 'MAERSK'].map((brand) => (
-              <span key={brand} className="font-display text-2xl font-semibold tracking-wide text-brand-silver">
-                {brand}
-              </span>
+              <a
+                key={brand}
+                href={`/marketplace?q=${brand}`}
+                className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-line bg-brand-matte px-3 py-5 hover:border-brand-gold transition-colors"
+              >
+                <img
+                  src={`https://cdn.simpleicons.org/${brand.toLowerCase()}`}
+                  alt={brand}
+                  loading="lazy"
+                  className="h-8 w-8 object-contain grayscale group-hover:grayscale-0 transition-[filter] duration-300"
+                />
+                <span className="text-[11px] font-medium text-brand-silver group-hover:text-brand-white transition-colors">
+                  {brand}
+                </span>
+              </a>
             ))}
           </div>
         </div>
