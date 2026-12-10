@@ -106,7 +106,14 @@ export default function Login() {
 
           {error && (
             <div className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-              {error}
+              <p>{error}</p>
+              <p className="mt-2 text-xs text-rose-700">
+                New to Triple Exceed?{' '}
+                <Link to="/signup" className="font-semibold underline underline-offset-2">
+                  Create an account
+                </Link>{' '}
+                to get started.
+              </p>
             </div>
           )}
 
@@ -127,12 +134,12 @@ export default function Login() {
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <label className="block text-sm font-medium text-brand-white">Password</label>
-                <a
-                  href="mailto:tripleexceed@gmail.com?subject=Password%20reset%20request"
+                <Link
+                  to="/forgot-password"
                   className="text-xs font-medium text-brand-gold hover:underline"
                 >
                   Forgot password?
-                </a>
+                </Link>
               </div>
               <div className="relative">
                 <input

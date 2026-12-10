@@ -153,6 +153,19 @@ const withTimeout = <T,>(p: PromiseLike<T>, ms = 12000) =>
     new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
   ]);
 
+const generateTempPassword = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  let code = 'TE-';
+  try {
+    const values = new Uint32Array(8);
+    crypto.getRandomValues(values);
+    code += Array.from(values).map(v => chars[v % chars.length]).join('');
+  } catch (_) {
+    for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+};
+
 const hashPassword = async (password: string) => {
   try {
     if (typeof crypto !== 'undefined' && crypto.subtle) {
@@ -694,6 +707,116 @@ export const supabaseService = {
       name: user.name,
       role: 'client' as const
     };
+  },
+
+  async updateClientPassword(email: string, newPassword: string) {
+    const target = email.trim().toLowerCase();
+    const users = await this.getClientUsers();
+    const user = users.find((u: any) => (u.email || '').toLowerCase() === target);
+    if (!user) throw new Error('No visitor account found for this email.');
+
+    const passwordHash = await hashPassword(newPassword);
+    const updated = users.map((u: any) =>
+      (u.email || '').toLowerCase() === target ? { ...u, passwordHash } : u
+    );
+    localStorage.setItem('te_client_users', JSON.stringify(updated));
+
+    try {
+      await supabase.from('client_users').update({ password_hash: passwordHash }).eq('email', target);
+    } catch (_) {}
+
+    return true;
+  },
+
+  // Password reset requests (visitor asks, staff issues a temporary password)
+  async getPasswordResetRequests() {
+    try {
+      const { data, error } = await supabase
+        .from('password_reset_requests')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        const mapped = data.map(r => ({
+          id: r.id,
+          clientId: r.client_id,
+          name: r.name,
+          email: r.email,
+          phone: r.phone,
+          status: r.status,
+          createdAt: r.created_at
+        }));
+        localStorage.setItem('te_password_reset_requests', JSON.stringify(mapped));
+        return mapped;
+      }
+    } catch (_) {}
+
+    const local = localStorage.getItem('te_password_reset_requests');
+    if (local) {
+      try {
+        return JSON.parse(local);
+      } catch (_) {}
+    }
+    return [];
+  },
+
+  async requestClientPasswordReset(emailInput: string) {
+    const email = emailInput.trim().toLowerCase();
+    const users = await this.getClientUsers();
+    const user = users.find((u: any) => (u.email || '').toLowerCase() === email);
+
+    // Do not reveal whether an account exists to the visitor.
+    if (!user) return { created: false, request: null };
+
+    const requests = await this.getPasswordResetRequests();
+    const pending = requests.find((r: any) => (r.email || '').toLowerCase() === email && r.status === 'Pending');
+    if (pending) return { created: true, request: pending };
+
+    const request = {
+      id: `PRR-${Date.now()}`,
+      clientId: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone || '',
+      status: 'Pending',
+      createdAt: new Date().toISOString()
+    };
+
+    localStorage.setItem('te_password_reset_requests', JSON.stringify([request, ...requests]));
+
+    try {
+      await supabase.from('password_reset_requests').insert([{
+        id: request.id,
+        client_id: request.clientId,
+        name: request.name,
+        email: request.email,
+        phone: request.phone,
+        status: request.status,
+        created_at: request.createdAt
+      }]);
+    } catch (_) {}
+
+    return { created: true, request };
+  },
+
+  async issueClientPasswordReset(requestId: string) {
+    const requests = await this.getPasswordResetRequests();
+    const request = requests.find((r: any) => r.id === requestId);
+    if (!request) throw new Error('This reset request could not be found.');
+    if (request.status === 'Completed') throw new Error('This request has already been completed.');
+
+    const tempPassword = generateTempPassword();
+    await this.updateClientPassword(request.email, tempPassword);
+
+    localStorage.setItem(
+      'te_password_reset_requests',
+      JSON.stringify(requests.map((r: any) => r.id === requestId ? { ...r, status: 'Completed' } : r))
+    );
+
+    try {
+      await supabase.from('password_reset_requests').update({ status: 'Completed' }).eq('id', requestId);
+    } catch (_) {}
+
+    return { email: request.email, name: request.name, tempPassword };
   },
 
   // Staff & RBAC Governance

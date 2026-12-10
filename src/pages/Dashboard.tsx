@@ -29,6 +29,7 @@ const NAV_ITEMS = [
   { id: 'users', label: 'Clients', icon: Users, group: 'Workspace', roles: ['admin', 'manager', 'sales'] },
   { id: 'inquiries', label: 'Messages', icon: Mail, group: 'Workspace', roles: ['admin', 'manager', 'sales'] },
   { id: 'staff', label: 'Team & access', icon: Shield, group: 'Administration', roles: ['admin'] },
+  { id: 'resets', label: 'Password resets', icon: KeyRound, group: 'Administration', roles: ['admin', 'manager'] },
   { id: 'settings', label: 'Settings', icon: Settings, group: 'Administration', roles: ['admin'] }
 ];
 
@@ -40,6 +41,7 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   users: { title: 'Clients', subtitle: 'Your registered customer directory.' },
   inquiries: { title: 'Messages', subtitle: 'Enquiries submitted through the website.' },
   staff: { title: 'Team & access', subtitle: 'Manage staff accounts, roles, and credentials.' },
+  resets: { title: 'Password resets', subtitle: 'Issue temporary passwords to visitors who lost access.' },
   settings: { title: 'Settings', subtitle: 'Pricing, maintenance, and platform controls.' }
 };
 
@@ -134,6 +136,10 @@ export default function Dashboard() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [staffList, setStaffList] = useState<any[]>([]);
   const [inquiries, setInquiries] = useState<any[]>([]);
+  const [resetRequests, setResetRequests] = useState<any[]>([]);
+  const [issuingResetId, setIssuingResetId] = useState<string | null>(null);
+  const [issuedReset, setIssuedReset] = useState<{ email: string; name: string; tempPassword: string } | null>(null);
+  const [resetCopied, setResetCopied] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Filters
@@ -173,13 +179,14 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [v, b, s, c, st, inq, proto] = await Promise.all([
+        const [v, b, s, c, st, inq, pr, proto] = await Promise.all([
           supabaseService.getVehicles(),
           supabaseService.getBookings(),
           supabaseService.getShipments(),
           supabaseService.getCustomers(),
           supabaseService.getStaffUsers(),
           supabaseService.getInquiries(),
+          supabaseService.getPasswordResetRequests(),
           supabaseService.getProtocols()
         ]);
         setVehicles(v.length > 0 ? v : MOCK_VEHICLES);
@@ -188,6 +195,7 @@ export default function Dashboard() {
         setCustomers(c);
         setStaffList(st);
         setInquiries(inq);
+        setResetRequests(pr);
         setExchangeRate(proto.exchangeRate);
         setInspectionFee(proto.inspectionFee);
         setMaintenanceMode(proto.maintenanceMode);
@@ -292,6 +300,32 @@ export default function Dashboard() {
     });
   };
 
+  const handleIssuePasswordReset = async (requestId: string) => {
+    setIssuingResetId(requestId);
+    try {
+      const result = await supabaseService.issueClientPasswordReset(requestId);
+      setIssuedReset(result);
+      setResetCopied(false);
+      const updated = await supabaseService.getPasswordResetRequests();
+      setResetRequests(updated);
+    } catch (err: any) {
+      alert(err?.message || 'Could not generate a temporary password.');
+    } finally {
+      setIssuingResetId(null);
+    }
+  };
+
+  const handleCopyResetPassword = async () => {
+    if (!issuedReset) return;
+    try {
+      await navigator.clipboard.writeText(issuedReset.tempPassword);
+      setResetCopied(true);
+      window.setTimeout(() => setResetCopied(false), 2000);
+    } catch (_) {
+      alert(`Temporary password: ${issuedReset.tempPassword}`);
+    }
+  };
+
   const handleToggleInquiryStatus = async (id: string, currentStatus: string) => {
     const newStatus = currentStatus === 'Unread' ? 'Read' : 'Unread';
     await supabaseService.updateInquiryStatus(id, newStatus);
@@ -354,7 +388,8 @@ export default function Dashboard() {
   const visibleNav = NAV_ITEMS.filter(item => item.roles.includes(user?.role || 'client'));
   const unreadCount = inquiries.filter(i => i.status === 'Unread').length;
   const pendingBookings = bookings.filter(b => b.status !== 'Confirmed').length;
-  const badges: Record<string, number> = { bookings: pendingBookings, inquiries: unreadCount };
+  const pendingResets = resetRequests.filter(r => r.status === 'Pending');
+  const badges: Record<string, number> = { bookings: pendingBookings, inquiries: unreadCount, resets: pendingResets.length };
   const activeClient = customers.find(c => c.id === selectedClientId) || null;
   const meta = activeTab === 'users' && activeClient
     ? { title: 'Client profile', subtitle: `${activeClient.name} · ${activeClient.email || 'No email on file'}` }
@@ -1389,6 +1424,90 @@ export default function Dashboard() {
     </div>
   );
 
+  const renderResets = () => (
+    <div className="space-y-6 animate-fade-in">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-brand-silver">
+          {pendingResets.length} pending {pendingResets.length === 1 ? 'request' : 'requests'} · Issue a temporary password, then share it with the visitor.
+        </p>
+        <button
+          onClick={async () => setResetRequests(await supabaseService.getPasswordResetRequests())}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+        >
+          <RefreshCw size={14} /> Refresh
+        </button>
+      </div>
+
+      {issuedReset && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-emerald-800">Temporary password generated</p>
+              <p className="mt-0.5 text-xs text-emerald-700">
+                Share this with {issuedReset.name || issuedReset.email}. The request has been marked completed.
+              </p>
+            </div>
+            <button
+              onClick={() => setIssuedReset(null)}
+              className="rounded-lg p-1.5 text-emerald-700 transition-colors hover:bg-emerald-100"
+              aria-label="Dismiss"
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <code className="flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono text-sm text-brand-white">
+              {issuedReset.tempPassword}
+            </code>
+            <button onClick={handleCopyResetPassword} className="btn-premium-filled shrink-0">
+              {resetCopied ? <><Check size={15} /> Copied</> : 'Copy password'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {pendingResets.length === 0 ? (
+        <div className="rounded-xl border border-line bg-white shadow-sm">
+          <EmptyState
+            icon={KeyRound}
+            title="No pending requests"
+            description="When a visitor requests a password reset from the login page, it will appear here."
+          />
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {pendingResets.map(request => (
+            <div
+              key={request.id}
+              className="flex flex-col gap-4 rounded-xl border border-line bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-brand-gold">
+                  {initials(request.name || request.email)}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-brand-white">{request.name || 'Visitor account'}</p>
+                  <p className="truncate text-sm text-brand-silver">{request.email}</p>
+                  <p className="mt-0.5 truncate text-xs text-brand-silver">
+                    {[request.phone, `Requested ${formatDate(request.createdAt)}`].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => handleIssuePasswordReset(request.id)}
+                disabled={issuingResetId === request.id}
+                className="btn-premium-filled shrink-0"
+              >
+                <KeyRound size={15} />
+                {issuingResetId === request.id ? 'Generating…' : 'Generate temporary password'}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
   const renderSettings = () => (
     <div className="space-y-6 animate-fade-in">
       <div className="grid gap-4 md:grid-cols-3">
@@ -1522,6 +1641,7 @@ export default function Dashboard() {
       case 'users': return renderClients();
       case 'inquiries': return renderInquiries();
       case 'staff': return renderStaff();
+      case 'resets': return renderResets();
       case 'settings': return renderSettings();
       default:
         return <EmptyState icon={AlertCircle} title="Section unavailable" description="Choose another section from the sidebar." />;

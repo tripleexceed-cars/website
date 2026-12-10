@@ -1,7 +1,7 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Search, ArrowRight, ShoppingBag, User } from 'lucide-react';
+import { Menu, X, Search, ArrowRight, ShoppingBag } from 'lucide-react';
 import { NAVIGATION } from '../../constants';
 import { useFavorites } from '../../contexts/FavoritesContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -127,38 +127,13 @@ export default function Navbar() {
           </button>
           {user ? (
             user.role === 'client' && (
-              <Link
-                to="/dashboard"
-                className={`hidden rounded-lg px-3 py-2 text-sm font-semibold transition-colors xl:inline-flex ${
-                  transparent ? 'text-white hover:bg-white/10' : 'text-brand-white hover:bg-surface-dark'
-                }`}
-              >
+              <Link to="/dashboard" className="btn-premium ml-1.5 !px-5 !py-2.5">
                 My account
               </Link>
             )
           ) : (
-            <>
-              <Link
-                to="/login"
-                className={`hidden rounded-lg px-3 py-2 text-sm font-semibold transition-colors xl:inline-flex ${
-                  transparent ? 'text-white hover:bg-white/10' : 'text-brand-white hover:bg-surface-dark'
-                }`}
-              >
-                Login
-              </Link>
-              <Link to="/signup" className="btn-premium ml-1.5 hidden !px-4 !py-2.5 xl:inline-flex">
-                Sign up
-              </Link>
-            </>
-          )}
-          {(!user || user.role === 'client') && (
-            <Link
-              to={user ? '/dashboard' : '/login'}
-              className={`rounded-lg p-2.5 transition-colors xl:hidden ${iconClass}`}
-              aria-label={user ? 'My account' : 'Login'}
-              title={user ? 'My account' : 'Login'}
-            >
-              <User size={18} />
+            <Link to="/login" className="btn-premium ml-1.5 !px-5 !py-2.5">
+              Login
             </Link>
           )}
           <Link to="/marketplace" className="btn-premium-filled ml-1.5 !px-5 !py-2.5">
@@ -226,22 +201,13 @@ export default function Navbar() {
               </Link>
             )}
             {!user && (
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                <Link
-                  to="/login"
-                  className="rounded-lg border border-line px-3 py-3 text-center text-sm font-semibold text-brand-white transition-colors hover:border-brand-gold"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/signup"
-                  className="rounded-lg border border-line px-3 py-3 text-center text-sm font-semibold text-brand-white transition-colors hover:border-brand-gold"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Sign up
-                </Link>
-              </div>
+              <Link
+                to="/login"
+                className="btn-premium mt-2"
+                onClick={() => setIsOpen(false)}
+              >
+                Login
+              </Link>
             )}
             <Link
               to="/marketplace"

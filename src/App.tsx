@@ -10,6 +10,7 @@ import VehicleDetail from './pages/VehicleDetail';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
 import AdminInventory from './pages/admin/Inventory';
 import Legal from './pages/Legal';
 import About from './pages/About';
@@ -30,16 +31,16 @@ function ScrollToTop() {
 
 function AppContent() {
   const location = useLocation();
-  const isAuthPage = location.pathname.includes('/login') || location.pathname.includes('/signup');
+  const isAuthPage = location.pathname.includes('/login') || location.pathname.includes('/signup') || location.pathname.includes('/forgot-password');
   const isDashboard = location.pathname.startsWith('/dashboard');
   const chromeless = isAuthPage || isDashboard;
 
   return (
-    <div className={`relative ${isAuthPage ? 'h-screen overflow-hidden' : 'min-h-screen flex flex-col'}`}>
+    <div className="relative flex min-h-screen flex-col">
       <ScrollToTop />
       <NetworkStatus />
       {!chromeless && <Navbar />}
-      <main className={isAuthPage ? 'h-full' : 'flex-grow'}>
+      <main className="flex-grow">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
@@ -53,6 +54,7 @@ function AppContent() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/client/login" element={<Login />} />
           <Route path="/admin/login" element={<Login />} />
           <Route path="/client/signup" element={<Signup />} />
