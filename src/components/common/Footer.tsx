@@ -145,9 +145,14 @@ export default function Footer() {
             <Link to="/terms" className="hover:text-white transition-colors">Terms</Link>
             <Link to="/cookies" className="hover:text-white transition-colors">Cookies</Link>
           </div>
-          <p className="text-center md:text-right">
-            © 2026 {SITE_NAME}. All rights reserved.
-          </p>
+          <div className="flex flex-col items-center gap-1 md:items-end">
+            <p className="text-center md:text-right">
+              © 2026 {SITE_NAME}. All rights reserved.
+            </p>
+            <p className="text-[11px] text-gray-500">
+              Developed by <span className="font-semibold text-gray-300">Triple Exceed</span>
+            </p>
+          </div>
         </div>
       </div>
 

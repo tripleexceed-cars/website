@@ -1,13 +1,15 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Search, ArrowRight, ShoppingBag } from 'lucide-react';
+import { Menu, X, Search, ArrowRight, ShoppingBag, User } from 'lucide-react';
 import { NAVIGATION } from '../../constants';
 import { useFavorites } from '../../contexts/FavoritesContext';
+import { useAuth } from '../../contexts/AuthContext';
 import FavoritesDrawer from './FavoritesDrawer';
 
 export default function Navbar() {
   const { favorites } = useFavorites();
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
@@ -69,7 +71,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
           {NAVIGATION.map((item) => {
             const active = location.pathname === item.href;
             return (
@@ -123,6 +125,38 @@ export default function Navbar() {
               </span>
             )}
           </button>
+          {user ? (
+            <Link
+              to="/dashboard"
+              className={`hidden rounded-lg px-3 py-2 text-sm font-semibold transition-colors xl:inline-flex ${
+                transparent ? 'text-white hover:bg-white/10' : 'text-brand-white hover:bg-surface-dark'
+              }`}
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/client/login"
+                className={`hidden rounded-lg px-3 py-2 text-sm font-semibold transition-colors xl:inline-flex ${
+                  transparent ? 'text-white hover:bg-white/10' : 'text-brand-white hover:bg-surface-dark'
+                }`}
+              >
+                Sign in
+              </Link>
+              <Link to="/client/signup" className="btn-premium ml-1.5 hidden !px-4 !py-2.5 xl:inline-flex">
+                Create account
+              </Link>
+            </>
+          )}
+          <Link
+            to={user ? '/dashboard' : '/client/login'}
+            className={`rounded-lg p-2.5 transition-colors xl:hidden ${iconClass}`}
+            aria-label={user ? 'Go to dashboard' : 'Sign in'}
+            title={user ? 'Dashboard' : 'Sign in'}
+          >
+            <User size={18} />
+          </Link>
           <Link to="/marketplace" className="btn-premium-filled ml-1.5 !px-5 !py-2.5">
             Browse Fleet
           </Link>
@@ -166,7 +200,7 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="lg:hidden absolute top-full inset-x-0 bg-brand-matte border-t border-line shadow-md px-4 py-3 flex flex-col gap-1"
+            className="lg:hidden absolute top-full inset-x-0 max-h-[calc(100vh-4rem)] overflow-y-auto bg-brand-matte border-t border-line shadow-md px-4 py-3 flex flex-col gap-1"
           >
             {NAVIGATION.map((item) => (
               <Link
@@ -178,9 +212,35 @@ export default function Navbar() {
                 {item.name}
               </Link>
             ))}
+            {user ? (
+              <Link
+                to="/dashboard"
+                className="btn-premium mt-2"
+                onClick={() => setIsOpen(false)}
+              >
+                Go to dashboard
+              </Link>
+            ) : (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link
+                  to="/client/login"
+                  className="rounded-lg border border-line px-3 py-3 text-center text-sm font-semibold text-brand-white transition-colors hover:border-brand-gold"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/client/signup"
+                  className="rounded-lg border border-line px-3 py-3 text-center text-sm font-semibold text-brand-white transition-colors hover:border-brand-gold"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Create account
+                </Link>
+              </div>
+            )}
             <Link
               to="/marketplace"
-              className="btn-premium-filled mt-2"
+              className="btn-premium-filled mt-1"
               onClick={() => setIsOpen(false)}
             >
               Browse Fleet

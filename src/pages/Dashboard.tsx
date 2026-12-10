@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Package, CheckCircle, Ship, Users, Mail, Shield, Settings,
   LogOut, Plus, Pencil, Trash2, Clock, Anchor, Search, X, Menu, KeyRound,
   Database, Cloud, RefreshCw, Save, Globe, DollarSign, Inbox, Wallet,
-  AlertCircle, Calendar, ArrowUpRight, MailOpen, Check, Car
+  AlertCircle, Calendar, ArrowUpRight, ArrowLeft, MailOpen, Check, Car
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
@@ -57,6 +57,8 @@ const initials = (name?: string) => {
   const parts = (name || '?').trim().split(/\s+/).filter(Boolean).slice(0, 2);
   return parts.map(p => p[0]).join('').toUpperCase() || '?';
 };
+
+const normalizeEmail = (value?: string) => (value || '').trim().toLowerCase();
 
 function statusClasses(status: string) {
   const s = (status || '').toLowerCase();
@@ -139,6 +141,7 @@ export default function Dashboard() {
   const [bookingSearch, setBookingSearch] = useState('');
   const [bookingFilter, setBookingFilter] = useState('All');
   const [clientSearch, setClientSearch] = useState('');
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
 
   // Staff modal
   const [showStaffModal, setShowStaffModal] = useState(false);
@@ -352,7 +355,10 @@ export default function Dashboard() {
   const unreadCount = inquiries.filter(i => i.status === 'Unread').length;
   const pendingBookings = bookings.filter(b => b.status !== 'Confirmed').length;
   const badges: Record<string, number> = { bookings: pendingBookings, inquiries: unreadCount };
-  const meta = PAGE_META[activeTab] || PAGE_META.overview;
+  const activeClient = customers.find(c => c.id === selectedClientId) || null;
+  const meta = activeTab === 'users' && activeClient
+    ? { title: 'Client profile', subtitle: `${activeClient.name} · ${activeClient.email || 'No email on file'}` }
+    : (PAGE_META[activeTab] || PAGE_META.overview);
 
   const filteredVehicles = vehicles.filter(v => {
     const q = fleetSearch.trim().toLowerCase();
@@ -382,15 +388,15 @@ export default function Dashboard() {
   const maxBrandCount = Math.max(...topBrands.map(([, count]) => count), 1);
 
   const renderSidebar = (mobile = false) => (
-    <div className="flex h-full flex-col bg-white">
-      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-5">
-        <img src="/images/logo-racing.png" alt={SITE_NAME} className="h-7 w-auto object-contain brightness-0" />
+    <div className="flex h-full flex-col bg-brand-gold text-white">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/15 px-5">
+        <img src="/images/logo-racing.png" alt={SITE_NAME} className="h-7 w-auto object-contain brightness-0 invert" />
         <div className="leading-tight">
-          <p className="text-sm font-bold text-brand-white">{SITE_NAME}</p>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-brand-silver">Admin console</p>
+          <p className="text-sm font-bold text-white">{SITE_NAME}</p>
+          <p className="text-[11px] font-medium uppercase tracking-wider text-blue-100">Admin console</p>
         </div>
         {mobile && (
-          <button onClick={() => setMobileNavOpen(false)} className="ml-auto rounded-lg p-2 text-brand-silver hover:bg-slate-100 hover:text-brand-white" aria-label="Close menu">
+          <button onClick={() => setMobileNavOpen(false)} className="ml-auto rounded-lg p-2 text-blue-100 hover:bg-white/10 hover:text-white" aria-label="Close menu">
             <X size={18} />
           </button>
         )}
@@ -402,7 +408,7 @@ export default function Dashboard() {
           if (!items.length) return null;
           return (
             <div key={group} className="mb-5 last:mb-0">
-              <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group}</p>
+              <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-blue-200">{group}</p>
               <div className="space-y-1">
                 {items.map(item => {
                   const active = activeTab === item.id;
@@ -410,15 +416,19 @@ export default function Dashboard() {
                   return (
                     <button
                       key={item.id}
-                      onClick={() => { setActiveTab(item.id); setMobileNavOpen(false); }}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setMobileNavOpen(false);
+                        if (item.id === 'users') setSelectedClientId(null);
+                      }}
                       className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        active ? 'bg-blue-50 text-brand-gold' : 'text-slate-600 hover:bg-slate-50 hover:text-brand-white'
+                        active ? 'bg-white text-brand-gold shadow-sm' : 'text-blue-50 hover:bg-white/10 hover:text-white'
                       }`}
                     >
-                      <item.icon size={18} className={active ? 'text-brand-gold' : 'text-slate-400 group-hover:text-slate-600'} />
+                      <item.icon size={18} className={active ? 'text-brand-gold' : 'text-blue-200 group-hover:text-white'} />
                       <span className="flex-1 text-left">{item.label}</span>
                       {!!badge && (
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-white text-brand-gold' : 'bg-slate-100 text-slate-500'}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-blue-50 text-brand-gold' : 'bg-white/20 text-white'}`}>
                           {badge}
                         </span>
                       )}
@@ -431,23 +441,23 @@ export default function Dashboard() {
         })}
       </nav>
 
-      <div className="shrink-0 border-t border-line p-3">
+      <div className="shrink-0 border-t border-white/15 p-3">
         <button
           onClick={() => navigate('/')}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-brand-white"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-blue-100 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <Globe size={18} className="text-slate-400" />
+          <Globe size={18} className="text-blue-200" />
           Back to storefront
         </button>
         <div className="mt-1 flex items-center gap-3 rounded-lg px-3 py-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-brand-gold">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-semibold text-white">
             {initials(user?.name || user?.username)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-brand-white">{user?.name || user?.username || 'Authorized client'}</p>
-            <p className="truncate text-xs capitalize text-brand-silver">{user?.role || 'client'}</p>
+            <p className="truncate text-sm font-medium text-white">{user?.name || user?.username || 'Authorized client'}</p>
+            <p className="truncate text-xs capitalize text-blue-200">{user?.role || 'client'}</p>
           </div>
-          <button onClick={handleLogout} className="rounded-lg p-2 text-brand-silver transition-colors hover:bg-rose-50 hover:text-rose-600" aria-label="Sign out" title="Sign out">
+          <button onClick={handleLogout} className="rounded-lg p-2 text-blue-100 transition-colors hover:bg-white/15 hover:text-white" aria-label="Sign out" title="Sign out">
             <LogOut size={17} />
           </button>
         </div>
@@ -456,6 +466,81 @@ export default function Dashboard() {
   );
 
   const renderOverview = () => {
+    if (user?.role === 'client') {
+      const email = normalizeEmail(user.email || user.username);
+      const myBookings = email ? bookings.filter(b => normalizeEmail(b.email) === email) : [];
+      const myShipments = email ? shipments.filter(s => normalizeEmail(s.customerEmail) === email) : [];
+
+      return (
+        <div className="space-y-6 animate-fade-in">
+          <div className="rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-lg font-semibold text-brand-white">Welcome back, {user.name || user.username}</h2>
+            <p className="mt-1 text-sm text-brand-silver">
+              Track your reservations and deliveries here, or browse the latest arrivals.
+            </p>
+            <button onClick={() => navigate('/marketplace')} className="btn-premium-filled mt-4">
+              Browse the fleet <ArrowUpRight size={16} />
+            </button>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <StatCard icon={CheckCircle} label="Your reservations" value={myBookings.length} hint={`${myBookings.filter(b => b.status === 'Confirmed').length} confirmed`} tone="emerald" />
+            <StatCard icon={Ship} label="Your shipments" value={myShipments.length} hint={`${myShipments.filter(s => s.progress < 100).length} in transit`} tone="amber" />
+          </div>
+
+          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+            <div className="border-b border-line px-5 py-4">
+              <h3 className="text-sm font-semibold text-brand-white">Reservations</h3>
+              <p className="mt-0.5 text-xs text-brand-silver">Vehicles you have reserved.</p>
+            </div>
+            {myBookings.length === 0 ? (
+              <EmptyState icon={CheckCircle} title="No reservations yet" description="When you reserve a vehicle it will appear here." />
+            ) : (
+              <div className="divide-y divide-line">
+                {myBookings.map(booking => (
+                  <div key={booking.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-brand-white">{booking.vehicleName}</p>
+                      <p className="mt-0.5 text-xs text-brand-silver">{booking.id} · {formatDate(booking.created_at)}</p>
+                    </div>
+                    <p className="text-sm font-semibold text-brand-white">{formatMoney(booking.vehiclePriceUSD)}</p>
+                    <Badge status={booking.status} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+            <div className="border-b border-line px-5 py-4">
+              <h3 className="text-sm font-semibold text-brand-white">Deliveries</h3>
+              <p className="mt-0.5 text-xs text-brand-silver">Progress of your vehicles in transit.</p>
+            </div>
+            {myShipments.length === 0 ? (
+              <EmptyState icon={Ship} title="No active deliveries" description="A shipment starts automatically once your reservation is approved." />
+            ) : (
+              <div className="divide-y divide-line">
+                {myShipments.map(shipment => (
+                  <div key={shipment.id} className="px-5 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-brand-white">{shipment.vehicleName}</p>
+                        <p className="mt-0.5 text-xs text-brand-silver">{shipment.trackingId} · {shipment.status} · ETA {shipment.eta}</p>
+                      </div>
+                      <Badge status={shipment.status} />
+                    </div>
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-brand-gold" style={{ width: `${shipment.progress}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     const availableVehicles = vehicles.filter(v => v.availabilityStatus !== 'Sold').length;
     const inTransit = shipments.filter(s => s.progress < 100).length;
 
@@ -893,7 +978,183 @@ export default function Dashboard() {
     </div>
   );
 
-  const renderClients = () => (
+  const renderClientDetail = (client: any) => {
+    const email = normalizeEmail(client.email);
+    const clientBookings = email ? bookings.filter(b => normalizeEmail(b.email) === email) : [];
+    const clientShipments = email ? shipments.filter(s => normalizeEmail(s.customerEmail) === email) : [];
+    const clientInquiries = email ? inquiries.filter(i => normalizeEmail(i.email) === email) : [];
+    const totalValue = clientBookings.reduce((sum: number, b: any) => sum + Number(b.vehiclePriceUSD || 0), 0);
+    const confirmedBookings = clientBookings.filter(b => b.status === 'Confirmed').length;
+
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <button
+          onClick={() => setSelectedClientId(null)}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-silver transition-colors hover:text-brand-white"
+        >
+          <ArrowLeft size={16} /> All clients
+        </button>
+
+        <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-brand-gold">
+                {initials(client.name)}
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="truncate text-lg font-semibold text-brand-white">{client.name}</h2>
+                  <Badge status={client.tier || 'Client'} />
+                </div>
+                <p className="mt-1 truncate text-sm text-brand-silver">{client.email || 'No email on file'}</p>
+                <p className="mt-0.5 text-xs text-brand-silver">
+                  {[client.phone, client.joinedAt ? `Joined ${formatDate(client.joinedAt)}` : null].filter(Boolean).join(' · ') || 'No contact details'}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              {client.email && (
+                <a href={`mailto:${client.email}`} className="btn-premium px-4 py-2 text-xs">
+                  <Mail size={15} /> Email
+                </a>
+              )}
+              {client.phone && (
+                <a href={`tel:${client.phone}`} className="btn-premium px-4 py-2 text-xs">
+                  Call
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard icon={CheckCircle} label="Reservations" value={clientBookings.length} hint={`${confirmedBookings} confirmed`} tone="emerald" />
+          <StatCard icon={Wallet} label="Total reservation value" value={formatMoney(totalValue)} hint="Across all reservations" tone="blue" />
+          <StatCard icon={Ship} label="Shipments" value={clientShipments.length} hint={`${clientShipments.filter(s => s.progress < 100).length} in transit`} tone="amber" />
+          <StatCard icon={Mail} label="Messages" value={clientInquiries.length} hint={`${clientInquiries.filter(i => i.status === 'Unread').length} unread`} tone="violet" />
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <div>
+              <h3 className="text-sm font-semibold text-brand-white">Reservations</h3>
+              <p className="mt-0.5 text-xs text-brand-silver">Vehicles this client has reserved.</p>
+            </div>
+            <span className="text-xs text-brand-silver">{clientBookings.length} total</span>
+          </div>
+          {clientBookings.length === 0 ? (
+            <EmptyState icon={CheckCircle} title="No reservations" description="This client has not reserved a vehicle yet." />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left">
+                <thead>
+                  <tr className="border-b border-line bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th className="px-5 py-3">Reference</th>
+                    <th className="px-5 py-3">Vehicle</th>
+                    <th className="px-5 py-3">Value</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {clientBookings.map(booking => (
+                    <tr key={booking.id} className="transition-colors hover:bg-slate-50">
+                      <td className="px-5 py-4 text-xs font-medium text-brand-silver">{booking.id}</td>
+                      <td className="px-5 py-4">
+                        <p className="text-sm font-medium text-brand-white">{booking.vehicleName}</p>
+                        <p className="mt-0.5 text-xs text-brand-silver">{formatDate(booking.created_at)}</p>
+                      </td>
+                      <td className="px-5 py-4 text-sm font-semibold text-brand-white">{formatMoney(booking.vehiclePriceUSD)}</td>
+                      <td className="px-5 py-4"><Badge status={booking.status} /></td>
+                      <td className="px-5 py-4 text-right">
+                        <button
+                          onClick={() => { setSelectedBooking(booking); setShowBookingModal(true); }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+                        >
+                          View <ArrowUpRight size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        <div className="grid gap-6 xl:grid-cols-2">
+          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <div>
+                <h3 className="text-sm font-semibold text-brand-white">Shipments</h3>
+                <p className="mt-0.5 text-xs text-brand-silver">Delivery progress for this client.</p>
+              </div>
+              <span className="text-xs text-brand-silver">{clientShipments.length} total</span>
+            </div>
+            {clientShipments.length === 0 ? (
+              <EmptyState icon={Ship} title="No shipments" description="Shipments appear once a reservation is approved." />
+            ) : (
+              <div className="divide-y divide-line">
+                {clientShipments.map(shipment => (
+                  <div key={shipment.id} className="px-5 py-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-brand-white">{shipment.vehicleName}</p>
+                        <p className="mt-0.5 truncate text-xs text-brand-silver">
+                          {shipment.trackingId} · {shipment.status} · ETA {shipment.eta}
+                        </p>
+                      </div>
+                      <Badge status={shipment.status} />
+                    </div>
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full rounded-full bg-brand-gold" style={{ width: `${shipment.progress}%` }} />
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold text-brand-gold">{shipment.progress}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <div>
+                <h3 className="text-sm font-semibold text-brand-white">Messages</h3>
+                <p className="mt-0.5 text-xs text-brand-silver">Enquiries sent by this client.</p>
+              </div>
+              <span className="text-xs text-brand-silver">{clientInquiries.length} total</span>
+            </div>
+            {clientInquiries.length === 0 ? (
+              <EmptyState icon={Inbox} title="No messages" description="This client has not sent an enquiry yet." />
+            ) : (
+              <div className="divide-y divide-line">
+                {clientInquiries.map(inquiry => (
+                  <div key={inquiry.id} className="px-5 py-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {inquiry.status === 'Unread' && <span className="h-2 w-2 rounded-full bg-brand-gold" />}
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{inquiry.inquiryType}</span>
+                      <span className="text-[11px] text-brand-silver">{formatDate(inquiry.createdAt)}</span>
+                    </div>
+                    <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{inquiry.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderClients = () => {
+    if (selectedClientId) {
+      const client = customers.find(c => c.id === selectedClientId);
+      if (client) return renderClientDetail(client);
+    }
+
+    return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
@@ -925,7 +1186,12 @@ export default function Dashboard() {
               </thead>
               <tbody className="divide-y divide-line">
                 {filteredClients.map(customer => (
-                  <tr key={customer.id} className="transition-colors hover:bg-slate-50">
+                  <tr
+                    key={customer.id}
+                    onClick={() => setSelectedClientId(customer.id)}
+                    className="cursor-pointer transition-colors hover:bg-slate-50"
+                    title={`Open ${customer.name}'s profile`}
+                  >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-brand-gold">
@@ -944,6 +1210,7 @@ export default function Dashboard() {
                       <div className="flex items-center justify-end gap-2">
                         <a
                           href={`mailto:${customer.email}`}
+                          onClick={e => e.stopPropagation()}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
                         >
                           <Mail size={14} /> Email
@@ -951,11 +1218,20 @@ export default function Dashboard() {
                         {customer.phone && (
                           <a
                             href={`tel:${customer.phone}`}
+                            onClick={e => e.stopPropagation()}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
                           >
                             Call
                           </a>
                         )}
+                        <button
+                          onClick={e => { e.stopPropagation(); setSelectedClientId(customer.id); }}
+                          className="rounded-lg border border-line p-2 text-slate-500 transition-colors hover:border-line-strong hover:text-brand-gold"
+                          aria-label={`Open ${customer.name}'s profile`}
+                          title="Open profile"
+                        >
+                          <ArrowUpRight size={14} />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -966,7 +1242,8 @@ export default function Dashboard() {
         )}
       </div>
     </div>
-  );
+    );
+  };
 
   const renderInquiries = () => (
     <div className="space-y-6 animate-fade-in">

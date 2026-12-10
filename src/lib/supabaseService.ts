@@ -25,6 +25,33 @@ const MOCK_INQUIRIES = [
   }
 ];
 
+const MOCK_TESTIMONIALS = [
+  {
+    id: 'TST-1',
+    name: 'Kwame A.',
+    location: 'Accra',
+    rating: 5,
+    quote: 'They found the exact car I wanted and kept me updated the whole way. Clearing and delivery were completely stress free.',
+    createdAt: new Date(Date.now() - 86400000 * 12).toISOString()
+  },
+  {
+    id: 'TST-2',
+    name: 'Ama O.',
+    location: 'Kumasi',
+    rating: 5,
+    quote: 'Straight answers, fair pricing and no surprises at the port. This is how importing a car should feel.',
+    createdAt: new Date(Date.now() - 86400000 * 26).toISOString()
+  },
+  {
+    id: 'TST-3',
+    name: 'Daniel M.',
+    location: 'Tema',
+    rating: 5,
+    quote: 'The team handled everything from inspection to handover. I would use Triple Exceed again without hesitation.',
+    createdAt: new Date(Date.now() - 86400000 * 41).toISOString()
+  }
+];
+
 const MOCK_SHIPMENTS = [
   {
     id: 'SHP-101',
@@ -89,6 +116,15 @@ const mapCustomer = (c: any) => ({
   phone: c.phone,
   tier: c.tier,
   joinedAt: c.created_at
+});
+
+const mapTestimonial = (t: any) => ({
+  id: t.id,
+  name: t.name,
+  location: t.location,
+  rating: t.rating,
+  quote: t.quote,
+  createdAt: t.created_at
 });
 
 const mapVehicle = (v: any) => ({
@@ -848,6 +884,56 @@ export const supabaseService = {
     try {
       await supabase.from('inquiries').delete().eq('id', id);
     } catch (_) {}
+  },
+
+  // Testimonials
+  async getTestimonials() {
+    try {
+      const { data, error } = await supabase.from('testimonials').select('*').order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        const mapped = data.map(mapTestimonial);
+        localStorage.setItem('te_testimonials', JSON.stringify(mapped));
+        return mapped;
+      }
+    } catch (_) {}
+
+    const local = localStorage.getItem('te_testimonials');
+    if (local) {
+      try {
+        return JSON.parse(local);
+      } catch (_) {}
+    }
+
+    localStorage.setItem('te_testimonials', JSON.stringify(MOCK_TESTIMONIALS));
+    return MOCK_TESTIMONIALS;
+  },
+
+  async createTestimonial(payload: { name: string; location?: string; rating: number; quote: string }) {
+    const newTestimonial = {
+      id: `TST-${Date.now()}`,
+      name: payload.name,
+      location: payload.location || 'Ghana',
+      rating: payload.rating,
+      quote: payload.quote,
+      createdAt: new Date().toISOString()
+    };
+
+    const list = await this.getTestimonials();
+    const updated = [newTestimonial, ...list];
+    localStorage.setItem('te_testimonials', JSON.stringify(updated));
+
+    try {
+      await supabase.from('testimonials').insert([{
+        id: newTestimonial.id,
+        name: newTestimonial.name,
+        location: newTestimonial.location,
+        rating: newTestimonial.rating,
+        quote: newTestimonial.quote,
+        created_at: newTestimonial.createdAt
+      }]);
+    } catch (_) {}
+
+    return newTestimonial;
   },
 
   async getProtocols() {

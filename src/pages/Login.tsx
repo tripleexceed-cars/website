@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, ArrowRight, User, Lock, Key, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -283,6 +283,15 @@ export default function Login() {
               </motion.form>
             )}
           </AnimatePresence>
+
+          {isClientLogin && !requireReset && (
+            <p className="mt-5 text-center text-sm text-brand-silver">
+              New to Triple Exceed?{' '}
+              <Link to="/client/signup" className="font-semibold text-brand-gold hover:underline">
+                Create an account
+              </Link>
+            </p>
+          )}
 
           <p className="text-left mt-8 text-[10px] uppercase tracking-wider text-brand-silver">
             &copy; {new Date().getFullYear()} Triple Exceed Automobile Ltd.

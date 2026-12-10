@@ -3,11 +3,12 @@ import { motion } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
 import Hero from '../components/home/Hero';
 import BrandStrip from '../components/home/BrandStrip';
+import Testimonials from '../components/home/Testimonials';
 import VehicleCard from '../components/marketplace/VehicleCard';
 import FloatingWhatsApp from '../components/common/FloatingWhatsApp';
 import { supabaseService } from '../lib/supabaseService';
 import {
-  Search, ArrowRight, ShieldCheck, Anchor, Key, Star, ChevronDown,
+  Search, ArrowRight, ShieldCheck, Anchor, Key, ChevronDown,
 } from 'lucide-react';
 import { BRANDS, CONDITIONS, SOURCE_COUNTRIES } from '../constants';
 
@@ -23,24 +24,6 @@ const SERVICES = [
   { icon: ShieldCheck, title: 'Independent inspection', desc: 'A detailed multi-point check so what you see is exactly what arrives.' },
   { icon: Anchor, title: 'Secure shipping', desc: 'Insured transit from the USA or China with tracking you can follow.' },
   { icon: Key, title: 'Clearing and handover', desc: 'We handle customs, paperwork and delivery to your door.' },
-];
-
-const TESTIMONIALS = [
-  {
-    quote: 'They found the exact car I wanted and kept me updated the whole way. Clearing and delivery were completely stress free.',
-    name: 'Kwame A.',
-    location: 'Accra',
-  },
-  {
-    quote: 'Straight answers, fair pricing and no surprises at the port. This is how importing a car should feel.',
-    name: 'Ama O.',
-    location: 'Kumasi',
-  },
-  {
-    quote: 'The team handled everything from inspection to handover. I would use Triple Exceed again without hesitation.',
-    name: 'Daniel M.',
-    location: 'Tema',
-  },
 ];
 
 const FAQS = [
@@ -272,33 +255,7 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-16 md:py-20 px-6 md:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12 space-y-3">
-            <h2 className="text-4xl md:text-5xl font-bold text-brand-white">What our clients say</h2>
-            <p className="text-brand-silver text-lg max-w-2xl mx-auto">
-              Real feedback from buyers who trusted us with their next car.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((t) => (
-              <div key={t.name} className="rounded-xl border border-line bg-brand-matte p-7 flex flex-col">
-                <div className="flex gap-1 mb-4">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} size={15} className="fill-brand-gold text-brand-gold" />
-                  ))}
-                </div>
-                <p className="text-sm leading-relaxed text-brand-silver flex-1">"{t.quote}"</p>
-                <div className="mt-6 pt-4 border-t border-line">
-                  <p className="font-semibold text-brand-white text-sm">{t.name}</p>
-                  <p className="text-xs text-brand-silver">{t.location}, Ghana</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Testimonials />
 
       {/* FAQ */}
       <section className="py-16 md:py-20 bg-surface-dark border-y border-line px-6">
