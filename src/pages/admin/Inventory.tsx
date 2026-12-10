@@ -5,7 +5,6 @@ import {
   Shield, Package
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MOCK_VEHICLES } from '../../data/mockVehicles';
 import { supabaseService } from '../../lib/supabaseService';
 import VehicleModal from '../../components/admin/VehicleModal';
 
@@ -143,7 +142,7 @@ export default function AdminInventory() {
         )}
 
         {/* Controls */}
-        <div className="p-6 mb-8 border border-line bg-brand-matte">
+        <div className="px-6 mb-8 border border-line bg-brand-matte">
           <div className="flex items-center justify-between gap-4">
             <div>
               <Search className="text-brand-silver text-sm" size={16} />
