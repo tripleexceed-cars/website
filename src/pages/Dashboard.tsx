@@ -25,6 +25,11 @@ const STAGES = [
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, group: 'Workspace', roles: ['admin', 'manager', 'sales', 'staff', 'client'] },
+  { id: 'my-reservations', label: 'My reservations', icon: CheckCircle, group: 'Workspace', roles: ['client'] },
+  { id: 'my-deliveries', label: 'My deliveries', icon: Ship, group: 'Workspace', roles: ['client'] },
+  { id: 'saved-cars', label: 'Saved cars', icon: Heart, group: 'Workspace', roles: ['client'] },
+  { id: 'my-messages', label: 'Messages', icon: Mail, group: 'Workspace', roles: ['client'] },
+  { id: 'profile', label: 'Profile & security', icon: Shield, group: 'Workspace', roles: ['client'] },
   { id: 'inventory', label: 'Fleet inventory', icon: Package, group: 'Workspace', roles: ['admin', 'manager', 'sales'] },
   { id: 'bookings', label: 'Reservations', icon: CheckCircle, group: 'Workspace', roles: ['admin', 'manager', 'sales', 'staff'] },
   { id: 'logistics', label: 'Logistics', icon: Ship, group: 'Workspace', roles: ['admin', 'manager', 'staff'] },
@@ -34,6 +39,15 @@ const NAV_ITEMS = [
   { id: 'resets', label: 'Password resets', icon: KeyRound, group: 'Administration', roles: ['admin', 'manager'] },
   { id: 'settings', label: 'Settings', icon: Settings, group: 'Administration', roles: ['admin'] }
 ];
+
+const CLIENT_META: Record<string, { title: string; subtitle: string }> = {
+  overview: { title: 'My account', subtitle: 'Your reservations, deliveries, saved cars, and profile.' },
+  'my-reservations': { title: 'My reservations', subtitle: 'Vehicles you have reserved.' },
+  'my-deliveries': { title: 'My deliveries', subtitle: 'Track the progress of your vehicles.' },
+  'saved-cars': { title: 'Saved cars', subtitle: 'Vehicles you have saved for later.' },
+  'my-messages': { title: 'Messages', subtitle: 'Enquiries you have sent to our team.' },
+  profile: { title: 'Profile & security', subtitle: 'Your contact details and password.' }
+};
 
 const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   overview: { title: 'Overview', subtitle: 'A snapshot of fleet, sales, and logistics activity.' },
@@ -154,7 +168,6 @@ export default function Dashboard() {
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
 
   // Visitor account area
-  const [accountTab, setAccountTab] = useState<'overview' | 'reservations' | 'deliveries' | 'saved' | 'profile'>('overview');
   const [profileName, setProfileName] = useState('');
   const [profilePhone, setProfilePhone] = useState('');
   const [profileSaving, setProfileSaving] = useState(false);
@@ -462,7 +475,16 @@ export default function Dashboard() {
   const unreadCount = inquiries.filter(i => i.status === 'Unread').length;
   const pendingBookings = bookings.filter(b => b.status !== 'Confirmed').length;
   const pendingResets = resetRequests.filter(r => r.status === 'Pending');
-  const badges: Record<string, number> = { bookings: pendingBookings, inquiries: unreadCount, resets: pendingResets.length };
+  const clientEmailKey = normalizeEmail(user?.email || user?.username);
+  const clientUnreadMessages = clientEmailKey
+    ? inquiries.filter(i => normalizeEmail(i.email) === clientEmailKey && i.status === 'Unread').length
+    : 0;
+  const badges: Record<string, number> = {
+    bookings: pendingBookings,
+    inquiries: unreadCount,
+    resets: pendingResets.length,
+    'my-messages': clientUnreadMessages
+  };
 
   // The admin client directory combines saved customers with registered visitor accounts.
   const directory = [...customers];
@@ -484,7 +506,7 @@ export default function Dashboard() {
   const meta = activeTab === 'users' && activeClient
     ? { title: 'Client profile', subtitle: `${activeClient.name} · ${activeClient.email || 'No email on file'}` }
     : user?.role === 'client'
-      ? { title: 'My account', subtitle: 'Reservations, deliveries, saved cars, and profile settings.' }
+      ? (CLIENT_META[activeTab] || CLIENT_META.overview)
       : (PAGE_META[activeTab] || PAGE_META.overview);
 
   const filteredVehicles = vehicles.filter(v => {
@@ -601,16 +623,16 @@ export default function Dashboard() {
       const savedVehicles = vehicles.filter(v => favorites.includes(v.id));
       const latestBooking = myBookings[0];
       const activeShipment = myShipments.find(s => s.progress < 100) || myShipments[0];
-      const accountTabs: { id: typeof accountTab; label: string; icon: React.ElementType }[] = [
-        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-        { id: 'reservations', label: 'Reservations', icon: CheckCircle },
-        { id: 'deliveries', label: 'Deliveries', icon: Ship },
-        { id: 'saved', label: 'Saved cars', icon: Heart },
-        { id: 'profile', label: 'Profile & security', icon: Shield }
-      ];
+      const accountSection = activeTab === 'my-reservations' ? 'reservations'
+        : activeTab === 'my-deliveries' ? 'deliveries'
+          : activeTab === 'saved-cars' ? 'saved'
+            : activeTab === 'my-messages' ? 'messages'
+              : activeTab === 'profile' ? 'profile'
+                : 'overview';
 
       return (
         <div className="space-y-6 animate-fade-in">
+          {accountSection === 'overview' && (
           <div className="rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
@@ -634,23 +656,9 @@ export default function Dashboard() {
               </button>
             </div>
           </div>
+          )}
 
-          <div className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1.5 shadow-sm">
-            {accountTabs.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => { setAccountTab(tab.id); setProfileNotice(''); setPasswordError(''); }}
-                className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                  accountTab === tab.id ? 'bg-blue-50 text-brand-gold' : 'text-slate-600 hover:bg-slate-50 hover:text-brand-white'
-                }`}
-              >
-                <tab.icon size={16} />
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {accountTab === 'overview' && (
+          {accountSection === 'overview' && (
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard icon={CheckCircle} label="Reservations" value={myBookings.length} hint={`${myBookings.filter(b => b.status === 'Confirmed').length} confirmed`} tone="emerald" />
@@ -663,7 +671,7 @@ export default function Dashboard() {
                 <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
                   <div className="flex items-center justify-between border-b border-line px-5 py-4">
                     <h3 className="text-sm font-semibold text-brand-white">Latest reservation</h3>
-                    <button onClick={() => setAccountTab('reservations')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+                    <button onClick={() => setActiveTab('my-reservations')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
                       View all <ArrowUpRight size={14} />
                     </button>
                   </div>
@@ -686,7 +694,7 @@ export default function Dashboard() {
                 <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
                   <div className="flex items-center justify-between border-b border-line px-5 py-4">
                     <h3 className="text-sm font-semibold text-brand-white">Current delivery</h3>
-                    <button onClick={() => setAccountTab('deliveries')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+                    <button onClick={() => setActiveTab('my-deliveries')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
                       View all <ArrowUpRight size={14} />
                     </button>
                   </div>
@@ -711,7 +719,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {accountTab === 'reservations' && (
+          {accountSection === 'reservations' && (
             <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
               <div className="border-b border-line px-5 py-4">
                 <h3 className="text-sm font-semibold text-brand-white">Reservations</h3>
@@ -736,7 +744,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {accountTab === 'deliveries' && (
+          {accountSection === 'deliveries' && (
             <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
               <div className="border-b border-line px-5 py-4">
                 <h3 className="text-sm font-semibold text-brand-white">Deliveries</h3>
@@ -765,7 +773,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {accountTab === 'saved' && (
+          {accountSection === 'saved' && (
             savedVehicles.length === 0 ? (
               <div className="rounded-xl border border-line bg-white shadow-sm">
                 <EmptyState
@@ -784,7 +792,39 @@ export default function Dashboard() {
             )
           )}
 
-          {accountTab === 'profile' && (
+          {accountSection === 'messages' && (
+            <div className="space-y-4">
+              {myInquiries.length === 0 ? (
+                <div className="rounded-xl border border-line bg-white shadow-sm">
+                  <EmptyState
+                    icon={Inbox}
+                    title="No messages yet"
+                    description="Enquiries you send from the contact page will appear here with our replies."
+                    action={<button onClick={() => navigate('/contact')} className="btn-premium">Contact us</button>}
+                  />
+                </div>
+              ) : (
+                myInquiries.map(inquiry => (
+                  <article
+                    key={inquiry.id}
+                    className={`rounded-xl border bg-white p-5 shadow-sm ${inquiry.status === 'Unread' ? 'border-blue-200' : 'border-line'}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{inquiry.inquiryType}</span>
+                        <Badge status={inquiry.status} />
+                      </div>
+                      <span className="text-xs text-brand-silver">{formatDate(inquiry.createdAt)}</span>
+                    </div>
+                    <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{inquiry.message}</p>
+                    <p className="mt-3 text-xs text-brand-silver">Our team usually replies within one business day.</p>
+                  </article>
+                ))
+              )}
+            </div>
+          )}
+
+          {accountSection === 'profile' && (
             <div className="space-y-6">
               {profileNotice && (
                 <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
@@ -1921,6 +1961,12 @@ export default function Dashboard() {
       case 'staff': return renderStaff();
       case 'resets': return renderResets();
       case 'settings': return renderSettings();
+      case 'my-reservations':
+      case 'my-deliveries':
+      case 'saved-cars':
+      case 'my-messages':
+      case 'profile':
+        return renderOverview();
       default:
         return <EmptyState icon={AlertCircle} title="Section unavailable" description="Choose another section from the sidebar." />;
     }
