@@ -83,7 +83,7 @@ export default function About() {
             Brands we work with
           </p>
           <div className="flex flex-wrap justify-center items-center gap-x-14 gap-y-6">
-            {['TESLA', 'BYD', 'TOYOTA', 'HONDA', 'BMW', 'AUDI', 'HYUNDAI', 'NISSAN', 'KIA', 'FORD', 'VOLKSWAGEN', 'PORSCHE', 'VOLVO', 'MAERSK'].map((brand) => (
+            {['TESLA', 'TOYOTA', 'HONDA', 'BMW', 'AUDI', 'HYUNDAI', 'NISSAN', 'KIA', 'FORD', 'VOLKSWAGEN', 'PORSCHE', 'VOLVO'].map((brand) => (
               <a
                 key={brand}
                 href={`/marketplace?q=${brand}`}
