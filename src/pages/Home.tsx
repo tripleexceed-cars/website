@@ -48,6 +48,7 @@ const FAQS = [
 export default function Home() {
   const navigate = useNavigate();
   const [featuredVehicles, setFeaturedVehicles] = useState<any[]>([]);
+  const [newArrivals, setNewArrivals] = useState<any[]>([]);
   const [loadingFeatured, setLoadingFeatured] = useState(true);
   const [filters, setFilters] = useState({ q: '', source: 'All', brand: 'All', condition: 'All' });
 
@@ -55,7 +56,9 @@ export default function Home() {
     const fetchVehicles = async () => {
       try {
         const data = await supabaseService.getVehiclesList();
-        setFeaturedVehicles(data.slice(0, 6));
+        const available = data.filter((v: any) => v.availabilityStatus !== 'Sold');
+        setFeaturedVehicles(available.filter((v: any) => v.isFeatured).slice(0, 6));
+        setNewArrivals(available.filter((v: any) => v.isNewArrival).slice(0, 3));
       } finally {
         setLoadingFeatured(false);
       }
@@ -199,7 +202,7 @@ export default function Home() {
             </div>
           ) : (
             <div className="card-soft p-12 text-center text-brand-silver">
-              New vehicles are being added. Check back soon, or ask us to source something specific.
+              No featured cars right now. Browse the full fleet to see what is available.
             </div>
           )}
 
@@ -211,6 +214,44 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* New arrivals */}
+      {newArrivals.length > 0 && (
+        <section className="py-16 md:py-20 bg-surface-dark border-y border-line px-6 md:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col items-start justify-between gap-4 mb-10 md:flex-row md:items-end">
+              <div className="space-y-3">
+                <span className="eyebrow">
+                  <span className="eyebrow-line" />
+                  Just landed
+                </span>
+                <h2 className="text-4xl md:text-5xl font-bold text-brand-white">New arrivals</h2>
+                <p className="text-brand-silver text-lg max-w-2xl">
+                  Freshly sourced and recently added to the fleet, ready for inspection.
+                </p>
+              </div>
+              <Link to="/marketplace" className="btn-premium shrink-0">
+                View all
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {newArrivals.map((vehicle, idx) => (
+                <motion.div
+                  key={vehicle.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.06 }}
+                  viewport={{ once: true }}
+                >
+                  <VehicleCard vehicle={vehicle} />
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* What we do */}
       <section className="py-16 md:py-20 bg-brand-matte border-y border-line">

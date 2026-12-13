@@ -1,25 +1,26 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { FavoritesProvider } from './contexts/FavoritesContext';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
-import Home from './pages/Home';
-import Marketplace from './pages/Marketplace';
-import VehicleDetail from './pages/VehicleDetail';
-import Dashboard from './pages/Dashboard';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import ForgotPassword from './pages/ForgotPassword';
-import AdminInventory from './pages/admin/Inventory';
-import Legal from './pages/Legal';
-import About from './pages/About';
-import HowItWorks from './pages/HowItWorks';
-import Services from './pages/Services';
-import FAQ from './pages/FAQ';
-import Contact from './pages/Contact';
-import Track from './pages/Track';
 import NetworkStatus from './components/common/NetworkStatus';
+
+const Home = lazy(() => import('./pages/Home'));
+const Marketplace = lazy(() => import('./pages/Marketplace'));
+const VehicleDetail = lazy(() => import('./pages/VehicleDetail'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Login = lazy(() => import('./pages/Login'));
+const Signup = lazy(() => import('./pages/Signup'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const AdminInventory = lazy(() => import('./pages/admin/Inventory'));
+const Legal = lazy(() => import('./pages/Legal'));
+const About = lazy(() => import('./pages/About'));
+const HowItWorks = lazy(() => import('./pages/HowItWorks'));
+const Services = lazy(() => import('./pages/Services'));
+const FAQ = lazy(() => import('./pages/FAQ'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Track = lazy(() => import('./pages/Track'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -41,28 +42,36 @@ function AppContent() {
       <NetworkStatus />
       {!chromeless && <Navbar />}
       <main className="flex-grow">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/how-it-works" element={<HowItWorks />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/faq" element={<FAQ />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/track" element={<Track />} />
-          <Route path="/marketplace" element={<Marketplace />} />
-          <Route path="/vehicle/:id" element={<VehicleDetail />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/client/login" element={<Login />} />
-          <Route path="/admin/login" element={<Login />} />
-          <Route path="/client/signup" element={<Signup />} />
-          <Route path="/admin/inventory" element={<AdminInventory />} />
-          <Route path="/privacy" element={<Legal />} />
-          <Route path="/terms" element={<Legal />} />
-          <Route path="/cookies" element={<Legal />} />
-        </Routes>
+        <Suspense
+          fallback={
+            <div className="flex min-h-[60vh] items-center justify-center">
+              <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-gold border-t-transparent" />
+            </div>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/track" element={<Track />} />
+            <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/vehicle/:id" element={<VehicleDetail />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/client/login" element={<Login />} />
+            <Route path="/admin/login" element={<Login />} />
+            <Route path="/client/signup" element={<Signup />} />
+            <Route path="/admin/inventory" element={<AdminInventory />} />
+            <Route path="/privacy" element={<Legal />} />
+            <Route path="/terms" element={<Legal />} />
+            <Route path="/cookies" element={<Legal />} />
+          </Routes>
+        </Suspense>
       </main>
       {!chromeless && <Footer />}
     </div>

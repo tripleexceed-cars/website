@@ -4,10 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, ShieldCheck, Globe2, CheckCircle2,
   Calendar, Gauge, Fuel, MapPin, Heart, MessageCircle, X, ArrowRight, Palette, Activity, Settings2,
+  Share2, Calculator, BadgeCheck, Wrench,
 } from 'lucide-react';
 
 import { supabaseService } from '../lib/supabaseService';
 import { useFavorites } from '../contexts/FavoritesContext';
+import VehicleCard from '../components/marketplace/VehicleCard';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80';
@@ -21,6 +23,8 @@ export default function VehicleDetail() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [similar, setSimilar] = useState<any[]>([]);
+  const [copied, setCopied] = useState(false);
   const { isFavorite, toggleFavorite } = useFavorites();
   const [formData, setFormData] = useState({
     name: '',
@@ -37,6 +41,19 @@ export default function VehicleDetail() {
       if (!alive) return;
       if (v) {
         setVehicle(v);
+        document.title = `${v.name} | Triple Exceed`;
+        try {
+          const list = await supabaseService.getVehiclesList();
+          if (!alive) return;
+          const related = list
+            .filter((item: any) => item.id !== v.id && item.availabilityStatus !== 'Sold')
+            .sort((a: any, b: any) => {
+              const sameBrand = (x: any) => (x.brand === v.brand ? 0 : 1);
+              return sameBrand(a) - sameBrand(b);
+            })
+            .slice(0, 3);
+          setSimilar(related);
+        } catch (_) {}
       } else {
         navigate('/marketplace');
       }
@@ -47,6 +64,64 @@ export default function VehicleDetail() {
       alive = false;
     };
   }, [id, navigate]);
+
+  useEffect(() => {
+    if (!vehicle) return;
+    const existing = document.getElementById('vehicle-jsonld');
+    if (existing) existing.remove();
+
+    const numericPrice = Number(vehicle.promoPriceUSD) || Number(vehicle.priceUSD) || 0;
+    const data = {
+      '@context': 'https://schema.org',
+      '@type': 'Car',
+      name: vehicle.name,
+      brand: { '@type': 'Brand', name: vehicle.brand },
+      model: vehicle.model,
+      vehicleModelDate: String(vehicle.year),
+      mileageFromOdometer: {
+        '@type': 'QuantitativeValue',
+        value: Number(vehicle.mileage) || 0,
+        unitCode: 'KMT',
+      },
+      fuelType: vehicle.fuelType,
+      color: vehicle.colors?.[0],
+      description: vehicle.description,
+      image: Array.isArray(vehicle.images) ? vehicle.images : [],
+      offers: {
+        '@type': 'Offer',
+        price: numericPrice,
+        priceCurrency: 'USD',
+        availability:
+          vehicle.availabilityStatus === 'Sold'
+            ? 'https://schema.org/SoldOut'
+            : 'https://schema.org/InStock',
+        url: typeof window !== 'undefined' ? window.location.href : undefined,
+      },
+    };
+
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'vehicle-jsonld';
+    script.text = JSON.stringify(data);
+    document.head.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
+  }, [vehicle]);
+
+  const handleShare = async () => {
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: vehicle?.name, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch (_) {}
+  };
 
   const handleBooking = async (e: FormEvent) => {
     e.preventDefault();
@@ -98,8 +173,10 @@ export default function VehicleDetail() {
   const images = vehicle.images && vehicle.images.length > 0 ? vehicle.images : [FALLBACK_IMAGE];
   const features = vehicle.selectedFeatures || [];
   const sold = vehicle.availabilityStatus === 'Sold';
+  const reserved = vehicle.availabilityStatus === 'Reserved';
   const hasPromo = vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0;
   const price = hasPromo ? vehicle.promoPriceUSD : vehicle.priceUSD;
+  const monthlyEstimate = Math.round((Number(price) || 0) / 60);
 
   const customSpecs: { label: string; value: string }[] = Array.isArray(vehicle.customSpecs)
     ? vehicle.customSpecs.filter((s: any) => s && s.label && s.value)
@@ -153,9 +230,19 @@ export default function VehicleDetail() {
                   <span className="rounded-md bg-brand-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
                     {vehicle.condition}
                   </span>
-                  {hasPromo && !sold && (
+                  {vehicle.isNewArrival && !sold && (
+                    <span className="rounded-md bg-slate-900 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                      New arrival
+                    </span>
+                  )}
+                  {hasPromo && !sold && !reserved && (
                     <span className="rounded-md bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-gold">
                       Special offer
+                    </span>
+                  )}
+                  {reserved && (
+                    <span className="rounded-md bg-amber-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                      Reserved
                     </span>
                   )}
                   {sold && (
@@ -165,13 +252,22 @@ export default function VehicleDetail() {
                   )}
                 </div>
 
-                <button
-                  onClick={() => toggleFavorite(vehicle.id)}
-                  aria-label="Save vehicle"
-                  className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white border border-line shadow-sm flex items-center justify-center hover:bg-surface-dark transition-colors"
-                >
-                  <Heart size={18} className={isFavorite(vehicle.id) ? 'fill-brand-red text-brand-red' : 'text-brand-white'} />
-                </button>
+                <div className="absolute top-4 right-4 flex items-center gap-2">
+                  <button
+                    onClick={handleShare}
+                    aria-label="Share vehicle"
+                    className="w-10 h-10 rounded-full bg-white border border-line shadow-sm flex items-center justify-center text-brand-white hover:bg-surface-dark transition-colors"
+                  >
+                    <Share2 size={17} />
+                  </button>
+                  <button
+                    onClick={() => toggleFavorite(vehicle.id)}
+                    aria-label="Save vehicle"
+                    className="w-10 h-10 rounded-full bg-white border border-line shadow-sm flex items-center justify-center hover:bg-surface-dark transition-colors"
+                  >
+                    <Heart size={18} className={isFavorite(vehicle.id) ? 'fill-brand-red text-brand-red' : 'text-brand-white'} />
+                  </button>
+                </div>
 
                 {images.length > 1 && (
                   <>
@@ -252,9 +348,16 @@ export default function VehicleDetail() {
             <div className="lg:sticky lg:top-24 space-y-5">
               <div className="rounded-xl border border-line bg-brand-matte p-6 shadow-md">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-md bg-gold-tint px-2.5 py-1 text-[11px] font-semibold text-brand-gold">
-                    {vehicle.condition}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-gold-tint px-2.5 py-1 text-[11px] font-semibold text-brand-gold">
+                      {vehicle.condition}
+                    </span>
+                    {vehicle.isNewArrival && (
+                      <span className="rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white">
+                        New arrival
+                      </span>
+                    )}
+                  </div>
                   <span className="text-xs text-brand-silver">Ref {String(vehicle.id).slice(0, 8)}</span>
                 </div>
 
@@ -268,6 +371,12 @@ export default function VehicleDetail() {
                     </span>
                   )}
                 </div>
+                {monthlyEstimate > 0 && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-brand-silver">
+                    <Calculator size={13} className="text-brand-gold" />
+                    Est. ${monthlyEstimate.toLocaleString()}/mo over 60 months
+                  </p>
+                )}
 
                 <div className="mt-5 grid grid-cols-3 gap-2 border-y border-line py-4 text-center">
                   <div>
@@ -285,9 +394,9 @@ export default function VehicleDetail() {
                 </div>
 
                 <div className="mt-5 space-y-3">
-                  {sold ? (
-                    <button disabled className="w-full rounded-lg bg-red-tint py-3 text-sm font-semibold text-brand-red cursor-not-allowed">
-                      This car has sold
+                  {sold || reserved ? (
+                    <button disabled className="w-full rounded-lg bg-surface-dark py-3 text-sm font-semibold text-brand-silver cursor-not-allowed">
+                      {sold ? 'This car has sold' : 'This car is reserved'}
                     </button>
                   ) : (
                     <button
@@ -316,9 +425,12 @@ export default function VehicleDetail() {
                   </button>
                 </div>
 
-                <div className="mt-5 flex items-center justify-center gap-6 border-t border-line pt-4 text-[11px] font-medium text-brand-silver">
+                <div className="mt-5 flex items-center justify-center gap-5 border-t border-line pt-4 text-[11px] font-medium text-brand-silver">
                   <span className="flex items-center gap-1.5">
                     <ShieldCheck size={14} className="text-brand-gold" /> Inspected
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <BadgeCheck size={14} className="text-brand-gold" /> Warranty
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Globe2 size={14} className="text-brand-gold" /> Global import
@@ -343,6 +455,29 @@ export default function VehicleDetail() {
           </aside>
         </div>
       </div>
+
+      {similar.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 md:px-8 pt-16">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="eyebrow">
+                <span className="eyebrow-line" />
+                Keep looking
+              </span>
+              <h2 className="mt-2 text-2xl font-bold text-brand-white">Similar cars</h2>
+            </div>
+            <Link to="/marketplace" className="btn-premium">
+              View the fleet
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {similar.map((item) => (
+              <VehicleCard key={item.id} vehicle={item} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Booking Modal */}
       <AnimatePresence>
@@ -446,6 +581,19 @@ export default function VehicleDetail() {
               )}
             </motion.div>
           </div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {copied && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed bottom-6 left-1/2 z-[110] -translate-x-1/2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-medium text-white shadow-lg"
+          >
+            Link copied to clipboard
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

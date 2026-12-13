@@ -177,6 +177,17 @@ export default function AdminInventory() {
               <div key={vehicle.id} className="rounded-xl border border-line bg-brand-matte overflow-hidden group">
                 <div className="aspect-[16/10] overflow-hidden relative">
                   <img src={vehicle.images?.[0]} alt={vehicle.name} className="w-full h-full object-cover" />
+                  <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10">
+                    {vehicle.isFeatured && (
+                      <span className="rounded-md bg-brand-gold px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">Featured</span>
+                    )}
+                    {vehicle.isNewArrival && (
+                      <span className="rounded-md bg-slate-900 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">New arrival</span>
+                    )}
+                    {vehicle.availabilityStatus && vehicle.availabilityStatus !== 'Available' && (
+                      <span className="rounded-md bg-brand-red px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">{vehicle.availabilityStatus}</span>
+                    )}
+                  </div>
                   <div className="absolute top-4 right-4 flex gap-2 z-10">
                     <button 
                       onClick={() => { setSelectedVehicle(vehicle); setIsModalOpen(true); }}

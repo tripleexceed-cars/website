@@ -20,9 +20,9 @@ export const BRANDS = [
 ];
 
 export const SOURCE_COUNTRIES = [
-  'USA', 'China'
+  'USA', 'China', 'Europe'
 ];
 
 export const CONDITIONS = [
-  'Brand New', 'Certified Pre-Owned', 'Premium Pre-Owned'
+  'Brand New', 'Certified Pre-Owned', 'Pristine Used'
 ];

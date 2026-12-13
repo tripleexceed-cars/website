@@ -41,6 +41,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
   const [engineCapacity, setEngineCapacity] = useState('');
   const [color, setColor] = useState('');
   const [availabilityStatus, setAvailabilityStatus] = useState('Available');
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [isNewArrival, setIsNewArrival] = useState(false);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [customFeature, setCustomFeature] = useState('');
   const [customSpecs, setCustomSpecs] = useState<{ label: string; value: string }[]>([]);
@@ -71,6 +73,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setEngineCapacity(vehicle.engineCapacity || '');
       setColor(vehicle.colors ? vehicle.colors[0] : '');
       setAvailabilityStatus(vehicle.availabilityStatus || 'Available');
+      setIsFeatured(Boolean(vehicle.isFeatured));
+      setIsNewArrival(Boolean(vehicle.isNewArrival));
       setSelectedFeatures(vehicle.selectedFeatures || []);
       setCustomSpecs(vehicle.customSpecs || []);
       setDescription(vehicle.description || '');
@@ -89,6 +93,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setEngineCapacity('');
       setColor('');
       setAvailabilityStatus('Available');
+      setIsFeatured(false);
+      setIsNewArrival(false);
       setSelectedFeatures([]);
       setCustomSpecs([]);
       setDescription('');
@@ -246,6 +252,8 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
         engineCapacity: engineCapacity || 'N/A',
         colors: color ? [color] : [],
         availabilityStatus,
+        isFeatured,
+        isNewArrival,
         selectedFeatures,
         customSpecs,
         description,
@@ -417,8 +425,39 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                   className="input-soft"
                 >
                   <option value="Available">Available</option>
+                  <option value="Reserved">Reserved</option>
                   <option value="Sold">Sold</option>
                 </select>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 md:col-span-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setIsFeatured(v => !v)}
+                  className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-colors ${isFeatured ? 'border-brand-gold bg-gold-tint' : 'border-line bg-white hover:border-line-strong'}`}
+                >
+                  <span className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded border ${isFeatured ? 'border-brand-gold bg-brand-gold text-white' : 'border-line-strong'}`}>
+                    {isFeatured && <Check size={13} />}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-brand-white">Show as Featured</span>
+                    <span className="mt-0.5 block text-xs text-brand-silver">Appears in the homepage “Featured cars” section.</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsNewArrival(v => !v)}
+                  className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-colors ${isNewArrival ? 'border-brand-gold bg-gold-tint' : 'border-line bg-white hover:border-line-strong'}`}
+                >
+                  <span className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded border ${isNewArrival ? 'border-brand-gold bg-brand-gold text-white' : 'border-line-strong'}`}>
+                    {isNewArrival && <Check size={13} />}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-brand-white">Mark as New Arrival</span>
+                    <span className="mt-0.5 block text-xs text-brand-silver">Adds a “New arrival” badge and lists it in New arrivals.</span>
+                  </span>
+                </button>
               </div>
 
               <div className="space-y-2">

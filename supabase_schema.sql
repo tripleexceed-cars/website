@@ -78,6 +78,8 @@ CREATE TABLE IF NOT EXISTS public.vehicles (
     description TEXT,
     images JSONB NOT NULL DEFAULT '[]'::jsonb,
     availability_status TEXT DEFAULT 'Available',
+    is_featured BOOLEAN NOT NULL DEFAULT false,
+    is_new_arrival BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -195,6 +197,12 @@ ALTER TABLE public.customers ADD COLUMN IF NOT EXISTS tier TEXT DEFAULT 'New';
 
 -- vehicles.custom_specs stores admin-defined specification rows (label/value pairs).
 ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS custom_specs JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+-- vehicles.is_featured drives the homepage "Featured" section.
+ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS is_featured BOOLEAN NOT NULL DEFAULT false;
+
+-- vehicles.is_new_arrival drives the "New arrivals" showcase.
+ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS is_new_arrival BOOLEAN NOT NULL DEFAULT false;
 
 -- Older schemas declared customers.id as TEXT PRIMARY KEY without a default,
 -- so inserts from the app failed. Add a text-compatible default.

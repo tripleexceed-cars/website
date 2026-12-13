@@ -34,7 +34,7 @@ export default function Contact() {
 
   const contactItems = [
     { icon: <Mail size={20} />, label: 'Email us', value: 'tripleexceed@gmail.com' },
-    { icon: <Phone size={20} />, label: 'Call us', value: '+233 243 145 384\n+233 546 422 998\n+233 547 586 943' },
+    { icon: <Phone size={20} />, label: 'Call us', value: '0243145384' },
     { icon: <MapPin size={20} />, label: 'Visit us', value: 'Tema Community 25, Accra, Ghana' },
   ];
 

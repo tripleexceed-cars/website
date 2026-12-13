@@ -137,6 +137,8 @@ const mapVehicle = (v: any) => ({
   colors: v.colors || [],
   selectedFeatures: v.features || [],
   customSpecs: v.custom_specs || [],
+  isFeatured: v.is_featured ?? false,
+  isNewArrival: v.is_new_arrival ?? false,
   availabilityStatus: v.availability_status || 'Available'
 });
 
@@ -146,6 +148,9 @@ const mapVehicleList = (v: any) => ({
 });
 
 const LIST_SELECT =
+  'id,name,brand,model,year,price_usd,promo_price_usd,condition,source_country,mileage,fuel_type,availability_status,is_featured,is_new_arrival,created_at,thumb:images->>0';
+
+const LIST_SELECT_BASE =
   'id,name,brand,model,year,price_usd,promo_price_usd,condition,source_country,mileage,fuel_type,availability_status,created_at,thumb:images->>0';
 
 const withTimeout = <T,>(p: PromiseLike<T>, ms = 12000) =>
@@ -245,6 +250,21 @@ export const supabaseService = {
       }
     } catch (_) {}
 
+    // Fallback for projects that have not added the newer flag columns yet.
+    try {
+      const { data, error } = await withTimeout(
+        supabase
+          .from('vehicles')
+          .select(LIST_SELECT_BASE)
+          .order('created_at', { ascending: false }),
+      );
+      if (!error && data) {
+        vehiclesListCache = data.map(mapVehicleList);
+        lastListFetchTime = Date.now();
+        return vehiclesListCache;
+      }
+    } catch (_) {}
+
     return fallbackList();
   },
 
@@ -300,6 +320,8 @@ export const supabaseService = {
       colors: Array.isArray(vehicle.colors) ? vehicle.colors : (vehicle.colors ? [vehicle.colors] : []),
       selectedFeatures: Array.isArray(vehicle.selectedFeatures) ? vehicle.selectedFeatures : [],
       customSpecs: Array.isArray(vehicle.customSpecs) ? vehicle.customSpecs : [],
+      isFeatured: Boolean(vehicle.isFeatured),
+      isNewArrival: Boolean(vehicle.isNewArrival),
       availabilityStatus: vehicle.availabilityStatus || 'Available',
       created_at: vehicle.created_at || new Date().toISOString()
     };
@@ -331,6 +353,8 @@ export const supabaseService = {
         description: payload.description,
         images: payload.images,
         availability_status: payload.availabilityStatus,
+        is_featured: payload.isFeatured,
+        is_new_arrival: payload.isNewArrival,
         created_at: payload.created_at
       };
       
@@ -346,11 +370,17 @@ export const supabaseService = {
       };
 
       const error = await runWrite(dbPayload);
-      // If the optional custom_specs column has not been added to the project yet,
-      // retry without it so the rest of the listing still saves.
-      if (error && (error.message || '').toLowerCase().includes('custom_specs')) {
-        const { custom_specs: _omit, ...withoutCustomSpecs } = dbPayload;
-        await runWrite(withoutCustomSpecs);
+      // If any of the newer optional columns have not been added to the project
+      // yet, retry without them so the rest of the listing still saves.
+      if (error) {
+        const message = (error.message || '').toLowerCase();
+        if (message.includes('custom_specs') || message.includes('is_featured') || message.includes('is_new_arrival')) {
+          const fallbackPayload = { ...dbPayload } as any;
+          delete fallbackPayload.custom_specs;
+          delete fallbackPayload.is_featured;
+          delete fallbackPayload.is_new_arrival;
+          await runWrite(fallbackPayload);
+        }
       }
     } catch (e) {
       console.error('Supabase Error:', e);

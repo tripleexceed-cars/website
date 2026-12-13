@@ -1,11 +1,23 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Search, Grid, List as ListIcon } from 'lucide-react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { Search, Grid, List as ListIcon, ArrowUpRight, ShieldCheck } from 'lucide-react';
 
 import { supabaseService } from '../lib/supabaseService';
 import VehicleCard from '../components/marketplace/VehicleCard';
 import PageHero from '../components/common/PageHero';
 import { SOURCE_COUNTRIES, BRANDS, CONDITIONS } from '../constants';
+
+type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'year-desc' | 'mileage-asc';
+
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: 'newest', label: 'Newest first' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'year-desc', label: 'Model year: newest' },
+  { value: 'mileage-asc', label: 'Mileage: lowest' },
+];
+
+const priceOf = (v: any) => Number(v.promoPriceUSD) || Number(v.priceUSD) || 0;
 
 export default function Marketplace() {
   const [searchParams] = useSearchParams();
@@ -15,6 +27,9 @@ export default function Marketplace() {
   const [selectedCondition, setSelectedCondition] = useState('All');
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [sort, setSort] = useState<SortKey>('newest');
+  const [visibleCount, setVisibleCount] = useState(9);
 
   useEffect(() => {
     const fetchVehicles = async () => {
@@ -51,7 +66,28 @@ export default function Marketplace() {
     });
   }, [search, selectedBrand, selectedSource, selectedCondition, vehicles]);
 
-  const brands = useMemo(() => ['All', ...BRANDS.sort()], []);
+  const brands = useMemo(() => {
+    const fromVehicles = vehicles.map(v => v.brand).filter(Boolean);
+    return ['All', ...Array.from(new Set([...BRANDS, ...fromVehicles])).sort()];
+  }, [vehicles]);
+
+  const sortedVehicles = useMemo(() => {
+    const list = [...filteredVehicles];
+    switch (sort) {
+      case 'price-asc': return list.sort((a, b) => priceOf(a) - priceOf(b));
+      case 'price-desc': return list.sort((a, b) => priceOf(b) - priceOf(a));
+      case 'year-desc': return list.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+      case 'mileage-asc': return list.sort((a, b) => (Number(a.mileage) || 0) - (Number(b.mileage) || 0));
+      default:
+        return list.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+    }
+  }, [filteredVehicles, sort]);
+
+  const visibleVehicles = sortedVehicles.slice(0, visibleCount);
+
+  useEffect(() => {
+    setVisibleCount(9);
+  }, [search, selectedBrand, selectedSource, selectedCondition, sort]);
 
   return (
     <div className="pb-24 bg-brand-black min-h-screen">
@@ -64,11 +100,41 @@ export default function Marketplace() {
       />
 
       <div className="max-w-7xl mx-auto px-6 md:px-8 pt-10">
-        <div className="flex items-center justify-end gap-4 text-brand-silver text-sm mb-8">
-          <span>{filteredVehicles.length} {filteredVehicles.length === 1 ? 'vehicle' : 'vehicles'}</span>
-          <div className="h-4 w-px bg-surface-dark" />
-          <button className="text-brand-gold"><Grid size={18} /></button>
-          <button className="hover:text-brand-gold transition-colors"><ListIcon size={18} /></button>
+        <div className="flex flex-wrap items-center justify-between gap-4 text-brand-silver text-sm mb-6">
+          <div className="flex items-center gap-4">
+            <span>{sortedVehicles.length} {sortedVehicles.length === 1 ? 'vehicle' : 'vehicles'}</span>
+            <div className="h-4 w-px bg-surface-dark" />
+            <label className="flex items-center gap-2">
+              <span className="hidden sm:inline">Sort</span>
+              <select
+                className="input-soft !w-auto !py-2 !px-3"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+              >
+                {SORT_OPTIONS.map(option => (
+                  <option key={option.value} value={option.value} className="bg-brand-matte">{option.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="flex items-center gap-1 rounded-lg border border-line bg-brand-matte p-1">
+            <button
+              onClick={() => setViewMode('grid')}
+              aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
+              className={`rounded-md p-2 transition-colors ${viewMode === 'grid' ? 'bg-brand-gold text-white' : 'text-brand-silver hover:text-brand-white'}`}
+            >
+              <Grid size={16} />
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              aria-label="List view"
+              aria-pressed={viewMode === 'list'}
+              className={`rounded-md p-2 transition-colors ${viewMode === 'list' ? 'bg-brand-gold text-white' : 'text-brand-silver hover:text-brand-white'}`}
+            >
+              <ListIcon size={16} />
+            </button>
+          </div>
         </div>
 
         {/* Filter Bar */}
@@ -125,12 +191,73 @@ export default function Marketplace() {
               </div>
             ))}
           </div>
-        ) : filteredVehicles.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredVehicles.map(vehicle => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} />
-            ))}
-          </div>
+        ) : sortedVehicles.length > 0 ? (
+          <>
+            {viewMode === 'grid' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                {visibleVehicles.map(vehicle => (
+                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {visibleVehicles.map((v: any) => (
+                  <Link
+                    key={v.id}
+                    to={`/vehicle/${v.id}`}
+                    className="group flex flex-col sm:flex-row gap-4 overflow-hidden rounded-xl border border-line bg-brand-matte transition-colors hover:border-brand-gold"
+                  >
+                    <div className="relative w-full shrink-0 overflow-hidden bg-surface-dark sm:w-64 aspect-[16/10] sm:aspect-auto">
+                      <img
+                        src={v.images?.[0] || 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80'}
+                        alt={v.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {v.isNewArrival && (
+                        <span className="absolute left-3 top-3 rounded bg-slate-900 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                          New arrival
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between gap-3 p-4 sm:p-5">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <h3 className="font-semibold text-brand-white">{v.name}</h3>
+                          <p className="mt-1 text-xs text-brand-silver">
+                            {v.year} · {v.fuelType} · {Number(v.mileage || 0).toLocaleString()} km
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="font-semibold text-brand-gold">${priceOf(v).toLocaleString()}</p>
+                          {v.availabilityStatus && v.availabilityStatus !== 'Available' && (
+                            <p className="text-[10px] uppercase tracking-wider text-brand-silver">{v.availabilityStatus}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between border-t border-line pt-3">
+                        <span className="flex items-center gap-1.5 text-xs text-brand-gold">
+                          <ShieldCheck size={13} /> Inspected
+                        </span>
+                        <span className="flex items-center gap-1 text-xs font-medium text-brand-silver group-hover:text-brand-gold transition-colors">
+                          View details <ArrowUpRight size={13} />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {sortedVehicles.length > visibleCount && (
+              <div className="mt-10 text-center">
+                <button onClick={() => setVisibleCount(c => c + 9)} className="btn-premium">
+                  Load more cars
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="py-24 text-center space-y-5">
             <div className="w-16 h-16 rounded-2xl bg-surface-dark flex items-center justify-center mx-auto">
