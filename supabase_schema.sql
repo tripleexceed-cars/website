@@ -74,6 +74,7 @@ CREATE TABLE IF NOT EXISTS public.vehicles (
     engine_capacity TEXT,
     colors TEXT[] DEFAULT '{}',
     features TEXT[] DEFAULT '{}',
+    custom_specs JSONB NOT NULL DEFAULT '[]'::jsonb,
     description TEXT,
     images JSONB NOT NULL DEFAULT '[]'::jsonb,
     availability_status TEXT DEFAULT 'Available',
@@ -191,6 +192,9 @@ CREATE TABLE IF NOT EXISTS public.password_reset_requests (
 -- ==============================================================================
 -- customers.tier is read by the client directory and written by saveCustomer.
 ALTER TABLE public.customers ADD COLUMN IF NOT EXISTS tier TEXT DEFAULT 'New';
+
+-- vehicles.custom_specs stores admin-defined specification rows (label/value pairs).
+ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS custom_specs JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 -- Older schemas declared customers.id as TEXT PRIMARY KEY without a default,
 -- so inserts from the app failed. Add a text-compatible default.

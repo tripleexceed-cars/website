@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabaseService } from '../../lib/supabaseService';
 import { compressImage } from '../../utils/imageCompression';
-import { X, Package, DollarSign, Image as ImageIcon, FileText, Check } from 'lucide-react';
+import { parseVehicleText } from '../../utils/vehicleParser';
+import { X, Package, DollarSign, Image as ImageIcon, FileText, Check, Wand2 } from 'lucide-react';
 
 interface VehicleModalProps {
   isOpen: boolean;
@@ -41,13 +42,21 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
   const [color, setColor] = useState('');
   const [availabilityStatus, setAvailabilityStatus] = useState('Available');
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
+  const [customFeature, setCustomFeature] = useState('');
+  const [customSpecs, setCustomSpecs] = useState<{ label: string; value: string }[]>([]);
+  const [newSpecLabel, setNewSpecLabel] = useState('');
+  const [newSpecValue, setNewSpecValue] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [showFeaturesDropdown, setShowFeaturesDropdown] = useState(false);
+  const [pasteText, setPasteText] = useState('');
+  const [autofillMessage, setAutofillMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    setPasteText('');
+    setAutofillMessage(null);
     if (vehicle) {
       setName(vehicle.name || '');
       setBrand(vehicle.brand || '');
@@ -63,6 +72,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setColor(vehicle.colors ? vehicle.colors[0] : '');
       setAvailabilityStatus(vehicle.availabilityStatus || 'Available');
       setSelectedFeatures(vehicle.selectedFeatures || []);
+      setCustomSpecs(vehicle.customSpecs || []);
       setDescription(vehicle.description || '');
       setImageUrls(vehicle.images || []);
     } else {
@@ -80,6 +90,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
       setColor('');
       setAvailabilityStatus('Available');
       setSelectedFeatures([]);
+      setCustomSpecs([]);
       setDescription('');
       setImageUrls([]);
     }
@@ -133,6 +144,85 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
     }
   };
 
+  const addCustomFeature = () => {
+    const value = customFeature.trim();
+    if (!value) return;
+    if (!selectedFeatures.includes(value)) {
+      setSelectedFeatures([...selectedFeatures, value]);
+    }
+    setCustomFeature('');
+  };
+
+  const addCustomSpec = () => {
+    const label = newSpecLabel.trim();
+    const value = newSpecValue.trim();
+    if (!label || !value) return;
+    setCustomSpecs(prev => [...prev, { label, value }]);
+    setNewSpecLabel('');
+    setNewSpecValue('');
+  };
+
+  const removeCustomSpec = (index: number) => {
+    setCustomSpecs(prev => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleAutofill = () => {
+    const source = pasteText.trim();
+    if (!source) {
+      setAutofillMessage('Paste some details about the car first.');
+      return;
+    }
+
+    const parsed = parseVehicleText(source);
+    let filled = 0;
+    const setIf = (condition: boolean) => { if (condition) filled += 1; };
+
+    if (parsed.name) { setName(parsed.name); setIf(true); }
+    if (parsed.brand) { setBrand(parsed.brand); setIf(true); }
+    if (parsed.model) { setModel(parsed.model); setIf(true); }
+    if (parsed.year) { setYear(parsed.year); setIf(true); }
+    if (parsed.priceUSD !== undefined) { setPriceUSD(parsed.priceUSD); setIf(true); }
+    if (parsed.promoPriceUSD !== undefined) { setPromoPriceUSD(parsed.promoPriceUSD); setIf(true); }
+    if (parsed.condition) { setCondition(parsed.condition); setIf(true); }
+    if (parsed.sourceCountry) { setSourceCountry(parsed.sourceCountry); setIf(true); }
+    if (parsed.mileage !== undefined) { setMileage(parsed.mileage); setIf(true); }
+    if (parsed.fuelType) { setFuelType(parsed.fuelType); setIf(true); }
+    if (parsed.engineCapacity) { setEngineCapacity(parsed.engineCapacity); setIf(true); }
+    if (parsed.color) { setColor(parsed.color); setIf(true); }
+    if (parsed.availabilityStatus) { setAvailabilityStatus(parsed.availabilityStatus); setIf(true); }
+    if (parsed.description) { setDescription(parsed.description); setIf(true); }
+
+    if (parsed.features.length) {
+      setSelectedFeatures(prev => {
+        const merged = [...prev];
+        parsed.features.forEach(f => {
+          if (!merged.some(existing => existing.toLowerCase() === f.toLowerCase())) merged.push(f);
+        });
+        return merged;
+      });
+      filled += 1;
+    }
+
+    if (parsed.customSpecs.length) {
+      setCustomSpecs(prev => {
+        const merged = [...prev];
+        parsed.customSpecs.forEach(spec => {
+          if (!merged.some(existing => existing.label.toLowerCase() === spec.label.toLowerCase() && existing.value.toLowerCase() === spec.value.toLowerCase())) {
+            merged.push(spec);
+          }
+        });
+        return merged;
+      });
+      filled += 1;
+    }
+
+    if (filled === 0) {
+      setAutofillMessage('Could not detect any details. Try adding labels like "Price:", "Year:" or "Mileage:".');
+    } else {
+      setAutofillMessage(`Filled ${filled} section${filled === 1 ? '' : 's'} from the pasted text. Review the fields before saving.`);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isUploading) {
@@ -157,6 +247,7 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
         colors: color ? [color] : [],
         availabilityStatus,
         selectedFeatures,
+        customSpecs,
         description,
         images: imageUrls.length > 0 ? imageUrls : ['https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&q=80&w=1200']
       });
@@ -197,6 +288,43 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
           </div>
 
           <form onSubmit={handleSubmit} className="custom-scrollbar max-h-[70vh] space-y-5 overflow-y-auto px-6 py-5">
+            <div className="rounded-xl border border-line bg-slate-50 p-4">
+              <div className="mb-2 flex items-center gap-2">
+                <Wand2 size={16} className="text-brand-gold" />
+                <h4 className="text-sm font-semibold text-brand-white">Auto-fill from listing</h4>
+              </div>
+              <p className="mb-3 text-xs text-brand-silver">
+                Paste the car's description, advert or spec sheet. We'll pick out the name, price, year, mileage, specs and features for you.
+              </p>
+              <textarea
+                rows={4}
+                placeholder={'e.g. 2024 Toyota Land Cruiser, Price: $75,000, Mileage: 12,000 km, Fuel: Petrol, Colour: White, Engine: 3.5L V6. Features: Sunroof, Leather seats...'}
+                value={pasteText}
+                onChange={e => { setPasteText(e.target.value); if (autofillMessage) setAutofillMessage(null); }}
+                className="input-soft"
+              />
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handleAutofill}
+                  className="inline-flex items-center gap-2 rounded-lg bg-brand-gold px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  <Wand2 size={15} />
+                  Auto-fill fields
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setPasteText(''); setAutofillMessage(null); }}
+                  className="text-xs font-medium text-brand-silver transition-colors hover:text-brand-white"
+                >
+                  Clear
+                </button>
+              </div>
+              {autofillMessage && (
+                <p className="mt-2 text-xs font-medium text-brand-gold">{autofillMessage}</p>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2 md:col-span-2">
                 <label className="mb-1.5 block text-sm font-medium text-brand-white">Display Name</label>
@@ -390,6 +518,68 @@ export default function VehicleModal({ isOpen, onClose, onSave, vehicle }: Vehic
                     ))}
                   </div>
                 )}
+                <div className="flex gap-2 pt-1">
+                  <input
+                    type="text"
+                    placeholder="Add a custom functionality…"
+                    value={customFeature}
+                    onChange={e => setCustomFeature(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomFeature(); } }}
+                    className="input-soft flex-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomFeature}
+                    className="rounded-lg border border-line px-4 text-sm font-semibold text-brand-gold transition-colors hover:border-brand-gold"
+                  >
+                    Add
+                  </button>
+                </div>
+                <p className="text-xs text-brand-silver">Pick from the list above or type your own functionality and press Add.</p>
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <label className="mb-1.5 block text-sm font-medium text-brand-white">Custom Specifications</label>
+                <p className="text-xs text-brand-silver">Add any extra spec (e.g. Horsepower, Torque, Drive Type, Seats) shown on the vehicle page.</p>
+
+                {customSpecs.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    {customSpecs.map((spec, idx) => (
+                      <div key={`${spec.label}-${idx}`} className="flex items-center gap-3 rounded-lg border border-line bg-slate-50 px-3 py-2">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-brand-silver min-w-[110px]">{spec.label}</span>
+                        <span className="flex-1 text-sm text-brand-white">{spec.value}</span>
+                        <button type="button" onClick={() => removeCustomSpec(idx)} className="text-brand-silver transition-colors hover:text-rose-600">
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-[1fr_1.4fr_auto]">
+                  <input
+                    type="text"
+                    placeholder="Spec name (e.g. Horsepower)"
+                    value={newSpecLabel}
+                    onChange={e => setNewSpecLabel(e.target.value)}
+                    className="input-soft"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Value (e.g. 577 hp)"
+                    value={newSpecValue}
+                    onChange={e => setNewSpecValue(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomSpec(); } }}
+                    className="input-soft"
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomSpec}
+                    className="rounded-lg border border-line px-4 text-sm font-semibold text-brand-gold transition-colors hover:border-brand-gold"
+                  >
+                    Add spec
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2 md:col-span-2">

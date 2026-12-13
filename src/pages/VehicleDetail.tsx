@@ -3,7 +3,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, ShieldCheck, Globe2, CheckCircle2,
-  Calendar, Gauge, Fuel, MapPin, Heart, MessageCircle, X, ArrowRight, Palette, Activity,
+  Calendar, Gauge, Fuel, MapPin, Heart, MessageCircle, X, ArrowRight, Palette, Activity, Settings2,
 } from 'lucide-react';
 
 import { supabaseService } from '../lib/supabaseService';
@@ -101,6 +101,10 @@ export default function VehicleDetail() {
   const hasPromo = vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0;
   const price = hasPromo ? vehicle.promoPriceUSD : vehicle.priceUSD;
 
+  const customSpecs: { label: string; value: string }[] = Array.isArray(vehicle.customSpecs)
+    ? vehicle.customSpecs.filter((s: any) => s && s.label && s.value)
+    : [];
+
   const specs = [
     { icon: Calendar, label: 'Year', value: vehicle.year },
     { icon: Gauge, label: 'Mileage', value: `${vehicle.mileage?.toLocaleString() ?? 0} km` },
@@ -108,6 +112,7 @@ export default function VehicleDetail() {
     { icon: Activity, label: 'Engine', value: vehicle.engineCapacity || 'N/A' },
     { icon: Palette, label: 'Colour', value: vehicle.colors?.[0] || 'N/A' },
     { icon: MapPin, label: 'Origin', value: vehicle.sourceCountry || 'N/A' },
+    ...customSpecs.map((spec) => ({ icon: Settings2, label: spec.label, value: spec.value })),
   ];
 
   return (

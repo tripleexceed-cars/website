@@ -136,6 +136,7 @@ const mapVehicle = (v: any) => ({
   engineCapacity: v.engine_capacity,
   colors: v.colors || [],
   selectedFeatures: v.features || [],
+  customSpecs: v.custom_specs || [],
   availabilityStatus: v.availability_status || 'Available'
 });
 
@@ -298,6 +299,7 @@ export const supabaseService = {
       engineCapacity: vehicle.engineCapacity || 'N/A',
       colors: Array.isArray(vehicle.colors) ? vehicle.colors : (vehicle.colors ? [vehicle.colors] : []),
       selectedFeatures: Array.isArray(vehicle.selectedFeatures) ? vehicle.selectedFeatures : [],
+      customSpecs: Array.isArray(vehicle.customSpecs) ? vehicle.customSpecs : [],
       availabilityStatus: vehicle.availabilityStatus || 'Available',
       created_at: vehicle.created_at || new Date().toISOString()
     };
@@ -325,18 +327,30 @@ export const supabaseService = {
         engine_capacity: payload.engineCapacity,
         colors: payload.colors,
         features: payload.selectedFeatures,
+        custom_specs: payload.customSpecs,
         description: payload.description,
         images: payload.images,
         availability_status: payload.availabilityStatus,
         created_at: payload.created_at
       };
       
-      if (isNew) {
-        const { error } = await supabase.from('vehicles').insert([dbPayload]);
-        if (error) console.error('Supabase Insert Error:', error);
-      } else {
-        const { error } = await supabase.from('vehicles').update(dbPayload).eq('id', payload.id);
+      const runWrite = async (data: any) => {
+        if (isNew) {
+          const { error } = await supabase.from('vehicles').insert([data]);
+          if (error) console.error('Supabase Insert Error:', error);
+          return error;
+        }
+        const { error } = await supabase.from('vehicles').update(data).eq('id', payload.id);
         if (error) console.error('Supabase Update Error:', error);
+        return error;
+      };
+
+      const error = await runWrite(dbPayload);
+      // If the optional custom_specs column has not been added to the project yet,
+      // retry without it so the rest of the listing still saves.
+      if (error && (error.message || '').toLowerCase().includes('custom_specs')) {
+        const { custom_specs: _omit, ...withoutCustomSpecs } = dbPayload;
+        await runWrite(withoutCustomSpecs);
       }
     } catch (e) {
       console.error('Supabase Error:', e);
