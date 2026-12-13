@@ -45,17 +45,17 @@ export default function Signup() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-brand-black px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-brand-bg px-4 py-12">
       <Link to="/" className="flex items-center gap-2.5">
         <img src="/images/logo-racing.png" alt={SITE_NAME} className="h-8 w-auto object-contain brightness-0" />
-        <span className="font-display text-xl font-bold leading-none tracking-tight text-brand-white">
-          Triple <span className="text-brand-gold">Exceed</span>
+        <span className="font-display text-xl font-bold leading-none tracking-tight text-brand-ink">
+          Triple <span className="text-brand-primary">Exceed</span>
         </span>
       </Link>
 
-      <div className="mt-8 w-full max-w-md rounded-2xl border border-line bg-brand-matte p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold text-brand-white">Create your account</h1>
-        <p className="mt-1 text-sm text-brand-silver">
+      <div className="mt-8 w-full max-w-md rounded-2xl border border-line bg-brand-surface p-6 shadow-sm sm:p-8">
+        <h1 className="text-2xl font-bold text-brand-ink">Create your account</h1>
+        <p className="mt-1 text-sm text-brand-subtle">
           Save your favourite cars and follow your reservations and deliveries in one place.
         </p>
 
@@ -67,7 +67,7 @@ export default function Signup() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-brand-white">Full name</label>
+            <label className="mb-1.5 block text-sm font-medium text-brand-ink">Full name</label>
             <input
               type="text"
               required
@@ -80,7 +80,7 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-brand-white">Email address</label>
+            <label className="mb-1.5 block text-sm font-medium text-brand-ink">Email address</label>
             <input
               type="email"
               required
@@ -93,8 +93,8 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-brand-white">
-              Phone number <span className="font-normal text-brand-silver">(optional)</span>
+            <label className="mb-1.5 block text-sm font-medium text-brand-ink">
+              Phone number <span className="font-normal text-brand-subtle">(optional)</span>
             </label>
             <input
               type="tel"
@@ -107,7 +107,7 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-brand-white">Password</label>
+            <label className="mb-1.5 block text-sm font-medium text-brand-ink">Password</label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -121,7 +121,7 @@ export default function Signup() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-brand-silver transition-colors hover:text-brand-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-brand-subtle transition-colors hover:text-brand-ink"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -130,7 +130,7 @@ export default function Signup() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-brand-white">Confirm password</label>
+            <label className="mb-1.5 block text-sm font-medium text-brand-ink">Confirm password</label>
             <input
               type={showPassword ? 'text' : 'password'}
               required
@@ -142,19 +142,19 @@ export default function Signup() {
             />
           </div>
 
-          <label className="flex items-start gap-2.5 text-sm text-brand-silver">
+          <label className="flex items-start gap-2.5 text-sm text-brand-subtle">
             <input
               type="checkbox"
               required
               checked={acceptedTerms}
               onChange={e => setAcceptedTerms(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand-gold focus:ring-brand-gold"
+              className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand-primary focus:ring-brand-primary"
             />
             <span>
               I agree to the{' '}
-              <Link to="/terms" className="font-medium text-brand-gold hover:underline">Terms</Link>{' '}
+              <Link to="/terms" className="font-medium text-brand-primary hover:underline">Terms</Link>{' '}
               and{' '}
-              <Link to="/privacy" className="font-medium text-brand-gold hover:underline">Privacy Policy</Link>.
+              <Link to="/privacy" className="font-medium text-brand-primary hover:underline">Privacy Policy</Link>.
             </span>
           </label>
 
@@ -164,13 +164,13 @@ export default function Signup() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-brand-silver">
+        <p className="mt-6 text-center text-sm text-brand-subtle">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-brand-gold hover:underline">Log in</Link>
+          <Link to="/login" className="font-semibold text-brand-primary hover:underline">Log in</Link>
         </p>
       </div>
 
-      <p className="mt-6 text-center text-xs text-brand-silver">
+      <p className="mt-6 text-center text-xs text-brand-subtle">
         © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
       </p>
     </div>

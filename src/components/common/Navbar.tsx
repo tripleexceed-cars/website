@@ -43,12 +43,12 @@ export default function Navbar() {
 
   const iconClass = transparent
     ? 'text-white/80 hover:text-white'
-    : 'text-brand-silver hover:text-brand-white hover:bg-surface-dark';
+    : 'text-brand-subtle hover:text-brand-ink hover:bg-surface-dark';
 
   return (
     <nav
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        transparent ? 'bg-transparent' : 'bg-brand-matte shadow-md'
+        transparent ? 'bg-transparent' : 'bg-brand-surface shadow-md'
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 md:px-6 h-16 flex items-center justify-between">
@@ -63,10 +63,10 @@ export default function Navbar() {
           />
           <span
             className={`font-display text-lg sm:text-xl font-bold tracking-tight leading-none ${
-              transparent ? 'text-white' : 'text-brand-white'
+              transparent ? 'text-white' : 'text-brand-ink'
             }`}
           >
-            Triple <span className={transparent ? 'text-white' : 'text-brand-gold'}>Exceed</span>
+            Triple <span className={transparent ? 'text-white' : 'text-brand-primary'}>Exceed</span>
           </span>
         </Link>
 
@@ -83,10 +83,10 @@ export default function Navbar() {
                     active
                       ? transparent
                         ? 'text-white'
-                        : 'text-brand-white'
+                        : 'text-brand-ink'
                       : transparent
                         ? 'text-white/80 hover:text-white'
-                        : 'text-brand-silver hover:text-brand-white'
+                        : 'text-brand-subtle hover:text-brand-ink'
                   }`}
                 >
                   {item.name}
@@ -95,7 +95,7 @@ export default function Navbar() {
                   <motion.span
                     layoutId="nav-underline"
                     className={`absolute -bottom-1.5 left-0 right-0 h-0.5 rounded-full ${
-                      transparent ? 'bg-white' : 'bg-brand-gold'
+                      transparent ? 'bg-white' : 'bg-brand-primary'
                     }`}
                   />
                 )}
@@ -120,7 +120,7 @@ export default function Navbar() {
           >
             <ShoppingBag size={18} />
             {favorites.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-brand-gold text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 bg-brand-primary text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                 {favorites.length}
               </span>
             )}
@@ -157,7 +157,7 @@ export default function Navbar() {
           >
             <ShoppingBag size={20} />
             {favorites.length > 0 && (
-              <span className="absolute top-0.5 right-0.5 bg-brand-gold text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              <span className="absolute top-0.5 right-0.5 bg-brand-primary text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                 {favorites.length}
               </span>
             )}
@@ -179,13 +179,13 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="lg:hidden absolute top-full inset-x-0 max-h-[calc(100vh-4rem)] overflow-y-auto bg-brand-matte border-t border-line shadow-md px-4 py-3 flex flex-col gap-1"
+            className="lg:hidden absolute top-full inset-x-0 max-h-[calc(100vh-4rem)] overflow-y-auto bg-brand-surface border-t border-line shadow-md px-4 py-3 flex flex-col gap-1"
           >
             {NAVIGATION.map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
-                className="px-3 py-3 rounded-lg text-[15px] font-medium text-brand-silver hover:text-brand-white hover:bg-surface-dark transition-colors"
+                className="px-3 py-3 rounded-lg text-[15px] font-medium text-brand-subtle hover:text-brand-ink hover:bg-surface-dark transition-colors"
                 onClick={() => setIsOpen(false)}
               >
                 {item.name}
@@ -227,11 +227,11 @@ export default function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-brand-matte flex flex-col items-center justify-center p-6"
+            className="fixed inset-0 z-[60] bg-brand-surface flex flex-col items-center justify-center p-6"
           >
             <button
               onClick={() => setIsSearchOpen(false)}
-              className="absolute top-6 right-6 p-3 rounded-lg text-brand-silver hover:text-brand-white hover:bg-surface-dark transition-colors"
+              className="absolute top-6 right-6 p-3 rounded-lg text-brand-subtle hover:text-brand-ink hover:bg-surface-dark transition-colors"
               aria-label="Close search"
             >
               <X size={26} />
@@ -240,7 +240,7 @@ export default function Navbar() {
             <div className="w-full max-w-3xl space-y-10">
               <div className="space-y-3 text-center">
                 <span className="eyebrow justify-center">Find your next car</span>
-                <h2 className="font-display text-4xl md:text-5xl font-bold text-brand-white">
+                <h2 className="font-display text-4xl md:text-5xl font-bold text-brand-ink">
                   Search the fleet
                 </h2>
               </div>
@@ -252,11 +252,11 @@ export default function Navbar() {
                   placeholder="Try a brand, model or spec..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl bg-surface-dark border border-line py-5 pl-6 pr-16 text-lg md:text-xl text-brand-white focus:outline-none focus:border-brand-gold transition-colors placeholder:text-brand-silver"
+                  className="w-full rounded-xl bg-surface-dark border border-line py-5 pl-6 pr-16 text-lg md:text-xl text-brand-ink focus:outline-none focus:border-brand-primary transition-colors placeholder:text-brand-subtle"
                 />
                 <button
                   type="submit"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-lg bg-brand-gold text-white hover:bg-brand-gold-light transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-lg bg-brand-primary text-white hover:bg-brand-primary-strong transition-colors"
                   aria-label="Search"
                 >
                   <ArrowRight size={20} />
@@ -271,7 +271,7 @@ export default function Navbar() {
                       navigate(`/marketplace?q=${tag}`);
                       setIsSearchOpen(false);
                     }}
-                    className="chip hover:border-brand-gold hover:text-brand-gold transition-colors"
+                    className="chip hover:border-brand-primary hover:text-brand-primary transition-colors"
                   >
                     {tag}
                   </button>

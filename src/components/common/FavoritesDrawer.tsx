@@ -53,25 +53,25 @@ export default function FavoritesDrawer({ isOpen, onClose }: FavoritesDrawerProp
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-slate-900 z-[100]"
+            className="fixed inset-0 bg-brand-dark z-[100]"
           />
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-            className="fixed top-0 right-0 h-full w-full max-w-md bg-brand-matte border-l border-line z-[101] flex flex-col"
+            className="fixed top-0 right-0 h-full w-full max-w-md bg-brand-surface border-l border-line z-[101] flex flex-col"
           >
             <div className="p-5 md:p-6 border-b border-line flex justify-between items-center">
               <div>
-                <h2 className="font-display text-xl font-semibold text-brand-white">Saved cars</h2>
-                <p className="text-xs text-brand-silver mt-0.5">
+                <h2 className="font-display text-xl font-semibold text-brand-ink">Saved cars</h2>
+                <p className="text-xs text-brand-subtle mt-0.5">
                   {favorites.length} {favorites.length === 1 ? 'car' : 'cars'} saved
                 </p>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-full text-brand-silver hover:text-brand-white hover:bg-surface-dark transition-colors"
+                className="p-2 rounded-full text-brand-subtle hover:text-brand-ink hover:bg-surface-dark transition-colors"
                 aria-label="Close"
               >
                 <X size={20} />
@@ -81,16 +81,16 @@ export default function FavoritesDrawer({ isOpen, onClose }: FavoritesDrawerProp
             <div className="flex-1 overflow-y-auto custom-scrollbar p-5 md:p-6">
               {loading ? (
                 <div className="flex justify-center py-12">
-                  <div className="w-8 h-8 border-2 border-brand-gold border-t-transparent animate-spin rounded-full" />
+                  <div className="w-8 h-8 border-2 border-brand-primary border-t-transparent animate-spin rounded-full" />
                 </div>
               ) : savedVehicles.length === 0 ? (
                 <div className="text-center py-16 space-y-5">
                   <div className="w-14 h-14 rounded-2xl bg-surface-dark flex items-center justify-center mx-auto">
-                    <Trash2 size={22} className="text-brand-silver" />
+                    <Trash2 size={22} className="text-brand-subtle" />
                   </div>
                   <div className="space-y-1.5">
-                    <p className="text-brand-white font-medium">Nothing saved yet</p>
-                    <p className="text-sm text-brand-silver max-w-[15rem] mx-auto">
+                    <p className="text-brand-ink font-medium">Nothing saved yet</p>
+                    <p className="text-sm text-brand-subtle max-w-[15rem] mx-auto">
                       Tap the heart on any car and it will wait for you here.
                     </p>
                   </div>
@@ -103,7 +103,7 @@ export default function FavoritesDrawer({ isOpen, onClose }: FavoritesDrawerProp
                   {savedVehicles.map((vehicle) => (
                     <div
                       key={vehicle.id}
-                      className="flex gap-3.5 rounded-2xl border border-line bg-surface-dark p-3 hover:border-brand-gold transition-colors"
+                      className="flex gap-3.5 rounded-2xl border border-line bg-surface-dark p-3 hover:border-brand-primary transition-colors"
                     >
                       <button
                         onClick={() => go(`/vehicle/${vehicle.id}`)}
@@ -115,24 +115,24 @@ export default function FavoritesDrawer({ isOpen, onClose }: FavoritesDrawerProp
                         <div>
                           <button
                             onClick={() => go(`/vehicle/${vehicle.id}`)}
-                            className="text-brand-white font-medium text-sm text-left hover:text-brand-gold transition-colors line-clamp-2"
+                            className="text-brand-ink font-medium text-sm text-left hover:text-brand-primary transition-colors line-clamp-2"
                           >
                             {vehicle.name}
                           </button>
-                          <p className="text-brand-gold font-semibold text-sm mt-1">
+                          <p className="text-brand-primary font-semibold text-sm mt-1">
                             ${(vehicle.promoPriceUSD || vehicle.priceUSD)?.toLocaleString()}
                           </p>
                         </div>
                         <div className="flex justify-between items-center">
                           <button
                             onClick={() => toggleFavorite(vehicle.id)}
-                            className="text-brand-silver hover:text-brand-red transition-colors text-xs flex items-center gap-1"
+                            className="text-brand-subtle hover:text-brand-danger transition-colors text-xs flex items-center gap-1"
                           >
                             <Trash2 size={12} /> Remove
                           </button>
                           <button
                             onClick={() => go(`/vehicle/${vehicle.id}`)}
-                            className="text-brand-gold hover:text-brand-white transition-colors p-1"
+                            className="text-brand-primary hover:text-brand-ink transition-colors p-1"
                             aria-label="View car"
                           >
                             <ArrowRight size={16} />

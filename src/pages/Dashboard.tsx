@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Package, CheckCircle, Ship, Users, Mail, Shield, Settings,
   LogOut, Plus, Pencil, Trash2, Clock, Anchor, Search, X, Menu, KeyRound,
   Database, Cloud, RefreshCw, Save, Globe, DollarSign, Inbox, Wallet,
-  AlertCircle, Calendar, ArrowUpRight, ArrowLeft, MailOpen, Check, Car, Heart, Lock
+  AlertCircle, Calendar, ArrowUpRight, ArrowLeft, MailOpen, Check, Car, Heart, Lock, Copy
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
@@ -12,6 +12,7 @@ import { supabaseService } from '../lib/supabaseService';
 import VehicleModal from '../components/admin/VehicleModal';
 import VehicleCard from '../components/marketplace/VehicleCard';
 import { useFavorites } from '../contexts/FavoritesContext';
+import { useSiteConfig } from '../contexts/SiteConfigContext';
 import { useNavigate } from 'react-router-dom';
 import { SITE_NAME } from '../constants';
 
@@ -37,6 +38,7 @@ const NAV_ITEMS = [
   { id: 'inquiries', label: 'Messages', icon: Mail, group: 'Workspace', roles: ['admin', 'manager', 'sales'] },
   { id: 'staff', label: 'Team & access', icon: Shield, group: 'Administration', roles: ['admin'] },
   { id: 'resets', label: 'Password resets', icon: KeyRound, group: 'Administration', roles: ['admin', 'manager'] },
+  { id: 'subscribers', label: 'Subscribers', icon: Inbox, group: 'Administration', roles: ['admin', 'manager'] },
   { id: 'settings', label: 'Settings', icon: Settings, group: 'Administration', roles: ['admin'] }
 ];
 
@@ -58,6 +60,7 @@ const PAGE_META: Record<string, { title: string; subtitle: string }> = {
   inquiries: { title: 'Messages', subtitle: 'Enquiries submitted through the website.' },
   staff: { title: 'Team & access', subtitle: 'Manage staff accounts, roles, and credentials.' },
   resets: { title: 'Password resets', subtitle: 'Issue temporary passwords to visitors who lost access.' },
+  subscribers: { title: 'Subscribers', subtitle: 'Emails collected from the footer newsletter form.' },
   settings: { title: 'Settings', subtitle: 'Pricing, maintenance, and platform controls.' }
 };
 
@@ -81,7 +84,7 @@ const normalizeEmail = (value?: string) => (value || '').trim().toLowerCase();
 function statusClasses(status: string) {
   const s = (status || '').toLowerCase();
   if (s.includes('confirm') || s.includes('active') || s.includes('deliver')) return 'bg-emerald-50 text-emerald-700 ring-emerald-200';
-  if (s.includes('transit') || s.includes('packag') || s.includes('available')) return 'bg-blue-50 text-blue-700 ring-blue-200';
+  if (s.includes('transit') || s.includes('packag') || s.includes('available')) return 'bg-primary-tint text-brand-primary-strong ring-blue-200';
   if (s.includes('customs') || s.includes('pending') || s.includes('reset') || s.includes('inspection')) return 'bg-amber-50 text-amber-700 ring-amber-200';
   if (s.includes('sold') || s.includes('cancel') || s.includes('void')) return 'bg-rose-50 text-rose-700 ring-rose-200';
   return 'bg-slate-100 text-slate-600 ring-slate-200';
@@ -102,7 +105,7 @@ function StatCard({
   tone: 'blue' | 'emerald' | 'amber' | 'violet';
 }) {
   const tones = {
-    blue: 'bg-blue-50 text-blue-600',
+    blue: 'bg-primary-tint text-blue-600',
     emerald: 'bg-emerald-50 text-emerald-600',
     amber: 'bg-amber-50 text-amber-600',
     violet: 'bg-violet-50 text-violet-600'
@@ -114,9 +117,9 @@ function StatCard({
           <Icon size={20} />
         </div>
       </div>
-      <p className="mt-4 text-2xl font-semibold tracking-tight text-brand-white">{value}</p>
-      <p className="mt-0.5 text-sm font-medium text-brand-white">{label}</p>
-      <p className="mt-1 text-xs text-brand-silver">{hint}</p>
+      <p className="mt-4 text-2xl font-semibold tracking-tight text-brand-ink">{value}</p>
+      <p className="mt-0.5 text-sm font-medium text-brand-ink">{label}</p>
+      <p className="mt-1 text-xs text-brand-subtle">{hint}</p>
     </div>
   );
 }
@@ -131,8 +134,8 @@ function EmptyState({
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
         <Icon size={22} />
       </div>
-      <h3 className="mt-4 text-sm font-semibold text-brand-white">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-brand-silver">{description}</p>
+      <h3 className="mt-4 text-sm font-semibold text-brand-ink">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-brand-subtle">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -141,6 +144,7 @@ function EmptyState({
 export default function Dashboard() {
   const { user, updateUser, logout } = useAuth();
   const { favorites } = useFavorites();
+  const { refresh: refreshConfig } = useSiteConfig();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('overview');
@@ -155,6 +159,8 @@ export default function Dashboard() {
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [clientAccounts, setClientAccounts] = useState<any[]>([]);
   const [resetRequests, setResetRequests] = useState<any[]>([]);
+  const [subscribers, setSubscribers] = useState<any[]>([]);
+  const [subscriberNotice, setSubscriberNotice] = useState('');
   const [issuingResetId, setIssuingResetId] = useState<string | null>(null);
   const [issuedReset, setIssuedReset] = useState<{ email: string; name: string; tempPassword: string } | null>(null);
   const [resetCopied, setResetCopied] = useState(false);
@@ -201,6 +207,8 @@ export default function Dashboard() {
   const [exchangeRate, setExchangeRate] = useState(15.80);
   const [inspectionFee, setInspectionFee] = useState(2500);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [estimateEnabled, setEstimateEnabled] = useState(true);
+  const [estimateMonths, setEstimateMonths] = useState(60);
   const [backupLoading, setBackupLoading] = useState(false);
   const [lastBackup, setLastBackup] = useState(new Date().toLocaleString());
   const [savingProtocols, setSavingProtocols] = useState(false);
@@ -208,7 +216,7 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [v, b, s, c, st, inq, pr, cu, proto] = await Promise.all([
+        const [v, b, s, c, st, inq, pr, cu, proto, nl] = await Promise.all([
           supabaseService.getVehicles(),
           supabaseService.getBookings(),
           supabaseService.getShipments(),
@@ -217,8 +225,10 @@ export default function Dashboard() {
           supabaseService.getInquiries(),
           supabaseService.getPasswordResetRequests(),
           supabaseService.getClientUsers(),
-          supabaseService.getProtocols()
+          supabaseService.getProtocols(),
+          supabaseService.getNewsletterSubscribers()
         ]);
+        setSubscribers(nl);
         setVehicles(v.length > 0 ? v : MOCK_VEHICLES);
         setBookings(b);
         setShipments(s);
@@ -230,6 +240,8 @@ export default function Dashboard() {
         setExchangeRate(proto.exchangeRate);
         setInspectionFee(proto.inspectionFee);
         setMaintenanceMode(proto.maintenanceMode);
+        setEstimateEnabled(Boolean(proto.estimateEnabled));
+        setEstimateMonths(Number(proto.estimateMonths) > 0 ? Number(proto.estimateMonths) : 60);
       } catch (err) {
         console.error('Error fetching dashboard data:', err);
       } finally {
@@ -330,6 +342,22 @@ export default function Dashboard() {
     }
   };
 
+  const handleDuplicateVehicle = async (vehicle: any) => {
+    try {
+      const saved = await supabaseService.saveVehicle({
+        ...vehicle,
+        id: undefined,
+        name: `${vehicle.name} (copy)`,
+        isFeatured: false,
+        isNewArrival: false,
+        isPublished: false
+      });
+      setVehicles(prev => [saved, ...prev]);
+    } catch (err: any) {
+      alert(`Could not duplicate this car: ${err?.message || err}`);
+    }
+  };
+
   const handleSaveVehicle = async (vehicleData: any) => {
     const saved = await supabaseService.saveVehicle(vehicleData);
     setVehicles(prev => {
@@ -426,13 +454,39 @@ export default function Dashboard() {
     }
   };
 
+  const saveProtocols = async (overrides: Partial<{
+    maintenanceMode: boolean;
+    estimateEnabled: boolean;
+    estimateMonths: number;
+  }> = {}) => {
+    const result = await supabaseService.updateProtocols({
+      exchangeRate,
+      inspectionFee,
+      maintenanceMode: overrides.maintenanceMode ?? maintenanceMode,
+      estimateEnabled: overrides.estimateEnabled ?? estimateEnabled,
+      estimateMonths: overrides.estimateMonths ?? estimateMonths,
+    });
+    await refreshConfig();
+    return result;
+  };
+
   const handleSaveProtocols = async () => {
+    if (estimateMonths < 1 || estimateMonths > 120) {
+      alert('The estimate period must be between 1 and 120 months.');
+      return;
+    }
     setSavingProtocols(true);
     try {
-      await supabaseService.updateProtocols({ exchangeRate, inspectionFee, maintenanceMode });
-      alert('Settings saved.');
-    } catch (err) {
-      alert('Could not save settings.');
+      const result = await saveProtocols();
+      if (result.dropped.length) {
+        alert(
+          `Saved. But the database is missing these columns, so those settings were not stored: ${result.dropped.join(', ')}. Run the SQL upgrade in supabase_schema.sql, then save again.`
+        );
+      } else {
+        alert('Settings saved.');
+      }
+    } catch (err: any) {
+      alert(err?.message || 'Could not save settings.');
     } finally {
       setSavingProtocols(false);
     }
@@ -441,7 +495,28 @@ export default function Dashboard() {
   const handleToggleMaintenance = async () => {
     const nextVal = !maintenanceMode;
     setMaintenanceMode(nextVal);
-    await supabaseService.updateProtocols({ exchangeRate, inspectionFee, maintenanceMode: nextVal });
+    try {
+      await saveProtocols({ maintenanceMode: nextVal });
+    } catch (err: any) {
+      setMaintenanceMode(!nextVal);
+      alert(err?.message || 'Could not save the setting.');
+    }
+  };
+
+  const handleToggleEstimate = async () => {
+    const nextVal = !estimateEnabled;
+    setEstimateEnabled(nextVal);
+    try {
+      const result = await saveProtocols({ estimateEnabled: nextVal });
+      if (result.dropped.length) {
+        alert(
+          `The database is missing the ${result.dropped.join(' and ')} column, so the estimate payment setting was not stored. Run the SQL upgrade in supabase_schema.sql.`
+        );
+      }
+    } catch (err: any) {
+      setEstimateEnabled(!nextVal);
+      alert(err?.message || 'Could not save the setting.');
+    }
   };
 
   const handleStageChange = async (shipmentId: string, stageIndex: number) => {
@@ -537,7 +612,7 @@ export default function Dashboard() {
   const maxBrandCount = Math.max(...topBrands.map(([, count]) => count), 1);
 
   const renderSidebar = (mobile = false) => (
-    <div className="flex h-full flex-col bg-brand-gold text-white">
+    <div className="flex h-full flex-col bg-brand-primary text-white">
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/15 px-5">
         <img src="/images/logo-racing.png" alt={SITE_NAME} className="h-7 w-auto object-contain brightness-0 invert" />
         <div className="leading-tight">
@@ -573,13 +648,13 @@ export default function Dashboard() {
                         if (item.id === 'users') setSelectedClientId(null);
                       }}
                       className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        active ? 'bg-white text-brand-gold shadow-sm' : 'text-blue-50 hover:bg-white/10 hover:text-white'
+                        active ? 'bg-white text-brand-primary shadow-sm' : 'text-blue-50 hover:bg-white/10 hover:text-white'
                       }`}
                     >
-                      <item.icon size={18} className={active ? 'text-brand-gold' : 'text-blue-200 group-hover:text-white'} />
+                      <item.icon size={18} className={active ? 'text-brand-primary' : 'text-blue-200 group-hover:text-white'} />
                       <span className="flex-1 text-left">{item.label}</span>
                       {!!badge && (
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-blue-50 text-brand-gold' : 'bg-white/20 text-white'}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-primary-tint text-brand-primary' : 'bg-white/20 text-white'}`}>
                           {badge}
                         </span>
                       )}
@@ -638,16 +713,16 @@ export default function Dashboard() {
           <div className="rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-brand-gold">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-tint text-lg font-semibold text-brand-primary">
                   {initials(user.name || user.email || user.username)}
                 </div>
                 <div className="min-w-0">
-                  <h2 className="truncate text-lg font-semibold text-brand-white">
+                  <h2 className="truncate text-lg font-semibold text-brand-ink">
                     Welcome back, {user.name || user.username}
                   </h2>
-                  <p className="truncate text-sm text-brand-silver">{user.email || user.username}</p>
+                  <p className="truncate text-sm text-brand-subtle">{user.email || user.username}</p>
                   {(user.phone || user.createdAt) && (
-                    <p className="mt-0.5 truncate text-xs text-brand-silver">
+                    <p className="mt-0.5 truncate text-xs text-brand-subtle">
                       {[user.phone, user.createdAt ? `Member since ${formatDate(user.createdAt)}` : null].filter(Boolean).join(' · ')}
                     </p>
                   )}
@@ -672,8 +747,8 @@ export default function Dashboard() {
               <div className="grid gap-6 xl:grid-cols-2">
                 <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
                   <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                    <h3 className="text-sm font-semibold text-brand-white">Latest reservation</h3>
-                    <button onClick={() => setActiveTab('my-reservations')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+                    <h3 className="text-sm font-semibold text-brand-ink">Latest reservation</h3>
+                    <button onClick={() => setActiveTab('my-reservations')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:text-brand-primary-strong">
                       View all <ArrowUpRight size={14} />
                     </button>
                   </div>
@@ -681,12 +756,12 @@ export default function Dashboard() {
                     <div className="px-5 py-5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-brand-white">{latestBooking.vehicleName}</p>
-                          <p className="mt-0.5 text-xs text-brand-silver">{latestBooking.id} · {formatDate(latestBooking.created_at)}</p>
+                          <p className="truncate text-sm font-medium text-brand-ink">{latestBooking.vehicleName}</p>
+                          <p className="mt-0.5 text-xs text-brand-subtle">{latestBooking.id} · {formatDate(latestBooking.created_at)}</p>
                         </div>
                         <Badge status={latestBooking.status} />
                       </div>
-                      <p className="mt-3 text-lg font-semibold text-brand-white">{formatMoney(latestBooking.vehiclePriceUSD)}</p>
+                      <p className="mt-3 text-lg font-semibold text-brand-ink">{formatMoney(latestBooking.vehiclePriceUSD)}</p>
                     </div>
                   ) : (
                     <EmptyState icon={CheckCircle} title="No reservations yet" description="When you reserve a vehicle it will appear here." action={<button onClick={() => navigate('/marketplace')} className="btn-premium">Browse the fleet</button>} />
@@ -695,8 +770,8 @@ export default function Dashboard() {
 
                 <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
                   <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                    <h3 className="text-sm font-semibold text-brand-white">Current delivery</h3>
-                    <button onClick={() => setActiveTab('my-deliveries')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+                    <h3 className="text-sm font-semibold text-brand-ink">Current delivery</h3>
+                    <button onClick={() => setActiveTab('my-deliveries')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:text-brand-primary-strong">
                       View all <ArrowUpRight size={14} />
                     </button>
                   </div>
@@ -704,13 +779,13 @@ export default function Dashboard() {
                     <div className="px-5 py-5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-brand-white">{activeShipment.vehicleName}</p>
-                          <p className="mt-0.5 text-xs text-brand-silver">{activeShipment.status} · ETA {activeShipment.eta}</p>
+                          <p className="truncate text-sm font-medium text-brand-ink">{activeShipment.vehicleName}</p>
+                          <p className="mt-0.5 text-xs text-brand-subtle">{activeShipment.status} · ETA {activeShipment.eta}</p>
                         </div>
-                        <span className="text-sm font-semibold text-brand-gold">{activeShipment.progress}%</span>
+                        <span className="text-sm font-semibold text-brand-primary">{activeShipment.progress}%</span>
                       </div>
                       <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-brand-gold" style={{ width: `${activeShipment.progress}%` }} />
+                        <div className="h-full rounded-full bg-brand-primary" style={{ width: `${activeShipment.progress}%` }} />
                       </div>
                     </div>
                   ) : (
@@ -724,8 +799,8 @@ export default function Dashboard() {
           {accountSection === 'reservations' && (
             <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
               <div className="border-b border-line px-5 py-4">
-                <h3 className="text-sm font-semibold text-brand-white">Reservations</h3>
-                <p className="mt-0.5 text-xs text-brand-silver">Vehicles you have reserved.</p>
+                <h3 className="text-sm font-semibold text-brand-ink">Reservations</h3>
+                <p className="mt-0.5 text-xs text-brand-subtle">Vehicles you have reserved.</p>
               </div>
               {myBookings.length === 0 ? (
                 <EmptyState icon={CheckCircle} title="No reservations yet" description="When you reserve a vehicle it will appear here." action={<button onClick={() => navigate('/marketplace')} className="btn-premium">Browse the fleet</button>} />
@@ -734,10 +809,10 @@ export default function Dashboard() {
                   {myBookings.map(booking => (
                     <div key={booking.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-brand-white">{booking.vehicleName}</p>
-                        <p className="mt-0.5 text-xs text-brand-silver">{booking.id} · {formatDate(booking.created_at)}</p>
+                        <p className="truncate text-sm font-medium text-brand-ink">{booking.vehicleName}</p>
+                        <p className="mt-0.5 text-xs text-brand-subtle">{booking.id} · {formatDate(booking.created_at)}</p>
                       </div>
-                      <p className="text-sm font-semibold text-brand-white">{formatMoney(booking.vehiclePriceUSD)}</p>
+                      <p className="text-sm font-semibold text-brand-ink">{formatMoney(booking.vehiclePriceUSD)}</p>
                       <Badge status={booking.status} />
                     </div>
                   ))}
@@ -749,8 +824,8 @@ export default function Dashboard() {
           {accountSection === 'deliveries' && (
             <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
               <div className="border-b border-line px-5 py-4">
-                <h3 className="text-sm font-semibold text-brand-white">Deliveries</h3>
-                <p className="mt-0.5 text-xs text-brand-silver">Progress of your vehicles in transit.</p>
+                <h3 className="text-sm font-semibold text-brand-ink">Deliveries</h3>
+                <p className="mt-0.5 text-xs text-brand-subtle">Progress of your vehicles in transit.</p>
               </div>
               {myShipments.length === 0 ? (
                 <EmptyState icon={Ship} title="No active deliveries" description="A shipment starts automatically once your reservation is approved." />
@@ -760,13 +835,13 @@ export default function Dashboard() {
                     <div key={shipment.id} className="px-5 py-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-brand-white">{shipment.vehicleName}</p>
-                          <p className="mt-0.5 text-xs text-brand-silver">{shipment.trackingId} · {shipment.status} · ETA {shipment.eta}</p>
+                          <p className="truncate text-sm font-medium text-brand-ink">{shipment.vehicleName}</p>
+                          <p className="mt-0.5 text-xs text-brand-subtle">{shipment.trackingId} · {shipment.status} · ETA {shipment.eta}</p>
                         </div>
                         <Badge status={shipment.status} />
                       </div>
                       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-brand-gold" style={{ width: `${shipment.progress}%` }} />
+                        <div className="h-full rounded-full bg-brand-primary" style={{ width: `${shipment.progress}%` }} />
                       </div>
                     </div>
                   ))}
@@ -816,10 +891,10 @@ export default function Dashboard() {
                         <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{inquiry.inquiryType}</span>
                         <Badge status={inquiry.status} />
                       </div>
-                      <span className="text-xs text-brand-silver">{formatDate(inquiry.createdAt)}</span>
+                      <span className="text-xs text-brand-subtle">{formatDate(inquiry.createdAt)}</span>
                     </div>
                     <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{inquiry.message}</p>
-                    <p className="mt-3 text-xs text-brand-silver">Our team usually replies within one business day.</p>
+                    <p className="mt-3 text-xs text-brand-subtle">Our team usually replies within one business day.</p>
                   </article>
                 ))
               )}
@@ -837,22 +912,22 @@ export default function Dashboard() {
               <div className="grid gap-6 lg:grid-cols-2">
                 <form onSubmit={handleSaveClientProfile} className="rounded-xl border border-line bg-white shadow-sm">
                   <div className="border-b border-line px-5 py-4">
-                    <h3 className="text-sm font-semibold text-brand-white">Profile details</h3>
-                    <p className="mt-0.5 text-xs text-brand-silver">How we reach you about your vehicles.</p>
+                    <h3 className="text-sm font-semibold text-brand-ink">Profile details</h3>
+                    <p className="mt-0.5 text-xs text-brand-subtle">How we reach you about your vehicles.</p>
                   </div>
                   <div className="space-y-4 px-5 py-5">
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Full name</label>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-ink">Full name</label>
                       <input value={profileName} onChange={e => setProfileName(e.target.value)} required className="input-soft" />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Phone number</label>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-ink">Phone number</label>
                       <input type="tel" value={profilePhone} onChange={e => setProfilePhone(e.target.value)} placeholder="+233 24 000 0000" className="input-soft" />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Email address</label>
-                      <input value={user.email || user.username} disabled className="input-soft bg-surface-dark text-brand-silver" />
-                      <p className="mt-1.5 text-xs text-brand-silver">Contact us if you need to change your email.</p>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-ink">Email address</label>
+                      <input value={user.email || user.username} disabled className="input-soft bg-surface-dark text-brand-subtle" />
+                      <p className="mt-1.5 text-xs text-brand-subtle">Contact us if you need to change your email.</p>
                     </div>
                     <button type="submit" disabled={profileSaving} className="btn-premium-filled w-full">
                       <Save size={16} /> {profileSaving ? 'Saving…' : 'Save profile'}
@@ -864,8 +939,8 @@ export default function Dashboard() {
                   <div className="flex items-center gap-2 border-b border-line px-5 py-4">
                     <Lock size={16} className="text-slate-400" />
                     <div>
-                      <h3 className="text-sm font-semibold text-brand-white">Change password</h3>
-                      <p className="mt-0.5 text-xs text-brand-silver">Use at least 6 characters.</p>
+                      <h3 className="text-sm font-semibold text-brand-ink">Change password</h3>
+                      <p className="mt-0.5 text-xs text-brand-subtle">Use at least 6 characters.</p>
                     </div>
                   </div>
                   <div className="space-y-4 px-5 py-5">
@@ -873,15 +948,15 @@ export default function Dashboard() {
                       <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{passwordError}</div>
                     )}
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Current password</label>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-ink">Current password</label>
                       <input type="password" required autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} className="input-soft" />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium text-brand-white">New password</label>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-ink">New password</label>
                       <input type="password" required autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} className="input-soft" />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-sm font-medium text-brand-white">Confirm new password</label>
+                      <label className="mb-1.5 block text-sm font-medium text-brand-ink">Confirm new password</label>
                       <input type="password" required autoComplete="new-password" value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)} className="input-soft" />
                     </div>
                     <button type="submit" disabled={passwordSaving} className="btn-premium w-full">
@@ -912,10 +987,10 @@ export default function Dashboard() {
           <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm xl:col-span-2">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
-                <h2 className="text-sm font-semibold text-brand-white">Recent reservations</h2>
-                <p className="mt-0.5 text-xs text-brand-silver">Latest requests from the marketplace.</p>
+                <h2 className="text-sm font-semibold text-brand-ink">Recent reservations</h2>
+                <p className="mt-0.5 text-xs text-brand-subtle">Latest requests from the marketplace.</p>
               </div>
-              <button onClick={() => setActiveTab('bookings')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+              <button onClick={() => setActiveTab('bookings')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:text-brand-primary-strong">
                 View all <ArrowUpRight size={14} />
               </button>
             </div>
@@ -929,16 +1004,16 @@ export default function Dashboard() {
                     onClick={() => { setSelectedBooking(b); setShowBookingModal(true); }}
                     className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-slate-50"
                   >
-                    <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-brand-gold sm:flex">
+                    <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-semibold text-brand-primary sm:flex">
                       {initials(b.customerName)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-brand-white">{b.vehicleName}</p>
-                      <p className="truncate text-xs text-brand-silver">{b.customerName} · {formatDate(b.created_at)}</p>
+                      <p className="truncate text-sm font-medium text-brand-ink">{b.vehicleName}</p>
+                      <p className="truncate text-xs text-brand-subtle">{b.customerName} · {formatDate(b.created_at)}</p>
                     </div>
                     <div className="hidden text-right md:block">
-                      <p className="text-sm font-semibold text-brand-white">{formatMoney(b.vehiclePriceUSD)}</p>
-                      <p className="text-xs text-brand-silver">{b.id}</p>
+                      <p className="text-sm font-semibold text-brand-ink">{formatMoney(b.vehiclePriceUSD)}</p>
+                      <p className="text-xs text-brand-subtle">{b.id}</p>
                     </div>
                     <Badge status={b.status} />
                   </button>
@@ -949,22 +1024,22 @@ export default function Dashboard() {
 
           <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-brand-white">Fleet by brand</h2>
+              <h2 className="text-sm font-semibold text-brand-ink">Fleet by brand</h2>
               <Car size={16} className="text-slate-400" />
             </div>
-            <p className="mt-0.5 text-xs text-brand-silver">Distribution of listed inventory.</p>
+            <p className="mt-0.5 text-xs text-brand-subtle">Distribution of listed inventory.</p>
             {topBrands.length === 0 ? (
-              <p className="py-10 text-center text-sm text-brand-silver">No vehicles in inventory.</p>
+              <p className="py-10 text-center text-sm text-brand-subtle">No vehicles in inventory.</p>
             ) : (
               <div className="mt-5 space-y-4">
                 {topBrands.map(([brand, count]) => (
                   <div key={brand}>
                     <div className="mb-1.5 flex items-center justify-between text-xs">
-                      <span className="font-medium text-brand-white">{brand}</span>
-                      <span className="text-brand-silver">{count}</span>
+                      <span className="font-medium text-brand-ink">{brand}</span>
+                      <span className="text-brand-subtle">{count}</span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-brand-gold" style={{ width: `${(count / maxBrandCount) * 100}%` }} />
+                      <div className="h-full rounded-full bg-brand-primary" style={{ width: `${(count / maxBrandCount) * 100}%` }} />
                     </div>
                   </div>
                 ))}
@@ -977,10 +1052,10 @@ export default function Dashboard() {
           <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
-                <h2 className="text-sm font-semibold text-brand-white">Active shipments</h2>
-                <p className="mt-0.5 text-xs text-brand-silver">Vehicles currently moving through the pipeline.</p>
+                <h2 className="text-sm font-semibold text-brand-ink">Active shipments</h2>
+                <p className="mt-0.5 text-xs text-brand-subtle">Vehicles currently moving through the pipeline.</p>
               </div>
-              <button onClick={() => setActiveTab('logistics')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+              <button onClick={() => setActiveTab('logistics')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:text-brand-primary-strong">
                 Manage <ArrowUpRight size={14} />
               </button>
             </div>
@@ -991,12 +1066,12 @@ export default function Dashboard() {
                 {shipments.slice(0, 4).map(s => (
                   <div key={s.id} className="px-5 py-4">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="truncate text-sm font-medium text-brand-white">{s.vehicleName}</p>
-                      <span className="shrink-0 text-xs font-semibold text-brand-gold">{s.progress}%</span>
+                      <p className="truncate text-sm font-medium text-brand-ink">{s.vehicleName}</p>
+                      <span className="shrink-0 text-xs font-semibold text-brand-primary">{s.progress}%</span>
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-brand-silver">{s.status} · ETA {s.eta}</p>
+                    <p className="mt-0.5 truncate text-xs text-brand-subtle">{s.status} · ETA {s.eta}</p>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-brand-gold" style={{ width: `${s.progress}%` }} />
+                      <div className="h-full rounded-full bg-brand-primary" style={{ width: `${s.progress}%` }} />
                     </div>
                   </div>
                 ))}
@@ -1007,12 +1082,12 @@ export default function Dashboard() {
           <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
-                <h2 className="text-sm font-semibold text-brand-white">Latest messages</h2>
-                <p className="mt-0.5 text-xs text-brand-silver">
+                <h2 className="text-sm font-semibold text-brand-ink">Latest messages</h2>
+                <p className="mt-0.5 text-xs text-brand-subtle">
                   {unreadCount > 0 ? `${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'}` : 'All messages read'}
                 </p>
               </div>
-              <button onClick={() => setActiveTab('inquiries')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold hover:text-brand-gold-light">
+              <button onClick={() => setActiveTab('inquiries')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:text-brand-primary-strong">
                 Open inbox <ArrowUpRight size={14} />
               </button>
             </div>
@@ -1022,13 +1097,13 @@ export default function Dashboard() {
               <div className="divide-y divide-line">
                 {inquiries.slice(0, 4).map(inq => (
                   <div key={inq.id} className="flex items-start gap-3 px-5 py-4">
-                    <div className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${inq.status === 'Unread' ? 'bg-brand-gold' : 'bg-slate-200'}`} />
+                    <div className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${inq.status === 'Unread' ? 'bg-brand-primary' : 'bg-slate-200'}`} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-medium text-brand-white">{inq.name}</p>
-                        <span className="shrink-0 text-[11px] text-brand-silver">{formatDate(inq.createdAt)}</span>
+                        <p className="truncate text-sm font-medium text-brand-ink">{inq.name}</p>
+                        <span className="shrink-0 text-[11px] text-brand-subtle">{formatDate(inq.createdAt)}</span>
                       </div>
-                      <p className="truncate text-xs text-brand-silver">{inq.inquiryType}</p>
+                      <p className="truncate text-xs text-brand-subtle">{inq.inquiryType}</p>
                       <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">{inq.message}</p>
                     </div>
                   </div>
@@ -1054,7 +1129,7 @@ export default function Dashboard() {
           />
         </div>
         <div className="flex items-center justify-between gap-4 sm:justify-end">
-          <span className="text-xs text-brand-silver">{filteredVehicles.length} of {vehicles.length} vehicles</span>
+          <span className="text-xs text-brand-subtle">{filteredVehicles.length} of {vehicles.length} vehicles</span>
           <button onClick={() => { setSelectedVehicle(null); setIsVehicleModalOpen(true); }} className="btn-premium-filled">
             <Plus size={16} /> Add vehicle
           </button>
@@ -1091,16 +1166,34 @@ export default function Dashboard() {
                     <Car size={40} />
                   </div>
                 )}
-                <div className="absolute left-3 top-3">
+                <div className="absolute left-3 top-3 flex flex-wrap items-center gap-2">
                   <Badge status={vehicle.availabilityStatus || 'Available'} />
+                  {vehicle.isPublished === false && (
+                    <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white">
+                      Draft
+                    </span>
+                  )}
+                  {vehicle.isFeatured && (
+                    <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-brand-primary-strong">
+                      Featured
+                    </span>
+                  )}
                 </div>
                 <div className="absolute right-3 top-3 flex gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                   <button
                     onClick={() => { setSelectedVehicle(vehicle); setIsVehicleModalOpen(true); }}
-                    className="rounded-lg bg-white/95 p-2 text-slate-600 shadow-sm transition-colors hover:text-brand-gold"
+                    className="rounded-lg bg-white/95 p-2 text-slate-600 shadow-sm transition-colors hover:text-brand-primary"
                     aria-label={`Edit ${vehicle.name}`}
                   >
                     <Pencil size={15} />
+                  </button>
+                  <button
+                    onClick={() => handleDuplicateVehicle(vehicle)}
+                    className="rounded-lg bg-white/95 p-2 text-slate-600 shadow-sm transition-colors hover:text-brand-primary"
+                    aria-label={`Duplicate ${vehicle.name}`}
+                    title="Duplicate as a draft"
+                  >
+                    <Copy size={15} />
                   </button>
                   <button
                     onClick={() => handleDeleteVehicle(vehicle.id)}
@@ -1114,19 +1207,19 @@ export default function Dashboard() {
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-brand-white">{vehicle.name}</h3>
-                    <p className="mt-0.5 truncate text-xs text-brand-silver">
+                    <h3 className="truncate text-sm font-semibold text-brand-ink">{vehicle.name}</h3>
+                    <p className="mt-0.5 truncate text-xs text-brand-subtle">
                       {[vehicle.year, vehicle.condition, vehicle.sourceCountry].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
                     {vehicle.promoPriceUSD ? (
                       <>
-                        <p className="text-xs text-brand-silver line-through">{formatMoney(vehicle.priceUSD)}</p>
-                        <p className="text-sm font-semibold text-brand-gold">{formatMoney(vehicle.promoPriceUSD)}</p>
+                        <p className="text-xs text-brand-subtle line-through">{formatMoney(vehicle.priceUSD)}</p>
+                        <p className="text-sm font-semibold text-brand-primary">{formatMoney(vehicle.promoPriceUSD)}</p>
                       </>
                     ) : (
-                      <p className="text-sm font-semibold text-brand-white">{formatMoney(vehicle.priceUSD)}</p>
+                      <p className="text-sm font-semibold text-brand-ink">{formatMoney(vehicle.priceUSD)}</p>
                     )}
                   </div>
                 </div>
@@ -1156,7 +1249,7 @@ export default function Dashboard() {
             <option value="Pending">Pending</option>
             <option value="Confirmed">Confirmed</option>
           </select>
-          <span className="text-xs text-brand-silver">{filteredBookings.length} results</span>
+          <span className="text-xs text-brand-subtle">{filteredBookings.length} results</span>
         </div>
       </div>
 
@@ -1179,16 +1272,16 @@ export default function Dashboard() {
               <tbody className="divide-y divide-line">
                 {filteredBookings.map(booking => (
                   <tr key={booking.id} className="transition-colors hover:bg-slate-50">
-                    <td className="px-5 py-4 text-xs font-medium text-brand-silver">{booking.id}</td>
+                    <td className="px-5 py-4 text-xs font-medium text-brand-subtle">{booking.id}</td>
                     <td className="px-5 py-4">
-                      <p className="text-sm font-medium text-brand-white">{booking.vehicleName}</p>
-                      <p className="mt-0.5 text-xs text-brand-silver">{formatDate(booking.created_at)}</p>
+                      <p className="text-sm font-medium text-brand-ink">{booking.vehicleName}</p>
+                      <p className="mt-0.5 text-xs text-brand-subtle">{formatDate(booking.created_at)}</p>
                     </td>
                     <td className="px-5 py-4">
-                      <p className="text-sm text-brand-white">{booking.customerName}</p>
-                      <p className="mt-0.5 text-xs text-brand-silver">{booking.email}</p>
+                      <p className="text-sm text-brand-ink">{booking.customerName}</p>
+                      <p className="mt-0.5 text-xs text-brand-subtle">{booking.email}</p>
                     </td>
-                    <td className="px-5 py-4 text-sm font-semibold text-brand-white">{formatMoney(booking.vehiclePriceUSD)}</td>
+                    <td className="px-5 py-4 text-sm font-semibold text-brand-ink">{formatMoney(booking.vehiclePriceUSD)}</td>
                     <td className="px-5 py-4"><Badge status={booking.status} /></td>
                     <td className="px-5 py-4">
                       <div className="flex items-center justify-end gap-2">
@@ -1202,7 +1295,7 @@ export default function Dashboard() {
                         )}
                         <button
                           onClick={() => { setSelectedBooking(booking); setShowBookingModal(true); }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-ink"
                         >
                           View <ArrowUpRight size={14} />
                         </button>
@@ -1234,17 +1327,17 @@ export default function Dashboard() {
               <div key={shipment.id} className="rounded-xl border border-line bg-white shadow-sm">
                 <div className="flex flex-col gap-4 border-b border-line px-5 py-4 md:flex-row md:items-center md:justify-between">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium text-brand-silver">
+                    <div className="flex items-center gap-2 text-xs font-medium text-brand-subtle">
                       <Ship size={14} className="text-slate-400" />
                       <span className="font-mono">{shipment.trackingId}</span>
                       <span className="text-slate-300">·</span>
                       <span>{shipment.customerEmail}</span>
                     </div>
-                    <h3 className="mt-1 truncate text-base font-semibold text-brand-white">{shipment.vehicleName}</h3>
+                    <h3 className="mt-1 truncate text-base font-semibold text-brand-ink">{shipment.vehicleName}</h3>
                   </div>
                   {user?.role !== 'client' && (
                     <div className="flex items-center gap-2">
-                      <label className="text-xs font-medium text-brand-silver">Stage</label>
+                      <label className="text-xs font-medium text-brand-subtle">Stage</label>
                       <select
                         value={stageIdx}
                         onChange={e => handleStageChange(shipment.id, Number(e.target.value))}
@@ -1263,23 +1356,23 @@ export default function Dashboard() {
                 <div className="space-y-5 px-5 py-4">
                   <div className="grid gap-4 text-sm sm:grid-cols-3">
                     <div className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-gold" />
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-primary" />
                       <div className="min-w-0">
-                        <p className="text-xs text-brand-silver">Status</p>
-                        <p className="truncate font-medium text-brand-white">{shipment.status}</p>
+                        <p className="text-xs text-brand-subtle">Status</p>
+                        <p className="truncate font-medium text-brand-ink">{shipment.status}</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-2.5">
                       <Anchor size={15} className="mt-0.5 shrink-0 text-slate-400" />
                       <div className="min-w-0">
-                        <p className="text-xs text-brand-silver">Location</p>
-                        <p className="truncate font-medium text-brand-white">{shipment.location}</p>
+                        <p className="text-xs text-brand-subtle">Location</p>
+                        <p className="truncate font-medium text-brand-ink">{shipment.location}</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-2.5">
                       <Clock size={15} className="mt-0.5 shrink-0 text-slate-400" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs text-brand-silver">Estimated arrival</p>
+                        <p className="text-xs text-brand-subtle">Estimated arrival</p>
                         {editingEtaId === shipment.id ? (
                           <div className="mt-1 flex items-center gap-1.5">
                             <input
@@ -1289,17 +1382,17 @@ export default function Dashboard() {
                               className="input-soft w-24 px-2 py-1 text-xs"
                               autoFocus
                             />
-                            <button onClick={() => handleSaveEta(shipment.id, etaVal)} className="rounded-md bg-brand-gold p-1.5 text-white hover:bg-brand-gold-light" aria-label="Save ETA">
+                            <button onClick={() => handleSaveEta(shipment.id, etaVal)} className="rounded-md bg-brand-primary p-1.5 text-white hover:bg-brand-primary-strong" aria-label="Save ETA">
                               <Check size={14} />
                             </button>
-                            <button onClick={() => setEditingEtaId(null)} className="rounded-md p-1.5 text-brand-silver hover:bg-slate-100" aria-label="Cancel">
+                            <button onClick={() => setEditingEtaId(null)} className="rounded-md p-1.5 text-brand-subtle hover:bg-slate-100" aria-label="Cancel">
                               <X size={14} />
                             </button>
                           </div>
                         ) : (
                           <button
                             onClick={() => { setEditingEtaId(shipment.id); setEtaVal(shipment.eta); }}
-                            className="text-left font-medium text-brand-white underline decoration-dotted decoration-slate-300 underline-offset-4 hover:text-brand-gold"
+                            className="text-left font-medium text-brand-ink underline decoration-dotted decoration-slate-300 underline-offset-4 hover:text-brand-primary"
                           >
                             {shipment.eta}
                           </button>
@@ -1310,15 +1403,15 @@ export default function Dashboard() {
 
                   <div>
                     <div className="mb-1.5 flex items-center justify-between text-xs">
-                      <span className="text-brand-silver">Delivery progress</span>
-                      <span className="font-semibold text-brand-white">{shipment.progress}%</span>
+                      <span className="text-brand-subtle">Delivery progress</span>
+                      <span className="font-semibold text-brand-ink">{shipment.progress}%</span>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-brand-gold transition-all duration-500" style={{ width: `${shipment.progress}%` }} />
+                      <div className="h-full rounded-full bg-brand-primary transition-all duration-500" style={{ width: `${shipment.progress}%` }} />
                     </div>
                     <div className="mt-3 hidden justify-between sm:flex">
                       {STAGES.map((stage, index) => (
-                        <span key={stage.label} className={`text-[10px] font-medium ${index <= stageIdx ? 'text-brand-white' : 'text-slate-400'}`}>
+                        <span key={stage.label} className={`text-[10px] font-medium ${index <= stageIdx ? 'text-brand-ink' : 'text-slate-400'}`}>
                           {stage.label}
                         </span>
                       ))}
@@ -1345,7 +1438,7 @@ export default function Dashboard() {
       <div className="space-y-6 animate-fade-in">
         <button
           onClick={() => setSelectedClientId(null)}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-silver transition-colors hover:text-brand-white"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-subtle transition-colors hover:text-brand-ink"
         >
           <ArrowLeft size={16} /> All clients
         </button>
@@ -1353,16 +1446,16 @@ export default function Dashboard() {
         <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg font-semibold text-brand-gold">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-tint text-lg font-semibold text-brand-primary">
                 {initials(client.name)}
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="truncate text-lg font-semibold text-brand-white">{client.name}</h2>
+                  <h2 className="truncate text-lg font-semibold text-brand-ink">{client.name}</h2>
                   <Badge status={client.tier || 'Client'} />
                 </div>
-                <p className="mt-1 truncate text-sm text-brand-silver">{client.email || 'No email on file'}</p>
-                <p className="mt-0.5 text-xs text-brand-silver">
+                <p className="mt-1 truncate text-sm text-brand-subtle">{client.email || 'No email on file'}</p>
+                <p className="mt-0.5 text-xs text-brand-subtle">
                   {[client.phone, client.joinedAt ? `Joined ${formatDate(client.joinedAt)}` : null].filter(Boolean).join(' · ') || 'No contact details'}
                 </p>
               </div>
@@ -1392,10 +1485,10 @@ export default function Dashboard() {
         <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <div>
-              <h3 className="text-sm font-semibold text-brand-white">Reservations</h3>
-              <p className="mt-0.5 text-xs text-brand-silver">Vehicles this client has reserved.</p>
+              <h3 className="text-sm font-semibold text-brand-ink">Reservations</h3>
+              <p className="mt-0.5 text-xs text-brand-subtle">Vehicles this client has reserved.</p>
             </div>
-            <span className="text-xs text-brand-silver">{clientBookings.length} total</span>
+            <span className="text-xs text-brand-subtle">{clientBookings.length} total</span>
           </div>
           {clientBookings.length === 0 ? (
             <EmptyState icon={CheckCircle} title="No reservations" description="This client has not reserved a vehicle yet." />
@@ -1414,17 +1507,17 @@ export default function Dashboard() {
                 <tbody className="divide-y divide-line">
                   {clientBookings.map(booking => (
                     <tr key={booking.id} className="transition-colors hover:bg-slate-50">
-                      <td className="px-5 py-4 text-xs font-medium text-brand-silver">{booking.id}</td>
+                      <td className="px-5 py-4 text-xs font-medium text-brand-subtle">{booking.id}</td>
                       <td className="px-5 py-4">
-                        <p className="text-sm font-medium text-brand-white">{booking.vehicleName}</p>
-                        <p className="mt-0.5 text-xs text-brand-silver">{formatDate(booking.created_at)}</p>
+                        <p className="text-sm font-medium text-brand-ink">{booking.vehicleName}</p>
+                        <p className="mt-0.5 text-xs text-brand-subtle">{formatDate(booking.created_at)}</p>
                       </td>
-                      <td className="px-5 py-4 text-sm font-semibold text-brand-white">{formatMoney(booking.vehiclePriceUSD)}</td>
+                      <td className="px-5 py-4 text-sm font-semibold text-brand-ink">{formatMoney(booking.vehiclePriceUSD)}</td>
                       <td className="px-5 py-4"><Badge status={booking.status} /></td>
                       <td className="px-5 py-4 text-right">
                         <button
                           onClick={() => { setSelectedBooking(booking); setShowBookingModal(true); }}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-ink"
                         >
                           View <ArrowUpRight size={14} />
                         </button>
@@ -1441,10 +1534,10 @@ export default function Dashboard() {
           <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
-                <h3 className="text-sm font-semibold text-brand-white">Shipments</h3>
-                <p className="mt-0.5 text-xs text-brand-silver">Delivery progress for this client.</p>
+                <h3 className="text-sm font-semibold text-brand-ink">Shipments</h3>
+                <p className="mt-0.5 text-xs text-brand-subtle">Delivery progress for this client.</p>
               </div>
-              <span className="text-xs text-brand-silver">{clientShipments.length} total</span>
+              <span className="text-xs text-brand-subtle">{clientShipments.length} total</span>
             </div>
             {clientShipments.length === 0 ? (
               <EmptyState icon={Ship} title="No shipments" description="Shipments appear once a reservation is approved." />
@@ -1454,8 +1547,8 @@ export default function Dashboard() {
                   <div key={shipment.id} className="px-5 py-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-brand-white">{shipment.vehicleName}</p>
-                        <p className="mt-0.5 truncate text-xs text-brand-silver">
+                        <p className="truncate text-sm font-medium text-brand-ink">{shipment.vehicleName}</p>
+                        <p className="mt-0.5 truncate text-xs text-brand-subtle">
                           {shipment.trackingId} · {shipment.status} · ETA {shipment.eta}
                         </p>
                       </div>
@@ -1463,9 +1556,9 @@ export default function Dashboard() {
                     </div>
                     <div className="mt-3 flex items-center gap-3">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-brand-gold" style={{ width: `${shipment.progress}%` }} />
+                        <div className="h-full rounded-full bg-brand-primary" style={{ width: `${shipment.progress}%` }} />
                       </div>
-                      <span className="shrink-0 text-xs font-semibold text-brand-gold">{shipment.progress}%</span>
+                      <span className="shrink-0 text-xs font-semibold text-brand-primary">{shipment.progress}%</span>
                     </div>
                   </div>
                 ))}
@@ -1476,10 +1569,10 @@ export default function Dashboard() {
           <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
-                <h3 className="text-sm font-semibold text-brand-white">Messages</h3>
-                <p className="mt-0.5 text-xs text-brand-silver">Enquiries sent by this client.</p>
+                <h3 className="text-sm font-semibold text-brand-ink">Messages</h3>
+                <p className="mt-0.5 text-xs text-brand-subtle">Enquiries sent by this client.</p>
               </div>
-              <span className="text-xs text-brand-silver">{clientInquiries.length} total</span>
+              <span className="text-xs text-brand-subtle">{clientInquiries.length} total</span>
             </div>
             {clientInquiries.length === 0 ? (
               <EmptyState icon={Inbox} title="No messages" description="This client has not sent an enquiry yet." />
@@ -1488,9 +1581,9 @@ export default function Dashboard() {
                 {clientInquiries.map(inquiry => (
                   <div key={inquiry.id} className="px-5 py-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      {inquiry.status === 'Unread' && <span className="h-2 w-2 rounded-full bg-brand-gold" />}
+                      {inquiry.status === 'Unread' && <span className="h-2 w-2 rounded-full bg-brand-primary" />}
                       <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{inquiry.inquiryType}</span>
-                      <span className="text-[11px] text-brand-silver">{formatDate(inquiry.createdAt)}</span>
+                      <span className="text-[11px] text-brand-subtle">{formatDate(inquiry.createdAt)}</span>
                     </div>
                     <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{inquiry.message}</p>
                   </div>
@@ -1521,7 +1614,7 @@ export default function Dashboard() {
             className="input-soft pl-9"
           />
         </div>
-        <span className="text-xs text-brand-silver">{filteredClients.length} of {directory.length} clients</span>
+        <span className="text-xs text-brand-subtle">{filteredClients.length} of {directory.length} clients</span>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
@@ -1549,24 +1642,24 @@ export default function Dashboard() {
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-brand-gold">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-semibold text-brand-primary">
                           {initials(customer.name)}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-brand-white">{customer.name}</p>
-                          <p className="truncate text-xs text-brand-silver">{customer.email}</p>
+                          <p className="truncate text-sm font-medium text-brand-ink">{customer.name}</p>
+                          <p className="truncate text-xs text-brand-subtle">{customer.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-sm text-brand-silver">{customer.phone || '—'}</td>
+                    <td className="px-5 py-4 text-sm text-brand-subtle">{customer.phone || '—'}</td>
                     <td className="px-5 py-4"><Badge status={customer.tier || 'Client'} /></td>
-                    <td className="px-5 py-4 text-sm text-brand-silver">{formatDate(customer.joinedAt)}</td>
+                    <td className="px-5 py-4 text-sm text-brand-subtle">{formatDate(customer.joinedAt)}</td>
                     <td className="px-5 py-4">
                       <div className="flex items-center justify-end gap-2">
                         <a
                           href={`mailto:${customer.email}`}
                           onClick={e => e.stopPropagation()}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-ink"
                         >
                           <Mail size={14} /> Email
                         </a>
@@ -1574,14 +1667,14 @@ export default function Dashboard() {
                           <a
                             href={`tel:${customer.phone}`}
                             onClick={e => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-ink"
                           >
                             Call
                           </a>
                         )}
                         <button
                           onClick={e => { e.stopPropagation(); setSelectedClientId(customer.id); }}
-                          className="rounded-lg border border-line p-2 text-slate-500 transition-colors hover:border-line-strong hover:text-brand-gold"
+                          className="rounded-lg border border-line p-2 text-slate-500 transition-colors hover:border-line-strong hover:text-brand-primary"
                           aria-label={`Open ${customer.name}'s profile`}
                           title="Open profile"
                         >
@@ -1603,11 +1696,11 @@ export default function Dashboard() {
   const renderInquiries = () => (
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-brand-silver shadow-sm">
-          <span className={`h-2 w-2 rounded-full ${unreadCount > 0 ? 'bg-brand-gold' : 'bg-slate-300'}`} />
+        <div className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-brand-subtle shadow-sm">
+          <span className={`h-2 w-2 rounded-full ${unreadCount > 0 ? 'bg-brand-primary' : 'bg-slate-300'}`} />
           {unreadCount} unread
         </div>
-        <span className="text-xs text-brand-silver">{inquiries.length} total messages</span>
+        <span className="text-xs text-brand-subtle">{inquiries.length} total messages</span>
       </div>
 
       {inquiries.length === 0 ? (
@@ -1624,11 +1717,11 @@ export default function Dashboard() {
               <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-brand-white">{inq.name}</span>
+                    <span className="text-sm font-semibold text-brand-ink">{inq.name}</span>
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{inq.inquiryType}</span>
-                    {inq.status === 'Unread' && <span className="h-2 w-2 rounded-full bg-brand-gold" />}
+                    {inq.status === 'Unread' && <span className="h-2 w-2 rounded-full bg-brand-primary" />}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-silver">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-subtle">
                     <span>{inq.email}</span>
                     <span className="h-1 w-1 rounded-full bg-slate-300" />
                     <span>{inq.phone}</span>
@@ -1641,8 +1734,8 @@ export default function Dashboard() {
                     onClick={() => handleToggleInquiryStatus(inq.id, inq.status)}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       inq.status === 'Unread'
-                        ? 'bg-blue-50 text-brand-gold hover:bg-blue-100'
-                        : 'border border-line text-slate-600 hover:border-line-strong hover:text-brand-white'
+                        ? 'bg-primary-tint text-brand-primary hover:bg-blue-100'
+                        : 'border border-line text-slate-600 hover:border-line-strong hover:text-brand-ink'
                     }`}
                   >
                     {inq.status === 'Unread' ? <><MailOpen size={14} /> Mark read</> : 'Mark unread'}
@@ -1664,10 +1757,111 @@ export default function Dashboard() {
     </div>
   );
 
+  const handleDeleteSubscriber = async (id: string) => {
+    if (!window.confirm('Remove this email from the list?')) return;
+    await supabaseService.deleteNewsletterSubscriber(id);
+    setSubscribers(prev => prev.filter(s => s.id !== id));
+  };
+
+  const handleCopySubscribers = async () => {
+    try {
+      await navigator.clipboard.writeText(subscribers.map(s => s.email).join(', '));
+      setSubscriberNotice('All emails copied to the clipboard.');
+      setTimeout(() => setSubscriberNotice(''), 3000);
+    } catch (_) {
+      setSubscriberNotice('Could not copy the emails on this browser.');
+    }
+  };
+
+  const handleExportSubscribers = () => {
+    const rows = ['email,source,status,subscribed at'];
+    subscribers.forEach(s => {
+      rows.push([s.email, s.source, s.status, s.createdAt].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+    });
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `triple-exceed-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const renderSubscribers = () => (
+    <div className="space-y-6 animate-fade-in">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-brand-subtle">
+          {subscribers.length} {subscribers.length === 1 ? 'email' : 'emails'} collected from the website.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleCopySubscribers}
+            disabled={subscribers.length === 0}
+            className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-brand-ink transition-colors hover:border-line-strong disabled:opacity-50"
+          >
+            Copy all
+          </button>
+          <button
+            onClick={handleExportSubscribers}
+            disabled={subscribers.length === 0}
+            className="btn-premium-filled !px-4 !py-2 !text-xs disabled:opacity-50"
+          >
+            Download CSV
+          </button>
+        </div>
+      </div>
+
+      {subscriberNotice && (
+        <p className="rounded-lg border border-line bg-white px-4 py-2.5 text-xs text-brand-subtle shadow-sm">{subscriberNotice}</p>
+      )}
+
+      {subscribers.length === 0 ? (
+        <div className="rounded-xl border border-line bg-white shadow-sm">
+          <EmptyState
+            icon={Inbox}
+            title="No subscribers yet"
+            description="When a visitor enters an email in the footer, it appears here."
+          />
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wider text-brand-subtle">
+              <tr>
+                <th className="px-5 py-3 font-semibold">Email</th>
+                <th className="hidden px-5 py-3 font-semibold sm:table-cell">Source</th>
+                <th className="hidden px-5 py-3 font-semibold sm:table-cell">Date</th>
+                <th className="px-5 py-3" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {subscribers.map(sub => (
+                <tr key={sub.id} className="hover:bg-slate-50/70">
+                  <td className="px-5 py-3 font-medium text-brand-ink">{sub.email}</td>
+                  <td className="hidden px-5 py-3 capitalize text-brand-subtle sm:table-cell">{sub.source}</td>
+                  <td className="hidden px-5 py-3 text-brand-subtle sm:table-cell">{formatDate(sub.createdAt)}</td>
+                  <td className="px-5 py-3 text-right">
+                    <button
+                      onClick={() => handleDeleteSubscriber(sub.id)}
+                      className="rounded-lg border border-line p-2 text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                      aria-label={`Remove ${sub.email}`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+
   const renderStaff = () => (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-brand-silver">
+        <p className="text-xs text-brand-subtle">
           {staffList.length} {staffList.length === 1 ? 'account' : 'accounts'} · Roles control which sections each person can access.
         </p>
         <button
@@ -1705,23 +1899,23 @@ export default function Dashboard() {
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
                           {initials(member.name)}
                         </div>
-                        <p className="text-sm font-medium text-brand-white">{member.name}</p>
+                        <p className="text-sm font-medium text-brand-ink">{member.name}</p>
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-sm text-brand-silver">{member.username}</td>
+                    <td className="px-5 py-4 text-sm text-brand-subtle">{member.username}</td>
                     <td className="px-5 py-4"><Badge status={member.role} /></td>
                     <td className="px-5 py-4">
                       <Badge status={member.status} />
                       {member.tempPassword && (
-                        <p className="mt-1 text-[11px] text-brand-silver">Temp: <span className="font-mono">{member.tempPassword}</span></p>
+                        <p className="mt-1 text-[11px] text-brand-subtle">Temp: <span className="font-mono">{member.tempPassword}</span></p>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-sm text-brand-silver">{formatDate(member.createdAt)}</td>
+                    <td className="px-5 py-4 text-sm text-brand-subtle">{formatDate(member.createdAt)}</td>
                     <td className="px-5 py-4">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleResetStaffPassword(member.id, member.name)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-ink"
                         >
                           <KeyRound size={14} /> Reset password
                         </button>
@@ -1747,12 +1941,12 @@ export default function Dashboard() {
   const renderResets = () => (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-brand-silver">
+        <p className="text-xs text-brand-subtle">
           {pendingResets.length} pending {pendingResets.length === 1 ? 'request' : 'requests'} · Issue a temporary password, then share it with the visitor.
         </p>
         <button
           onClick={async () => setResetRequests(await supabaseService.getPasswordResetRequests())}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-ink"
         >
           <RefreshCw size={14} /> Refresh
         </button>
@@ -1776,7 +1970,7 @@ export default function Dashboard() {
             </button>
           </div>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <code className="flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono text-sm text-brand-white">
+            <code className="flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-2 font-mono text-sm text-brand-ink">
               {issuedReset.tempPassword}
             </code>
             <button onClick={handleCopyResetPassword} className="btn-premium-filled shrink-0">
@@ -1802,13 +1996,13 @@ export default function Dashboard() {
               className="flex flex-col gap-4 rounded-xl border border-line bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex min-w-0 items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-brand-gold">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-tint text-xs font-semibold text-brand-primary">
                   {initials(request.name || request.email)}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-brand-white">{request.name || 'Visitor account'}</p>
-                  <p className="truncate text-sm text-brand-silver">{request.email}</p>
-                  <p className="mt-0.5 truncate text-xs text-brand-silver">
+                  <p className="truncate text-sm font-semibold text-brand-ink">{request.name || 'Visitor account'}</p>
+                  <p className="truncate text-sm text-brand-subtle">{request.email}</p>
+                  <p className="mt-0.5 truncate text-xs text-brand-subtle">
                     {[request.phone, `Requested ${formatDate(request.createdAt)}`].filter(Boolean).join(' · ')}
                   </p>
                 </div>
@@ -1833,34 +2027,34 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-brand-silver">Supabase database</span>
+            <span className="text-xs font-medium text-brand-subtle">Supabase database</span>
             <Database size={16} className="text-slate-400" />
           </div>
-          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-brand-white">
+          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-brand-ink">
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Connected
           </p>
-          <p className="mt-1 text-xs text-brand-silver">SSL / TLS encrypted</p>
+          <p className="mt-1 text-xs text-brand-subtle">SSL / TLS encrypted</p>
         </div>
         <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-brand-silver">Local cache</span>
+            <span className="text-xs font-medium text-brand-subtle">Local cache</span>
             <Cloud size={16} className="text-slate-400" />
           </div>
-          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-brand-white">
+          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-brand-ink">
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Active
           </p>
-          <p className="mt-1 text-xs text-brand-silver">Offline fallback enabled</p>
+          <p className="mt-1 text-xs text-brand-subtle">Offline fallback enabled</p>
         </div>
         <div className="rounded-xl border border-line bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-brand-silver">Storefront</span>
+            <span className="text-xs font-medium text-brand-subtle">Storefront</span>
             <Globe size={16} className="text-slate-400" />
           </div>
-          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-brand-white">
+          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-brand-ink">
             <span className={`h-2 w-2 rounded-full ${maintenanceMode ? 'bg-amber-500' : 'bg-emerald-500'}`} />
             {maintenanceMode ? 'Maintenance mode' : 'Operational'}
           </p>
-          <p className="mt-1 text-xs text-brand-silver">{maintenanceMode ? 'Reservations are locked' : 'Accepting reservations'}</p>
+          <p className="mt-1 text-xs text-brand-subtle">{maintenanceMode ? 'Reservations are locked' : 'Accepting reservations'}</p>
         </div>
       </div>
 
@@ -1869,13 +2063,13 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 border-b border-line px-5 py-4">
             <DollarSign size={17} className="text-slate-400" />
             <div>
-              <h2 className="text-sm font-semibold text-brand-white">Pricing & fees</h2>
-              <p className="mt-0.5 text-xs text-brand-silver">Applies to new reservations and inspections.</p>
+              <h2 className="text-sm font-semibold text-brand-ink">Pricing & payment display</h2>
+              <p className="mt-0.5 text-xs text-brand-subtle">Fees for new reservations, and the payment estimate shown on the storefront.</p>
             </div>
           </div>
           <div className="space-y-5 px-5 py-5">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-brand-white">Exchange rate (USD → GHS)</label>
+              <label className="mb-1.5 block text-sm font-medium text-brand-ink">Exchange rate (USD → GHS)</label>
               <input
                 type="number"
                 step="0.01"
@@ -1883,18 +2077,57 @@ export default function Dashboard() {
                 onChange={e => setExchangeRate(Number(e.target.value))}
                 className="input-soft"
               />
-              <p className="mt-1.5 text-xs text-brand-silver">Used to show cedi pricing on the storefront.</p>
+              <p className="mt-1.5 text-xs text-brand-subtle">Used to show cedi pricing on the storefront.</p>
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-brand-white">Standard inspection fee (USD)</label>
+              <label className="mb-1.5 block text-sm font-medium text-brand-ink">Standard inspection fee (USD)</label>
               <input
                 type="number"
                 value={inspectionFee}
                 onChange={e => setInspectionFee(Number(e.target.value))}
                 className="input-soft"
               />
-              <p className="mt-1.5 text-xs text-brand-silver">Non-refundable deposit required before dispatch.</p>
+              <p className="mt-1.5 text-xs text-brand-subtle">Non-refundable deposit required before dispatch.</p>
             </div>
+
+            <div className="rounded-lg border border-line p-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-brand-ink">Estimated monthly payment</p>
+                  <p className="mt-0.5 text-xs text-brand-subtle">
+                    Shows “Est. $…/mo” on car cards and the car page.
+                  </p>
+                </div>
+                <button
+                  onClick={handleToggleEstimate}
+                  role="switch"
+                  aria-checked={estimateEnabled}
+                  aria-label="Toggle the estimated monthly payment"
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${estimateEnabled ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                >
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${estimateEnabled ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
+                </button>
+              </div>
+
+              <div className="mt-4">
+                <label className="mb-1.5 block text-sm font-medium text-brand-ink">Estimate period (months)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={estimateMonths}
+                  onChange={e => setEstimateMonths(Number(e.target.value))}
+                  disabled={!estimateEnabled}
+                  className="input-soft disabled:opacity-60"
+                />
+                <p className="mt-1.5 text-xs text-brand-subtle">
+                  {estimateEnabled
+                    ? `A $30,000 car shows about $${Math.round(30000 / (estimateMonths > 0 ? estimateMonths : 60)).toLocaleString()}/mo.`
+                    : 'Hidden on the site while this is off.'}
+                </p>
+              </div>
+            </div>
+
             <button onClick={handleSaveProtocols} disabled={savingProtocols} className="btn-premium-filled w-full">
               <Save size={16} /> {savingProtocols ? 'Saving…' : 'Save changes'}
             </button>
@@ -1905,15 +2138,15 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 border-b border-line px-5 py-4">
             <Shield size={17} className="text-slate-400" />
             <div>
-              <h2 className="text-sm font-semibold text-brand-white">Security & backups</h2>
-              <p className="mt-0.5 text-xs text-brand-silver">Platform access and data snapshots.</p>
+              <h2 className="text-sm font-semibold text-brand-ink">Security & backups</h2>
+              <p className="mt-0.5 text-xs text-brand-subtle">Platform access and data snapshots.</p>
             </div>
           </div>
           <div className="space-y-4 px-5 py-5">
             <div className="flex items-center justify-between gap-4 rounded-lg border border-line p-4">
               <div>
-                <p className="text-sm font-medium text-brand-white">Maintenance mode</p>
-                <p className="mt-0.5 text-xs text-brand-silver">Pause new reservations on the storefront.</p>
+                <p className="text-sm font-medium text-brand-ink">Maintenance mode</p>
+                <p className="mt-0.5 text-xs text-brand-subtle">Pause new reservations on the storefront.</p>
               </div>
               <button
                 onClick={handleToggleMaintenance}
@@ -1927,10 +2160,10 @@ export default function Dashboard() {
             </div>
             <div className="rounded-lg border border-line p-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-brand-white">Database snapshot</p>
-                <span className="text-[11px] text-brand-silver">Last: {lastBackup}</span>
+                <p className="text-sm font-medium text-brand-ink">Database snapshot</p>
+                <span className="text-[11px] text-brand-subtle">Last: {lastBackup}</span>
               </div>
-              <p className="mt-1 text-xs text-brand-silver">Export fleet, reservations, and staff records.</p>
+              <p className="mt-1 text-xs text-brand-subtle">Export fleet, reservations, and staff records.</p>
               <button
                 onClick={() => {
                   setBackupLoading(true);
@@ -1962,6 +2195,7 @@ export default function Dashboard() {
       case 'inquiries': return renderInquiries();
       case 'staff': return renderStaff();
       case 'resets': return renderResets();
+      case 'subscribers': return renderSubscribers();
       case 'settings': return renderSettings();
       case 'my-reservations':
       case 'my-deliveries':
@@ -1975,7 +2209,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-black">
+    <div className="min-h-screen bg-brand-bg">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-line lg:block">
         {renderSidebar()}
@@ -1984,7 +2218,7 @@ export default function Dashboard() {
       {/* Mobile drawer */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
+          <div className="absolute inset-0 bg-brand-dark/50 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
           <motion.aside
             initial={{ x: -280 }}
             animate={{ x: 0 }}
@@ -2008,23 +2242,23 @@ export default function Dashboard() {
               <Menu size={20} />
             </button>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-base font-semibold text-brand-white sm:text-lg">{meta.title}</h1>
-              <p className="hidden truncate text-xs text-brand-silver sm:block">{meta.subtitle}</p>
+              <h1 className="truncate text-base font-semibold text-brand-ink sm:text-lg">{meta.title}</h1>
+              <p className="hidden truncate text-xs text-brand-subtle sm:block">{meta.subtitle}</p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => navigate('/')}
-                className="hidden rounded-lg border border-line p-2 text-slate-500 transition-colors hover:border-line-strong hover:text-brand-white sm:block"
+                className="hidden rounded-lg border border-line p-2 text-slate-500 transition-colors hover:border-line-strong hover:text-brand-ink sm:block"
                 aria-label="View storefront"
                 title="View storefront"
               >
                 <Globe size={17} />
               </button>
               <div className="flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3">
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50 text-[11px] font-semibold text-brand-gold">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-tint text-[11px] font-semibold text-brand-primary">
                   {initials(user?.name || user?.username)}
                 </div>
-                <span className="hidden text-xs font-medium text-brand-white sm:block">{user?.name || user?.username || 'Client'}</span>
+                <span className="hidden text-xs font-medium text-brand-ink sm:block">{user?.name || user?.username || 'Client'}</span>
               </div>
             </div>
           </div>
@@ -2033,7 +2267,7 @@ export default function Dashboard() {
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {loading ? (
             <div className="flex h-72 items-center justify-center">
-              <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-gold border-t-transparent" />
+              <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" />
             </div>
           ) : (
             renderContent()
@@ -2050,7 +2284,7 @@ export default function Dashboard() {
 
       {/* Reservation dossier */}
       {showBookingModal && selectedBooking && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm sm:items-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-brand-dark/50 p-4 backdrop-blur-sm sm:items-center">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -2059,14 +2293,14 @@ export default function Dashboard() {
             <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-brand-silver">Reservation {selectedBooking.id}</span>
+                  <span className="text-xs font-medium text-brand-subtle">Reservation {selectedBooking.id}</span>
                   <Badge status={selectedBooking.status} />
                 </div>
-                <h2 className="mt-1 truncate text-lg font-semibold text-brand-white">{selectedBooking.vehicleName}</h2>
+                <h2 className="mt-1 truncate text-lg font-semibold text-brand-ink">{selectedBooking.vehicleName}</h2>
               </div>
               <button
                 onClick={() => setShowBookingModal(false)}
-                className="rounded-lg p-2 text-brand-silver transition-colors hover:bg-slate-100 hover:text-brand-white"
+                className="rounded-lg p-2 text-brand-subtle transition-colors hover:bg-slate-100 hover:text-brand-ink"
                 aria-label="Close"
               >
                 <X size={18} />
@@ -2083,8 +2317,8 @@ export default function Dashboard() {
                 { label: 'ID / passport', value: selectedBooking.idNumber || 'Verified' }
               ].map(item => (
                 <div key={item.label}>
-                  <p className="text-xs text-brand-silver">{item.label}</p>
-                  <p className={`mt-1 text-sm font-medium ${item.highlight ? 'text-brand-gold' : 'text-brand-white'}`}>{item.value}</p>
+                  <p className="text-xs text-brand-subtle">{item.label}</p>
+                  <p className={`mt-1 text-sm font-medium ${item.highlight ? 'text-brand-primary' : 'text-brand-ink'}`}>{item.value}</p>
                 </div>
               ))}
             </div>
@@ -2092,7 +2326,7 @@ export default function Dashboard() {
             <div className="flex flex-col-reverse gap-3 border-t border-line px-6 py-4 sm:flex-row sm:justify-end">
               <button
                 onClick={() => setShowBookingModal(false)}
-                className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+                className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-ink"
               >
                 Close
               </button>
@@ -2111,7 +2345,7 @@ export default function Dashboard() {
 
       {/* Staff account modal */}
       {showStaffModal && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm sm:items-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-brand-dark/50 p-4 backdrop-blur-sm sm:items-center">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -2119,12 +2353,12 @@ export default function Dashboard() {
           >
             <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
               <div>
-                <h2 className="text-lg font-semibold text-brand-white">Add team member</h2>
-                <p className="mt-0.5 text-sm text-brand-silver">Create an account and share the temporary password.</p>
+                <h2 className="text-lg font-semibold text-brand-ink">Add team member</h2>
+                <p className="mt-0.5 text-sm text-brand-subtle">Create an account and share the temporary password.</p>
               </div>
               <button
                 onClick={() => setShowStaffModal(false)}
-                className="rounded-lg p-2 text-brand-silver transition-colors hover:bg-slate-100 hover:text-brand-white"
+                className="rounded-lg p-2 text-brand-subtle transition-colors hover:bg-slate-100 hover:text-brand-ink"
                 aria-label="Close"
               >
                 <X size={18} />
@@ -2133,7 +2367,7 @@ export default function Dashboard() {
 
             <form onSubmit={handleCreateStaff} className="space-y-4 px-6 py-5">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-brand-white">Full name</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-ink">Full name</label>
                 <input
                   type="text"
                   required
@@ -2144,7 +2378,7 @@ export default function Dashboard() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-brand-white">Username</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-ink">Username</label>
                 <input
                   type="text"
                   required
@@ -2155,7 +2389,7 @@ export default function Dashboard() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-brand-white">Role</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-ink">Role</label>
                 <select
                   value={staffRole}
                   onChange={e => setStaffRole(e.target.value as any)}
@@ -2168,7 +2402,7 @@ export default function Dashboard() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-brand-white">Temporary password</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-ink">Temporary password</label>
                 <input
                   type="text"
                   required
@@ -2176,13 +2410,13 @@ export default function Dashboard() {
                   onChange={e => setStaffTempPass(e.target.value)}
                   className="input-soft font-mono"
                 />
-                <p className="mt-1.5 text-xs text-brand-silver">They will be prompted to change it on first sign-in.</p>
+                <p className="mt-1.5 text-xs text-brand-subtle">They will be prompted to change it on first sign-in.</p>
               </div>
               <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setShowStaffModal(false)}
-                  className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-white"
+                  className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-line-strong hover:text-brand-ink"
                 >
                   Cancel
                 </button>

@@ -42,7 +42,7 @@ export default function HowItWorks() {
   ];
 
   return (
-    <div className="pb-24 bg-brand-black min-h-screen relative overflow-hidden">
+    <div className="pb-24 bg-brand-bg min-h-screen relative overflow-hidden">
       <PageHero
         eyebrow="How it works"
         crumb="How it works"
@@ -60,19 +60,19 @@ export default function HowItWorks() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="rounded-2xl border border-line bg-brand-matte p-6 md:p-8 hover:border-brand-gold transition-colors"
+              className="rounded-2xl border border-line bg-brand-surface p-6 md:p-8 hover:border-brand-primary transition-colors"
             >
               <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
                 <div className="flex items-center gap-5 md:w-64 flex-shrink-0">
-                  <span className="font-display text-4xl font-semibold text-brand-gold">{step.id}</span>
-                  <div className="w-14 h-14 rounded-2xl bg-gold-tint border border-brand-gold flex items-center justify-center text-brand-gold flex-shrink-0">
+                  <span className="font-display text-4xl font-semibold text-brand-primary">{step.id}</span>
+                  <div className="w-14 h-14 rounded-2xl bg-primary-tint border border-brand-primary flex items-center justify-center text-brand-primary flex-shrink-0">
                     {step.icon}
                   </div>
                 </div>
 
                 <div className="flex-1 space-y-3">
-                  <h2 className="text-xl md:text-2xl font-semibold text-brand-white">{step.title}</h2>
-                  <p className="text-sm leading-relaxed text-brand-silver max-w-2xl">{step.desc}</p>
+                  <h2 className="text-xl md:text-2xl font-semibold text-brand-ink">{step.title}</h2>
+                  <p className="text-sm leading-relaxed text-brand-subtle max-w-2xl">{step.desc}</p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     {step.details.map((detail) => (
                       <span key={detail} className="chip">{detail}</span>
@@ -80,18 +80,18 @@ export default function HowItWorks() {
                   </div>
                 </div>
                 {idx < steps.length - 1 && (
-                  <ArrowRight size={20} className="hidden md:block text-brand-gold flex-shrink-0" />
+                  <ArrowRight size={20} className="hidden md:block text-brand-primary flex-shrink-0" />
                 )}
               </div>
             </motion.div>
           ))}
         </div>
 
-        <div className="rounded-2xl border border-line bg-brand-matte p-10 md:p-14 text-center space-y-6 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gold-tint" />
+        <div className="rounded-2xl border border-line bg-brand-surface p-10 md:p-14 text-center space-y-6 relative overflow-hidden">
+          <div className="absolute inset-0 bg-primary-tint" />
           <div className="relative z-10 space-y-6">
-            <h3 className="font-display text-3xl md:text-4xl font-semibold text-brand-white">Ready when you are</h3>
-            <p className="text-brand-silver max-w-lg mx-auto">
+            <h3 className="font-display text-3xl md:text-4xl font-semibold text-brand-ink">Ready when you are</h3>
+            <p className="text-brand-subtle max-w-lg mx-auto">
               Browse what’s available today, or tell us what you’re dreaming of and we’ll go find it.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">

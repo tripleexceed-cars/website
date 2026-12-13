@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { 
   Plus, Edit, Trash2, Search, Filter, 
   ChevronRight, LayoutGrid, List as ListIcon,
-  Shield, Package
+  Shield, Package, Copy
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabaseService } from '../../lib/supabaseService';
@@ -58,6 +58,22 @@ export default function AdminInventory() {
     });
   };
 
+  const handleDuplicate = async (vehicle: any) => {
+    try {
+      const saved = await supabaseService.saveVehicle({
+        ...vehicle,
+        id: undefined,
+        name: `${vehicle.name} (copy)`,
+        isFeatured: false,
+        isNewArrival: false,
+        isPublished: false
+      });
+      setVehicles(prev => [saved, ...prev]);
+    } catch (err: any) {
+      alert(`Could not duplicate this car: ${err?.message || err}`);
+    }
+  };
+
   const handleMigrateImages = async () => {
     if (!window.confirm('Move all legacy images to Supabase Storage? This runs once and may take a minute.')) {
       return;
@@ -87,13 +103,13 @@ export default function AdminInventory() {
   );
 
   return (
-    <div className="min-h-screen bg-brand-black pt-24 pb-12">
+    <div className="min-h-screen bg-brand-bg pt-24 pb-12">
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-8">
           <div className="space-y-4">
             <div className="flex items-center space-x-4">
-              <span className="w-8 h-[1px] bg-brand-gold" />
-              <span className="text-brand-gold uppercase tracking-[0.12em] text-[10px] font-bold">Asset Management</span>
+              <span className="w-8 h-[1px] bg-brand-primary" />
+              <span className="text-brand-primary uppercase tracking-[0.12em] text-[10px] font-bold">Asset Management</span>
             </div>
             <h1 className="text-4xl font-display font-medium">Fleet Inventory</h1>
           </div>
@@ -110,14 +126,14 @@ export default function AdminInventory() {
         </div>
 
         {hasLegacyImages && (
-          <div className="rounded-xl border border-line bg-brand-matte p-5 md:p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="rounded-xl border border-line bg-brand-surface p-5 md:p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gold-tint text-brand-gold flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-primary-tint text-brand-primary flex items-center justify-center flex-shrink-0">
                 <Package size={20} />
               </div>
               <div>
-                <p className="font-semibold text-brand-white">Speed up the fleet page</p>
-                <p className="text-sm text-brand-silver mt-1 max-w-2xl">
+                <p className="font-semibold text-brand-ink">Speed up the fleet page</p>
+                <p className="text-sm text-brand-subtle mt-1 max-w-2xl">
                   Some cars still store their photos inside the database. Move them to Supabase Storage once and
                   the fleet listing will load from small image URLs instead of megabytes of base64 text.
                 </p>
@@ -134,7 +150,7 @@ export default function AdminInventory() {
         )}
 
         {(migrating || migrationResult) && (
-          <div className="mb-8 rounded-xl border border-line bg-brand-matte px-5 py-4 text-sm text-brand-silver">
+          <div className="mb-8 rounded-xl border border-line bg-brand-surface px-5 py-4 text-sm text-brand-subtle">
             {migrating && migrationProgress
               ? `Moving ${migrationProgress.current} of ${migrationProgress.total}: ${migrationProgress.name}`
               : migrationResult}
@@ -142,25 +158,25 @@ export default function AdminInventory() {
         )}
 
         {/* Controls */}
-        <div className="px-6 mb-8 border border-line bg-brand-matte">
+        <div className="px-6 mb-8 border border-line bg-brand-surface">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <Search className="text-brand-silver text-sm" size={16} />
+              <Search className="text-brand-subtle text-sm" size={16} />
               <input 
                 type="text" 
                 placeholder="Search by model or VIN..."
-                className="w-full bg-brand-matte border border-line py-3 px-4 text-xs tracking-wider uppercase focus:outline-none focus:border-brand-gold transition-colors text-brand-white"
+                className="w-full bg-brand-surface border border-line py-3 px-4 text-xs tracking-wider uppercase focus:outline-none focus:border-brand-primary transition-colors text-brand-ink"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <div className="flex gap-2">
-              <button className="px-4 py-2 text-[10px] uppercase tracking-wider font-bold text-brand-silver hover:text-brand-gold transition-all flex items-center gap-2">
+              <button className="px-4 py-2 text-[10px] uppercase tracking-wider font-bold text-brand-subtle hover:text-brand-primary transition-all flex items-center gap-2">
                 <Filter size={14} /> Filter
               </button>
-              <div className="flex bg-brand-matte p-1 border border-line">
-                <button className="p-2 bg-brand-gold text-brand-black"><LayoutGrid size={16} /></button>
-                <button className="p-2 text-brand-silver"><ListIcon size={16} /></button>
+              <div className="flex bg-brand-surface p-1 border border-line">
+                <button className="p-2 bg-brand-primary text-brand-bg"><LayoutGrid size={16} /></button>
+                <button className="p-2 text-brand-subtle"><ListIcon size={16} /></button>
               </div>
             </div>
           </div>
@@ -169,35 +185,45 @@ export default function AdminInventory() {
         {/* Grid */}
         {loading ? (
           <div className="py-32 flex justify-center">
-            <div className="w-12 h-12 border-2 border-brand-gold border-t-transparent animate-spin rounded-full" />
+            <div className="w-12 h-12 border-2 border-brand-primary border-t-transparent animate-spin rounded-full" />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {vehicles.filter(v => v.name.toLowerCase().includes(search.toLowerCase())).map((vehicle) => (
-              <div key={vehicle.id} className="rounded-xl border border-line bg-brand-matte overflow-hidden group">
+              <div key={vehicle.id} className="rounded-xl border border-line bg-brand-surface overflow-hidden group">
                 <div className="aspect-[16/10] overflow-hidden relative">
                   <img src={vehicle.images?.[0]} alt={vehicle.name} className="w-full h-full object-cover" />
                   <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10">
                     {vehicle.isFeatured && (
-                      <span className="rounded-md bg-brand-gold px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">Featured</span>
+                      <span className="rounded-md bg-brand-primary px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">Featured</span>
                     )}
                     {vehicle.isNewArrival && (
-                      <span className="rounded-md bg-slate-900 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">New arrival</span>
+                      <span className="rounded-md bg-brand-dark px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">New arrival</span>
                     )}
                     {vehicle.availabilityStatus && vehicle.availabilityStatus !== 'Available' && (
-                      <span className="rounded-md bg-brand-red px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">{vehicle.availabilityStatus}</span>
+                      <span className="rounded-md bg-brand-danger px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">{vehicle.availabilityStatus}</span>
+                    )}
+                    {vehicle.isPublished === false && (
+                      <span className="rounded-md bg-slate-800 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">Draft</span>
                     )}
                   </div>
                   <div className="absolute top-4 right-4 flex gap-2 z-10">
                     <button 
                       onClick={() => { setSelectedVehicle(vehicle); setIsModalOpen(true); }}
-                      className="p-2 bg-brand-black text-brand-gold hover:bg-brand-gold hover:text-black transition-all"
+                      className="p-2 bg-brand-bg text-brand-primary hover:bg-brand-primary hover:text-white transition-all"
                     >
                       <Edit size={14} />
                     </button>
+                    <button
+                      onClick={() => handleDuplicate(vehicle)}
+                      className="p-2 bg-brand-bg text-brand-ink hover:bg-brand-primary hover:text-white transition-all"
+                      aria-label={`Duplicate ${vehicle.name}`}
+                    >
+                      <Copy size={14} />
+                    </button>
                     <button 
                       onClick={() => handleDelete(vehicle.id)}
-                      className="p-2 bg-brand-black text-red-600 hover:bg-red-500 hover:text-white transition-all"
+                      className="p-2 bg-brand-bg text-red-600 hover:bg-red-500 hover:text-white transition-all"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -206,27 +232,27 @@ export default function AdminInventory() {
                 <div className="p-5 space-y-3">
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="font-display font-medium text-brand-white">{vehicle.name}</h3>
-                      <p className="text-[10px] text-brand-silver uppercase tracking-wider">{vehicle.id}</p>
+                      <h3 className="font-display font-medium text-brand-ink">{vehicle.name}</h3>
+                      <p className="text-[10px] text-brand-subtle uppercase tracking-wider">{vehicle.id}</p>
                     </div>
                     <div className="text-right">
                       {vehicle.promoPriceUSD ? (
                         <>
-                          <span className="text-brand-silver line-through text-xs mr-2">${vehicle.priceUSD?.toLocaleString()}</span>
-                          <span className="text-brand-gold font-bold">${vehicle.promoPriceUSD?.toLocaleString()}</span>
+                          <span className="text-brand-subtle line-through text-xs mr-2">${vehicle.priceUSD?.toLocaleString()}</span>
+                          <span className="text-brand-primary font-bold">${vehicle.promoPriceUSD?.toLocaleString()}</span>
                         </>
                       ) : (
-                        <span className="text-brand-gold font-bold">${vehicle.priceUSD?.toLocaleString()}</span>
+                        <span className="text-brand-primary font-bold">${vehicle.priceUSD?.toLocaleString()}</span>
                       )}
                     </div>
                   </div>
                   
                   <div className="pt-3 border-t border-line flex justify-between items-center">
-                    <div className="flex items-center gap-2 text-brand-gold">
+                    <div className="flex items-center gap-2 text-brand-primary">
                       <Shield size={12} />
                       <span className="text-[9px] uppercase tracking-wider font-bold">Verified Status</span>
                     </div>
-                    <span className="text-[9px] text-brand-silver uppercase tracking-wider">Added {new Date().toLocaleDateString()}</span>
+                    <span className="text-[9px] text-brand-subtle uppercase tracking-wider">Added {new Date().toLocaleDateString()}</span>
                   </div>
                 </div>
               </div>

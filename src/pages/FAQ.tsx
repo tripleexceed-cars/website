@@ -30,7 +30,7 @@ export default function FAQ() {
   ];
 
   return (
-    <div className="pb-24 bg-brand-black min-h-screen relative overflow-hidden">
+    <div className="pb-24 bg-brand-bg min-h-screen relative overflow-hidden">
       <PageHero
         eyebrow="Good questions"
         crumb="FAQ"
@@ -46,17 +46,17 @@ export default function FAQ() {
               <div
                 key={i}
                 className={`rounded-2xl border transition-colors ${
-                  open ? 'border-brand-gold bg-brand-matte' : 'border-line bg-brand-matte hover:border-line'
+                  open ? 'border-brand-primary bg-brand-surface' : 'border-line bg-brand-surface hover:border-line'
                 }`}
               >
                 <button
                   onClick={() => setOpenIndex(open ? null : i)}
                   className="w-full p-5 md:p-6 flex justify-between items-center gap-4 text-left"
                 >
-                  <span className="text-base md:text-lg font-medium text-brand-white">{item.q}</span>
+                  <span className="text-base md:text-lg font-medium text-brand-ink">{item.q}</span>
                   <ChevronDown
                     size={20}
-                    className={`text-brand-gold flex-shrink-0 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+                    className={`text-brand-primary flex-shrink-0 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
                   />
                 </button>
 
@@ -69,7 +69,7 @@ export default function FAQ() {
                       transition={{ duration: 0.3, ease: 'easeInOut' }}
                       className="overflow-hidden"
                     >
-                      <p className="px-5 md:px-6 pb-6 text-sm md:text-[15px] leading-relaxed text-brand-silver">
+                      <p className="px-5 md:px-6 pb-6 text-sm md:text-[15px] leading-relaxed text-brand-subtle">
                         {item.a}
                       </p>
                     </motion.div>
@@ -80,13 +80,13 @@ export default function FAQ() {
           })}
         </div>
 
-        <div className="rounded-2xl border border-brand-gold bg-brand-matte p-10 text-center space-y-5">
-          <div className="w-14 h-14 rounded-2xl bg-gold-tint flex items-center justify-center mx-auto text-brand-gold">
+        <div className="rounded-2xl border border-brand-primary bg-brand-surface p-10 text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-primary-tint flex items-center justify-center mx-auto text-brand-primary">
             <HelpCircle size={28} />
           </div>
           <div className="space-y-2">
-            <h3 className="font-display text-2xl font-semibold text-brand-white">Still wondering?</h3>
-            <p className="text-sm text-brand-silver max-w-sm mx-auto">Our team is happy to talk it through. No obligation.</p>
+            <h3 className="font-display text-2xl font-semibold text-brand-ink">Still wondering?</h3>
+            <p className="text-sm text-brand-subtle max-w-sm mx-auto">Our team is happy to talk it through. No obligation.</p>
           </div>
           <a href="/contact" className="btn-premium">Talk to us</a>
         </div>

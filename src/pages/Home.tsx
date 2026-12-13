@@ -77,7 +77,7 @@ export default function Home() {
   };
 
   return (
-    <div className="bg-brand-black min-h-screen">
+    <div className="bg-brand-bg min-h-screen">
       <Hero />
 
       {/* Search filters */}
@@ -85,9 +85,9 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-6">
           <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 items-end">
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-brand-silver">Search</label>
+              <label className="text-sm font-medium text-brand-subtle">Search</label>
               <div className="relative">
-                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-silver" />
+                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-subtle" />
                 <input
                   type="text"
                   placeholder="Make or model"
@@ -99,7 +99,7 @@ export default function Home() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-brand-silver">Source</label>
+              <label className="text-sm font-medium text-brand-subtle">Source</label>
               <select
                 value={filters.source}
                 onChange={(e) => setFilters({ ...filters, source: e.target.value })}
@@ -113,7 +113,7 @@ export default function Home() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-brand-silver">Brand</label>
+              <label className="text-sm font-medium text-brand-subtle">Brand</label>
               <select
                 value={filters.brand}
                 onChange={(e) => setFilters({ ...filters, brand: e.target.value })}
@@ -127,7 +127,7 @@ export default function Home() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-brand-silver">Condition</label>
+              <label className="text-sm font-medium text-brand-subtle">Condition</label>
               <select
                 value={filters.condition}
                 onChange={(e) => setFilters({ ...filters, condition: e.target.value })}
@@ -149,7 +149,7 @@ export default function Home() {
       </section>
 
       {/* Stats band */}
-      <section className="bg-brand-gold text-white py-10 md:py-14">
+      <section className="bg-brand-primary text-white py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           {STATS.map((stat) => (
             <div key={stat.label}>
@@ -167,8 +167,8 @@ export default function Home() {
       <section className="py-16 md:py-20 px-6 md:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12 space-y-3">
-            <h2 className="text-4xl md:text-5xl font-bold text-brand-white">Featured cars</h2>
-            <p className="text-brand-silver text-lg max-w-2xl mx-auto">
+            <h2 className="text-4xl md:text-5xl font-bold text-brand-ink">Featured cars</h2>
+            <p className="text-brand-subtle text-lg max-w-2xl mx-auto">
               A small, considered selection from our current inventory, each one inspected and ready to ship.
             </p>
           </div>
@@ -176,7 +176,7 @@ export default function Home() {
           {loadingFeatured ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="rounded-xl border border-line bg-brand-matte overflow-hidden animate-pulse">
+                <div key={i} className="rounded-xl border border-line bg-brand-surface overflow-hidden animate-pulse">
                   <div className="aspect-[16/11] bg-surface-dark" />
                   <div className="p-6 space-y-3">
                     <div className="h-4 w-3/4 rounded bg-surface-dark" />
@@ -201,7 +201,7 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="card-soft p-12 text-center text-brand-silver">
+            <div className="card-soft p-12 text-center text-brand-subtle">
               No featured cars right now. Browse the full fleet to see what is available.
             </div>
           )}
@@ -225,8 +225,8 @@ export default function Home() {
                   <span className="eyebrow-line" />
                   Just landed
                 </span>
-                <h2 className="text-4xl md:text-5xl font-bold text-brand-white">New arrivals</h2>
-                <p className="text-brand-silver text-lg max-w-2xl">
+                <h2 className="text-4xl md:text-5xl font-bold text-brand-ink">New arrivals</h2>
+                <p className="text-brand-subtle text-lg max-w-2xl">
                   Freshly sourced and recently added to the fleet, ready for inspection.
                 </p>
               </div>
@@ -254,7 +254,7 @@ export default function Home() {
       )}
 
       {/* What we do */}
-      <section className="py-16 md:py-20 bg-brand-matte border-y border-line">
+      <section className="py-16 md:py-20 bg-brand-surface border-y border-line">
         <div className="max-w-7xl mx-auto px-6 md:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div className="order-2 lg:order-1 rounded-xl overflow-hidden border border-line aspect-[4/3]">
             <img
@@ -266,22 +266,22 @@ export default function Home() {
 
           <div className="order-1 lg:order-2">
             <span className="eyebrow">What we do</span>
-            <h2 className="mt-3 text-3xl md:text-4xl font-bold text-brand-white leading-tight">
+            <h2 className="mt-3 text-3xl md:text-4xl font-bold text-brand-ink leading-tight">
               Everything it takes to get the right car home
             </h2>
-            <p className="mt-3 text-brand-silver leading-relaxed max-w-lg">
+            <p className="mt-3 text-brand-subtle leading-relaxed max-w-lg">
               One team, one point of contact, from the first search to the day the keys are in your hand.
             </p>
 
             <div className="mt-8 space-y-5">
               {SERVICES.map((service) => (
                 <div key={service.title} className="flex gap-4">
-                  <div className="w-12 h-12 rounded-lg bg-gold-tint flex items-center justify-center text-brand-gold flex-shrink-0">
+                  <div className="w-12 h-12 rounded-lg bg-primary-tint flex items-center justify-center text-brand-primary flex-shrink-0">
                     <service.icon size={22} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-brand-white">{service.title}</h3>
-                    <p className="text-sm text-brand-silver mt-1 leading-relaxed">{service.desc}</p>
+                    <h3 className="font-semibold text-brand-ink">{service.title}</h3>
+                    <p className="text-sm text-brand-subtle mt-1 leading-relaxed">{service.desc}</p>
                   </div>
                 </div>
               ))}
@@ -302,27 +302,27 @@ export default function Home() {
       <section className="py-16 md:py-20 bg-surface-dark border-y border-line px-6">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-10 space-y-3">
-            <h2 className="text-4xl md:text-5xl font-bold text-brand-white">Frequently asked questions</h2>
-            <p className="text-brand-silver text-lg">Everything you need to know before you start.</p>
+            <h2 className="text-4xl md:text-5xl font-bold text-brand-ink">Frequently asked questions</h2>
+            <p className="text-brand-subtle text-lg">Everything you need to know before you start.</p>
           </div>
 
           <div className="space-y-3">
             {FAQS.map((faq) => (
               <details
                 key={faq.q}
-                className="group rounded-xl border border-line bg-brand-matte"
+                className="group rounded-xl border border-line bg-brand-surface"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold text-brand-white [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold text-brand-ink [&::-webkit-details-marker]:hidden">
                   {faq.q}
-                  <ChevronDown size={18} className="text-brand-gold flex-shrink-0 transition-transform group-open:rotate-180" />
+                  <ChevronDown size={18} className="text-brand-primary flex-shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="px-5 pb-5 text-sm leading-relaxed text-brand-silver">{faq.a}</p>
+                <p className="px-5 pb-5 text-sm leading-relaxed text-brand-subtle">{faq.a}</p>
               </details>
             ))}
           </div>
 
           <div className="text-center mt-8">
-            <Link to="/faq" className="text-sm font-semibold text-brand-gold hover:text-brand-gold-light transition-colors">
+            <Link to="/faq" className="text-sm font-semibold text-brand-primary hover:text-brand-primary-strong transition-colors">
               See all questions
             </Link>
           </div>

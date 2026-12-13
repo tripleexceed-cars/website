@@ -90,17 +90,17 @@ export default function Login() {
 
   if (isClientLogin) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-brand-black px-4 py-12">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-brand-bg px-4 py-12">
         <Link to="/" className="flex items-center gap-2.5">
           <img src="/images/logo-racing.png" alt="Triple Exceed" className="h-8 w-auto object-contain brightness-0" />
-          <span className="font-display text-xl font-bold leading-none tracking-tight text-brand-white">
-            Triple <span className="text-brand-gold">Exceed</span>
+          <span className="font-display text-xl font-bold leading-none tracking-tight text-brand-ink">
+            Triple <span className="text-brand-primary">Exceed</span>
           </span>
         </Link>
 
-        <div className="mt-8 w-full max-w-md rounded-2xl border border-line bg-brand-matte p-6 shadow-sm sm:p-8">
-          <h1 className="text-2xl font-bold text-brand-white">Welcome back</h1>
-          <p className="mt-1 text-sm text-brand-silver">
+        <div className="mt-8 w-full max-w-md rounded-2xl border border-line bg-brand-surface p-6 shadow-sm sm:p-8">
+          <h1 className="text-2xl font-bold text-brand-ink">Welcome back</h1>
+          <p className="mt-1 text-sm text-brand-subtle">
             Log in to see your reservations, deliveries and saved cars.
           </p>
 
@@ -119,7 +119,7 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-brand-white">Email address</label>
+              <label className="mb-1.5 block text-sm font-medium text-brand-ink">Email address</label>
               <input
                 type="email"
                 required
@@ -133,10 +133,10 @@ export default function Login() {
 
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label className="block text-sm font-medium text-brand-white">Password</label>
+                <label className="block text-sm font-medium text-brand-ink">Password</label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-medium text-brand-gold hover:underline"
+                  className="text-xs font-medium text-brand-primary hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -154,7 +154,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-brand-silver transition-colors hover:text-brand-white"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-brand-subtle transition-colors hover:text-brand-ink"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -168,15 +168,15 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-brand-silver">
+          <p className="mt-6 text-center text-sm text-brand-subtle">
             New to Triple Exceed?{' '}
-            <Link to="/signup" className="font-semibold text-brand-gold hover:underline">
+            <Link to="/signup" className="font-semibold text-brand-primary hover:underline">
               Create an account
             </Link>
           </p>
         </div>
 
-        <p className="mt-6 text-center text-xs text-brand-silver">
+        <p className="mt-6 text-center text-xs text-brand-subtle">
           © {new Date().getFullYear()} Triple Exceed. All rights reserved.
         </p>
       </div>
@@ -184,9 +184,9 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-black flex">
+    <div className="min-h-screen bg-brand-bg flex">
       {/* Left Column: Hero Showcase */}
-      <div className="hidden lg:flex w-1/2 relative overflow-hidden bg-brand-black items-end pb-16 pl-16">
+      <div className="hidden lg:flex w-1/2 relative overflow-hidden bg-brand-bg items-end pb-16 pl-16">
         <div className="absolute inset-0">
           <img 
             src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&q=80&w=2000" 
@@ -195,21 +195,21 @@ export default function Login() {
           />
         </div>
         
-        <div className="relative z-10 w-full max-w-xl rounded-2xl bg-brand-matte border border-line p-8 md:p-10">
+        <div className="relative z-10 w-full max-w-xl rounded-2xl bg-brand-surface border border-line p-8 md:p-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.2 }}
             className="space-y-6"
           >
-            <div className="w-16 h-[2px] bg-brand-gold" />
-            <h1 className="text-5xl font-display font-medium text-brand-white leading-[1.1] tracking-tight">
-              Triple Exceed <br/> <span className="text-brand-silver">Automobile Ltd.</span>
+            <div className="w-16 h-[2px] bg-brand-primary" />
+            <h1 className="text-5xl font-display font-medium text-brand-ink leading-[1.1] tracking-tight">
+              Triple Exceed <br/> <span className="text-brand-subtle">Automobile Ltd.</span>
             </h1>
-            <p className="text-brand-silver text-sm font-sans tracking-wide max-w-md leading-relaxed">
+            <p className="text-brand-subtle text-sm font-sans tracking-wide max-w-md leading-relaxed">
               Global logistics and luxury automotive sourcing. Authorized personnel portal. All access vectors are strictly monitored.
             </p>
-            <div className="flex items-center gap-3 text-brand-gold text-xs uppercase tracking-wider font-bold pt-4">
+            <div className="flex items-center gap-3 text-brand-primary text-xs uppercase tracking-wider font-bold pt-4">
               <Shield size={14} />
               <span>High Security Enclave</span>
             </div>
@@ -230,15 +230,15 @@ export default function Login() {
         >
           <div className="mb-12 space-y-3">
             <div className="flex items-center gap-3">
-              <span className="w-6 h-[1px] bg-brand-gold" />
-              <span className="text-brand-gold font-bold uppercase tracking-[0.12em] text-[10px]">
+              <span className="w-6 h-[1px] bg-brand-primary" />
+              <span className="text-brand-primary font-bold uppercase tracking-[0.12em] text-[10px]">
                 {isClientLogin ? 'Client Portal' : 'Admin Nexus'}
               </span>
             </div>
-            <h2 className="text-3xl font-display font-medium text-brand-white">
+            <h2 className="text-3xl font-display font-medium text-brand-ink">
               {requireReset ? 'Mandatory Key Reset' : 'Authentication Gateway'}
             </h2>
-            <p className="text-brand-silver text-xs font-sans tracking-wide">
+            <p className="text-brand-subtle text-xs font-sans tracking-wide">
               {isClientLogin ? 'Access your exclusive vehicle portfolio.' : 'Provide your security credentials to establish a protected connection.'}
             </p>
           </div>
@@ -254,24 +254,24 @@ export default function Login() {
                 className="luxury-glass p-8 space-y-6 relative overflow-hidden group"
               >
                 
-                <div className="p-4 bg-gold-tint border border-brand-gold mb-6">
-                  <p className="text-brand-gold text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
+                <div className="p-4 bg-primary-tint border border-brand-primary mb-6">
+                  <p className="text-brand-primary text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
                     <Lock size={12} /> Security Protocol
                   </p>
-                  <p className="text-brand-silver text-[11px] leading-relaxed">
-                    Officer <span className="text-brand-gold font-bold">{pendingUser.name}</span>, your temporary access code must be replaced with a permanent cryptographic key before proceeding.
+                  <p className="text-brand-subtle text-[11px] leading-relaxed">
+                    Officer <span className="text-brand-primary font-bold">{pendingUser.name}</span>, your temporary access code must be replaced with a permanent cryptographic key before proceeding.
                   </p>
                 </div>
                 
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">New Permanent Key</label>
+                    <label className="text-[10px] uppercase tracking-wider text-brand-primary font-bold">New Permanent Key</label>
                     <div className="relative group/input">
-                      <Key className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within/input:text-brand-gold transition-colors" size={16} />
+                      <Key className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-subtle group-focus-within/input:text-brand-primary transition-colors" size={16} />
                       <input 
                         type={showNewPassword ? "text" : "password"} 
                         required
-                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-surface-dark transition-all text-brand-white"
+                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-primary focus:bg-surface-dark transition-all text-brand-ink"
                         placeholder="••••••••"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
@@ -279,7 +279,7 @@ export default function Login() {
                       <button 
                         type="button" 
                         onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-silver hover:text-brand-gold transition-colors p-1"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-subtle hover:text-brand-primary transition-colors p-1"
                       >
                         {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                       </button>
@@ -287,13 +287,13 @@ export default function Login() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Confirm Permanent Key</label>
+                    <label className="text-[10px] uppercase tracking-wider text-brand-primary font-bold">Confirm Permanent Key</label>
                     <div className="relative group/input">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within/input:text-brand-gold transition-colors" size={16} />
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-subtle group-focus-within/input:text-brand-primary transition-colors" size={16} />
                       <input 
                         type={showConfirmPassword ? "text" : "password"} 
                         required
-                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-surface-dark transition-all text-brand-white"
+                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-primary focus:bg-surface-dark transition-all text-brand-ink"
                         placeholder="••••••••"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
@@ -301,7 +301,7 @@ export default function Login() {
                       <button 
                         type="button" 
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-silver hover:text-brand-gold transition-colors p-1"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-subtle hover:text-brand-primary transition-colors p-1"
                       >
                         {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                       </button>
@@ -334,13 +334,13 @@ export default function Login() {
                 
                 <div className="space-y-5">
                   <div className="space-y-2">
-                    <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Username</label>
+                    <label className="text-[10px] uppercase tracking-wider text-brand-primary font-bold">Username</label>
                     <div className="relative group/input">
-                      <User className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within/input:text-brand-gold transition-colors" size={16} />
+                      <User className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-subtle group-focus-within/input:text-brand-primary transition-colors" size={16} />
                       <input 
                         type="text" 
                         required
-                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-4 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-surface-dark transition-all text-brand-white"
+                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-4 text-xs tracking-wider focus:outline-none focus:border-brand-primary focus:bg-surface-dark transition-all text-brand-ink"
                         placeholder="identity_str"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
@@ -350,15 +350,15 @@ export default function Login() {
 
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                      <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold">Access Key</label>
-                      <a href="#" className="text-[9px] text-brand-silver hover:text-brand-gold transition-colors uppercase tracking-wider font-bold">Forgot Key?</a>
+                      <label className="text-[10px] uppercase tracking-wider text-brand-primary font-bold">Access Key</label>
+                      <a href="#" className="text-[9px] text-brand-subtle hover:text-brand-primary transition-colors uppercase tracking-wider font-bold">Forgot Key?</a>
                     </div>
                     <div className="relative group/input">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-silver group-focus-within/input:text-brand-gold transition-colors" size={16} />
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-subtle group-focus-within/input:text-brand-primary transition-colors" size={16} />
                       <input 
                         type={showPassword ? "text" : "password"} 
                         required
-                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-gold focus:bg-surface-dark transition-all text-brand-white"
+                        className="w-full bg-surface-dark border border-line py-3.5 pl-12 pr-12 text-xs tracking-wider focus:outline-none focus:border-brand-primary focus:bg-surface-dark transition-all text-brand-ink"
                         placeholder="••••••••"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -366,7 +366,7 @@ export default function Login() {
                       <button 
                         type="button" 
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-silver hover:text-brand-gold transition-colors p-1"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-subtle hover:text-brand-primary transition-colors p-1"
                       >
                         {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                       </button>
@@ -390,7 +390,7 @@ export default function Login() {
             )}
           </AnimatePresence>
 
-          <p className="text-left mt-8 text-[10px] uppercase tracking-wider text-brand-silver">
+          <p className="text-left mt-8 text-[10px] uppercase tracking-wider text-brand-subtle">
             &copy; {new Date().getFullYear()} Triple Exceed Automobile Ltd.
           </p>
         </motion.div>

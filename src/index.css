@@ -1,26 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-accent: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-accent: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   /* Light professional palette */
-  --color-brand-black: #F8FAFC;
-  --color-brand-white: #1E293B;
-  --color-brand-gold: #2563EB;
-  --color-brand-gold-light: #1D4ED8;
-  --color-brand-gold-muted: #1D4ED8;
-  --color-brand-red: #DC2626;
-  --color-brand-silver: #64748B;
-  --color-brand-matte: #FFFFFF;
+  --color-brand-bg: #F8FAFC;
+  --color-brand-ink: #1E293B;
+  --color-brand-primary: #2563EB;
+  --color-brand-primary-strong: #1D4ED8;
+  --color-brand-primary-soft: #60A5FA;
+  --color-brand-danger: #DC2626;
+  --color-brand-subtle: #64748B;
+  --color-brand-surface: #FFFFFF;
   --color-surface-dark: #F1F5F9;
   --color-surface-card: #FFFFFF;
   --color-line: #E2E8F0;
   --color-line-strong: #CBD5E1;
-  --color-gold-tint: #DBEAFE;
+  --color-primary-tint: #DBEAFE;
   --color-red-tint: #FEE2E2;
   --color-green-tint: #DCFCE7;
   --color-blue-tint: #DBEAFE;
@@ -28,6 +28,12 @@
   --color-purple-tint: #F3E8FF;
   --color-emerald-tint: #D1FAE5;
   --color-ink-muted: #64748B;
+
+  /* Dark surfaces, used by the footer and dark bars */
+  --color-brand-dark: #0F172A;
+  --color-brand-dark-soft: #1B2536;
+  --color-brand-dark-line: #26334A;
+  --color-brand-dark-muted: #94A3B8;
 
   --animate-marquee: marquee 40s linear infinite;
 
@@ -47,7 +53,7 @@
   }
 
   body {
-    @apply bg-brand-black text-brand-white font-sans antialiased;
+    @apply bg-brand-bg text-brand-ink font-sans antialiased;
   }
 
   ::selection {
@@ -58,43 +64,52 @@
   h1, h2, h3, h4 {
     letter-spacing: -0.02em;
   }
+
+  h1, h2 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
   .luxury-glass {
-    @apply bg-brand-matte border border-line rounded-xl transition-colors duration-200 hover:border-line-strong;
+    @apply bg-brand-surface border border-line rounded-xl transition-colors duration-200 hover:border-line-strong;
   }
 
   .btn-premium {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-brand-gold text-brand-gold text-sm font-semibold transition-colors duration-150 hover:bg-brand-gold hover:text-white disabled:border-line disabled:text-brand-silver disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-brand-primary text-brand-primary text-sm font-semibold transition-colors duration-150 hover:bg-brand-primary hover:text-white disabled:border-line disabled:text-brand-subtle disabled:pointer-events-none;
   }
 
   .btn-premium-filled {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-brand-gold text-white text-sm font-semibold transition-colors duration-150 hover:bg-brand-gold-light disabled:bg-surface-dark disabled:text-brand-silver disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-brand-primary text-white text-sm font-semibold transition-colors duration-150 hover:bg-brand-primary-strong disabled:bg-surface-dark disabled:text-brand-subtle disabled:pointer-events-none;
   }
 
   .nav-link {
-    @apply relative text-sm font-medium transition-colors duration-150 text-brand-silver hover:text-brand-white;
+    @apply relative text-sm font-medium transition-colors duration-150 text-brand-subtle hover:text-brand-ink;
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-gold;
+    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-primary;
   }
 
   .eyebrow-line {
-    @apply inline-block w-6 h-px bg-brand-gold;
+    @apply inline-block w-6 h-px bg-brand-primary;
   }
 
   .card-soft {
-    @apply bg-brand-matte border border-line rounded-xl;
+    @apply bg-brand-surface border border-line rounded-xl;
   }
 
   .input-soft {
-    @apply w-full rounded-lg bg-brand-matte border border-line px-4 py-2.5 text-sm text-brand-white placeholder:text-brand-silver transition-colors duration-150 focus:outline-none focus:border-brand-gold;
+    @apply w-full rounded-lg bg-brand-surface border border-line px-4 py-2.5 text-sm text-brand-ink placeholder:text-brand-subtle transition-colors duration-150 focus:outline-none focus:border-brand-primary;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-dark px-2.5 py-1 text-[11px] font-medium text-brand-silver;
+    @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-dark px-2.5 py-1 text-[11px] font-medium text-brand-subtle;
   }
 }
 
@@ -122,5 +137,20 @@
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* Respect the visitor's motion setting */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

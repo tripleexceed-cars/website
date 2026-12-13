@@ -2,9 +2,13 @@ import { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { FavoritesProvider } from './contexts/FavoritesContext';
+import { SiteConfigProvider } from './contexts/SiteConfigContext';
+import { CompareProvider } from './contexts/CompareContext';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import NetworkStatus from './components/common/NetworkStatus';
+import RouteMeta from './components/common/RouteMeta';
+import CompareBar from './components/common/CompareBar';
 
 const Home = lazy(() => import('./pages/Home'));
 const Marketplace = lazy(() => import('./pages/Marketplace'));
@@ -21,6 +25,7 @@ const Services = lazy(() => import('./pages/Services'));
 const FAQ = lazy(() => import('./pages/FAQ'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Track = lazy(() => import('./pages/Track'));
+const Compare = lazy(() => import('./pages/Compare'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -39,13 +44,14 @@ function AppContent() {
   return (
     <div className="relative flex min-h-screen flex-col">
       <ScrollToTop />
+      <RouteMeta />
       <NetworkStatus />
       {!chromeless && <Navbar />}
       <main className="flex-grow">
         <Suspense
           fallback={
             <div className="flex min-h-[60vh] items-center justify-center">
-              <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-gold border-t-transparent" />
+              <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" />
             </div>
           }
         >
@@ -59,6 +65,7 @@ function AppContent() {
             <Route path="/track" element={<Track />} />
             <Route path="/marketplace" element={<Marketplace />} />
             <Route path="/vehicle/:id" element={<VehicleDetail />} />
+            <Route path="/compare" element={<Compare />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
@@ -74,6 +81,7 @@ function AppContent() {
         </Suspense>
       </main>
       {!chromeless && <Footer />}
+      {!chromeless && <CompareBar />}
     </div>
   );
 }
@@ -82,9 +90,13 @@ export default function App() {
   return (
     <Router>
       <AuthProvider>
-        <FavoritesProvider>
-          <AppContent />
-        </FavoritesProvider>
+        <SiteConfigProvider>
+          <FavoritesProvider>
+            <CompareProvider>
+              <AppContent />
+            </CompareProvider>
+          </FavoritesProvider>
+        </SiteConfigProvider>
       </AuthProvider>
     </Router>
   );

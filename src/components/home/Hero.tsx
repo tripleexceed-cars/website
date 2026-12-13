@@ -25,7 +25,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 rounded-md border border-white/30 bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-gold"
+            className="inline-flex items-center gap-2 rounded-md border border-white/30 bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-primary"
           >
             Sourced from the USA &amp; China
           </motion.span>
@@ -58,14 +58,14 @@ export default function Hero() {
           >
             <button
               onClick={() => navigate('/marketplace')}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-gold px-6 py-3 text-sm font-semibold text-white hover:bg-brand-gold-light transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-primary px-6 py-3 text-sm font-semibold text-white hover:bg-brand-primary-strong transition-colors"
             >
               Browse cars
               <ArrowRight size={16} />
             </button>
             <button
               onClick={() => navigate('/contact')}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/60 px-6 py-3 text-sm font-semibold text-white hover:bg-white hover:text-brand-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/60 px-6 py-3 text-sm font-semibold text-white hover:bg-white hover:text-brand-ink transition-colors"
             >
               Talk to us
             </button>
@@ -78,13 +78,13 @@ export default function Hero() {
             className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-white/85 text-sm"
           >
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" /> 200-point inspection
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-primary" /> 200-point inspection
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" /> Door-to-door delivery
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-primary" /> Door-to-door delivery
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" /> Customs handled
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-primary" /> Customs handled
             </span>
           </motion.div>
         </div>

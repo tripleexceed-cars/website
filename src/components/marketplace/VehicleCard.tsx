@@ -1,14 +1,19 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ArrowUpRight, MapPin, Heart } from 'lucide-react';
+import { ShieldCheck, ArrowUpRight, MapPin, Heart, ArrowLeftRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useFavorites } from '../../contexts/FavoritesContext';
+import { useSiteConfig } from '../../contexts/SiteConfigContext';
+import { useCompare } from '../../contexts/CompareContext';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80';
 
 export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key }) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isComparing, toggleCompare, items, max } = useCompare();
   const favored = isFavorite(vehicle.id);
+  const comparing = isComparing(vehicle.id);
+  const compareFull = items.length >= max && !comparing;
   const [hovered, setHovered] = useState(false);
 
   const images: string[] = vehicle.images && vehicle.images.length ? vehicle.images : [FALLBACK_IMAGE];
@@ -17,7 +22,10 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
   const promo = Number(vehicle.promoPriceUSD) || 0;
   const mileage = Number(vehicle.mileage) || 0;
   const effectivePrice = promo > 0 ? promo : price;
-  const monthly = Math.round(effectivePrice / 60);
+  const { config } = useSiteConfig();
+  const estimateMonths = config.estimateMonths > 0 ? config.estimateMonths : 60;
+  const monthly = Math.round(effectivePrice / estimateMonths);
+  const showEstimate = config.estimateEnabled && monthly > 0;
 
   const status = vehicle.availabilityStatus;
   const sold = status === 'Sold';
@@ -25,7 +33,7 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
 
   return (
     <Link to={`/vehicle/${vehicle.id}`} className="block group">
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-brand-matte transition-all duration-500 hover:-translate-y-1.5 hover:border-brand-gold">
+      <div className="relative overflow-hidden rounded-2xl border border-line bg-brand-surface transition-all duration-500 hover:-translate-y-1.5 hover:border-brand-primary">
         {/* Image */}
         <div
           className="relative aspect-[16/11] overflow-hidden bg-surface-dark"
@@ -34,12 +42,12 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
         >
           <div className="absolute top-4 left-4 z-10 flex flex-col gap-1.5">
             {vehicle.isNewArrival && !sold && (
-              <span className="rounded-md bg-slate-900 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="rounded-md bg-brand-dark px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                 New arrival
               </span>
             )}
             {promo > 0 && !sold && !reserved && (
-              <span className="rounded-md bg-brand-gold px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="rounded-md bg-brand-primary px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                 Special offer
               </span>
             )}
@@ -49,7 +57,7 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
               </span>
             )}
             {sold && (
-              <span className="rounded-md bg-brand-red px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="rounded-md bg-brand-danger px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                 Sold
               </span>
             )}
@@ -58,6 +66,8 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
           <img
             src={hovered && secondary ? secondary : images[0]}
             alt={vehicle.name}
+            width={800}
+            height={550}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -73,17 +83,32 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
             <button
               onClick={(e) => { e.preventDefault(); toggleFavorite(vehicle.id); }}
               className="w-9 h-9 rounded-full flex items-center justify-center bg-white/90 border border-line hover:bg-white transition-colors"
-              aria-label="Save vehicle"
+              aria-label={favored ? 'Remove from saved cars' : 'Save vehicle'}
             >
-              <Heart size={15} className={favored ? 'fill-brand-gold text-brand-gold' : 'text-brand-white'} />
+              <Heart size={15} className={favored ? 'fill-brand-primary text-brand-primary' : 'text-brand-ink'} />
             </button>
-            <span className="rounded-full bg-white/90 border border-line px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand-silver flex items-center gap-1">
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                if (compareFull) return;
+                toggleCompare({ id: vehicle.id, name: vehicle.name, image: images[0] });
+              }}
+              className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${
+                comparing ? 'bg-brand-primary border-brand-primary text-white' : 'bg-white/90 border-line text-brand-ink hover:bg-white'
+              } ${compareFull ? 'cursor-not-allowed opacity-50' : ''}`}
+              aria-label={comparing ? 'Remove from compare' : 'Add to compare'}
+              aria-pressed={comparing}
+              title={compareFull ? 'You can compare 3 cars at a time' : 'Add to compare'}
+            >
+              <ArrowLeftRight size={15} />
+            </button>
+            <span className="rounded-full bg-white/90 border border-line px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand-subtle flex items-center gap-1">
               <MapPin size={10} /> {vehicle.sourceCountry}
             </span>
           </div>
 
           {/* Condition chip bottom-left */}
-          <span className="absolute bottom-4 left-4 rounded-md bg-brand-gold text-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+          <span className="absolute bottom-4 left-4 rounded-md bg-brand-primary text-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
             {vehicle.condition}
           </span>
         </div>
@@ -91,25 +116,25 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
         {/* Content */}
         <div className="p-6 space-y-5">
           <div className="flex items-start justify-between gap-4">
-            <h3 className="font-display text-lg font-semibold leading-snug text-brand-white">
+            <h3 className="font-display text-lg font-semibold leading-snug text-brand-ink">
               {vehicle.name}
             </h3>
             <div className="text-right shrink-0">
               {promo > 0 ? (
                 <>
-                  <p className="text-xs text-brand-silver line-through">${price.toLocaleString()}</p>
-                  <p className="font-display text-lg font-semibold text-brand-gold">${promo.toLocaleString()}</p>
+                  <p className="text-xs text-brand-subtle line-through">${price.toLocaleString()}</p>
+                  <p className="font-display text-lg font-semibold text-brand-primary">${promo.toLocaleString()}</p>
                 </>
               ) : (
-                <p className="font-display text-lg font-semibold text-brand-gold">${price.toLocaleString()}</p>
+                <p className="font-display text-lg font-semibold text-brand-primary">${price.toLocaleString()}</p>
               )}
-              {effectivePrice > 0 && (
-                <p className="text-[10px] text-brand-silver">≈ ${monthly.toLocaleString()}/mo</p>
+              {showEstimate && (
+                <p className="text-[10px] text-brand-subtle">≈ ${monthly.toLocaleString()}/mo</p>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-brand-silver">
+          <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-brand-subtle">
             <span>{vehicle.year}</span>
             <span className="w-1 h-1 rounded-full bg-line-strong" />
             <span>{vehicle.fuelType}</span>
@@ -124,11 +149,11 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
           </div>
 
           <div className="flex justify-between items-center pt-4 border-t border-line">
-            <div className="flex items-center gap-1.5 text-brand-gold">
+            <div className="flex items-center gap-1.5 text-brand-primary">
               <ShieldCheck size={14} />
               <span className="text-[11px] font-medium">Inspected</span>
             </div>
-            <div className="flex items-center gap-1.5 text-brand-silver group-hover:text-brand-gold transition-colors text-[12px] font-medium">
+            <div className="flex items-center gap-1.5 text-brand-subtle group-hover:text-brand-primary transition-colors text-[12px] font-medium">
               {sold ? 'View details' : reserved ? 'Reserved' : 'View details'}
               <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </div>

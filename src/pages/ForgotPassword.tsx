@@ -25,23 +25,23 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-brand-black px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-brand-bg px-4 py-12">
       <Link to="/" className="flex items-center gap-2.5">
         <img src="/images/logo-racing.png" alt={SITE_NAME} className="h-8 w-auto object-contain brightness-0" />
-        <span className="font-display text-xl font-bold leading-none tracking-tight text-brand-white">
-          Triple <span className="text-brand-gold">Exceed</span>
+        <span className="font-display text-xl font-bold leading-none tracking-tight text-brand-ink">
+          Triple <span className="text-brand-primary">Exceed</span>
         </span>
       </Link>
 
-      <div className="mt-8 w-full max-w-md rounded-2xl border border-line bg-brand-matte p-6 shadow-sm sm:p-8">
+      <div className="mt-8 w-full max-w-md rounded-2xl border border-line bg-brand-surface p-6 shadow-sm sm:p-8">
         {submitted ? (
           <div className="text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
               <MailCheck size={24} />
             </div>
-            <h1 className="mt-4 text-2xl font-bold text-brand-white">Request received</h1>
-            <p className="mt-2 text-sm leading-relaxed text-brand-silver">
-              If an account exists for <span className="font-medium text-brand-white">{email}</span>, our team
+            <h1 className="mt-4 text-2xl font-bold text-brand-ink">Request received</h1>
+            <p className="mt-2 text-sm leading-relaxed text-brand-subtle">
+              If an account exists for <span className="font-medium text-brand-ink">{email}</span>, our team
               will contact you shortly with a temporary password.
             </p>
             <Link to="/login" className="btn-premium-filled mt-6 inline-flex">
@@ -50,8 +50,8 @@ export default function ForgotPassword() {
           </div>
         ) : (
           <>
-            <h1 className="text-2xl font-bold text-brand-white">Reset your password</h1>
-            <p className="mt-1 text-sm text-brand-silver">
+            <h1 className="text-2xl font-bold text-brand-ink">Reset your password</h1>
+            <p className="mt-1 text-sm text-brand-subtle">
               Enter the email you signed up with and our team will send you a temporary password.
             </p>
 
@@ -63,7 +63,7 @@ export default function ForgotPassword() {
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-brand-white">Email address</label>
+                <label className="mb-1.5 block text-sm font-medium text-brand-ink">Email address</label>
                 <input
                   type="email"
                   required
@@ -82,7 +82,7 @@ export default function ForgotPassword() {
 
             <Link
               to="/login"
-              className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-silver transition-colors hover:text-brand-white"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-subtle transition-colors hover:text-brand-ink"
             >
               <ArrowLeft size={15} /> Back to login
             </Link>
@@ -90,7 +90,7 @@ export default function ForgotPassword() {
         )}
       </div>
 
-      <p className="mt-6 text-center text-xs text-brand-silver">
+      <p className="mt-6 text-center text-xs text-brand-subtle">
         © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
       </p>
     </div>

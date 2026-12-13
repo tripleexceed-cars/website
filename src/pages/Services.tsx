@@ -41,7 +41,7 @@ export default function Services() {
   };
 
   return (
-    <div className="pb-24 bg-brand-black min-h-screen relative overflow-hidden">
+    <div className="pb-24 bg-brand-bg min-h-screen relative overflow-hidden">
       <PageHero
         eyebrow="What we do"
         crumb="Services"
@@ -59,13 +59,13 @@ export default function Services() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.06, duration: 0.5 }}
               viewport={{ once: true }}
-              className="group rounded-2xl border border-line bg-brand-matte p-7 transition-all duration-400 hover:border-brand-gold hover:bg-brand-matte hover:-translate-y-1"
+              className="group rounded-2xl border border-line bg-brand-surface p-7 transition-all duration-400 hover:border-brand-primary hover:bg-brand-surface hover:-translate-y-1"
             >
-              <div className="w-12 h-12 rounded-2xl bg-gold-tint border border-brand-gold flex items-center justify-center text-brand-gold group-hover:bg-brand-gold group-hover:text-brand-black transition-all duration-300">
+              <div className="w-12 h-12 rounded-2xl bg-primary-tint border border-brand-primary flex items-center justify-center text-brand-primary group-hover:bg-brand-primary group-hover:text-brand-bg transition-all duration-300">
                 {service.icon}
               </div>
-              <h3 className="mt-6 text-lg font-semibold text-brand-white">{service.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-brand-silver">{service.desc}</p>
+              <h3 className="mt-6 text-lg font-semibold text-brand-ink">{service.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-brand-subtle">{service.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -80,10 +80,10 @@ export default function Services() {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
             </div>
-            <div className="absolute -bottom-5 left-5 right-5 rounded-lg border border-line bg-brand-matte px-4 py-3 flex items-center justify-between">
+            <div className="absolute -bottom-5 left-5 right-5 rounded-lg border border-line bg-brand-surface px-4 py-3 flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.12em] text-brand-gold">Featured sourcing</p>
-                <p className="text-sm font-medium text-brand-white">Range Rover SV 2026</p>
+                <p className="text-[10px] uppercase tracking-[0.12em] text-brand-primary">Featured sourcing</p>
+                <p className="text-sm font-medium text-brand-ink">Range Rover SV 2026</p>
               </div>
               <span className="chip !text-[9px]"><MapPin size={10} /> Houston hub</span>
             </div>
@@ -92,10 +92,10 @@ export default function Services() {
           <div className="order-1 lg:order-2 space-y-7">
             <div className="space-y-4">
               <span className="eyebrow"><span className="eyebrow-line" />Bespoke division</span>
-              <h2 className="font-display text-4xl md:text-5xl font-semibold leading-tight text-brand-white">
+              <h2 className="font-display text-4xl md:text-5xl font-semibold leading-tight text-brand-ink">
                 Something a little out of the ordinary
               </h2>
-              <p className="text-brand-silver leading-relaxed max-w-lg">
+              <p className="text-brand-subtle leading-relaxed max-w-lg">
                 Beyond everyday imports, we take on special requests, from rare hypercars to
                 private auction wins and bespoke builds.
               </p>
@@ -108,10 +108,10 @@ export default function Services() {
                 'Rare and hypercar sourcing with secure escrow',
               ].map((spec) => (
                 <div key={spec} className="flex items-center gap-3 rounded-xl border border-line bg-surface-dark px-4 py-3">
-                  <span className="w-5 h-5 rounded-full bg-gold-tint flex items-center justify-center flex-shrink-0">
-                    <Check size={12} className="text-brand-gold" />
+                  <span className="w-5 h-5 rounded-full bg-primary-tint flex items-center justify-center flex-shrink-0">
+                    <Check size={12} className="text-brand-primary" />
                   </span>
-                  <span className="text-sm text-brand-silver">{spec}</span>
+                  <span className="text-sm text-brand-subtle">{spec}</span>
                 </div>
               ))}
             </div>
@@ -130,13 +130,13 @@ export default function Services() {
             { label: 'USA hub', loc: 'Houston, Texas, direct port terminal' },
             { label: 'China hub', loc: 'Shenzhen, Guangdong, global export' },
           ].map((hub) => (
-            <div key={hub.label} className="rounded-2xl border border-line bg-brand-matte p-6 flex items-start gap-4">
+            <div key={hub.label} className="rounded-2xl border border-line bg-brand-surface p-6 flex items-start gap-4">
               <span className="relative flex mt-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse" />
               </span>
               <div>
-                <p className="text-sm font-semibold text-brand-white">{hub.label}</p>
-                <p className="text-xs text-brand-silver mt-1">{hub.loc}</p>
+                <p className="text-sm font-semibold text-brand-ink">{hub.label}</p>
+                <p className="text-xs text-brand-subtle mt-1">{hub.loc}</p>
               </div>
             </div>
           ))}

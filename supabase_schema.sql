@@ -167,11 +167,13 @@ CREATE TABLE IF NOT EXISTS public.protocols (
     exchange_rate NUMERIC NOT NULL DEFAULT 15.80,
     inspection_fee NUMERIC NOT NULL DEFAULT 2500,
     maintenance_mode BOOLEAN NOT NULL DEFAULT false,
+    show_estimate_payment BOOLEAN NOT NULL DEFAULT true,
+    estimate_months INTEGER NOT NULL DEFAULT 60,
     updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
-INSERT INTO public.protocols (id, exchange_rate, inspection_fee, maintenance_mode)
-VALUES ('system_cfg', 15.80, 2500, false)
+INSERT INTO public.protocols (id, exchange_rate, inspection_fee, maintenance_mode, show_estimate_payment, estimate_months)
+VALUES ('system_cfg', 15.80, 2500, false, true, 60)
 ON CONFLICT (id) DO NOTHING;
 
 
@@ -190,10 +192,28 @@ CREATE TABLE IF NOT EXISTS public.password_reset_requests (
 
 
 -- ==============================================================================
+-- 11. NEWSLETTER SUBSCRIBERS (emails from the footer form)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS public.newsletter_subscribers (
+    id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+    email TEXT NOT NULL UNIQUE,
+    source TEXT DEFAULT 'footer' NOT NULL,
+    status TEXT DEFAULT 'Subscribed' NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+
+-- ==============================================================================
 -- UPGRADES FOR DATABASES THAT ALREADY RAN AN OLDER VERSION OF THIS SCRIPT
 -- ==============================================================================
 -- customers.tier is read by the client directory and written by saveCustomer.
 ALTER TABLE public.customers ADD COLUMN IF NOT EXISTS tier TEXT DEFAULT 'New';
+
+-- protocols.show_estimate_payment turns the "Est. $…/mo" estimate on or off.
+ALTER TABLE public.protocols ADD COLUMN IF NOT EXISTS show_estimate_payment BOOLEAN NOT NULL DEFAULT true;
+
+-- protocols.estimate_months is the number of months used by that estimate.
+ALTER TABLE public.protocols ADD COLUMN IF NOT EXISTS estimate_months INTEGER NOT NULL DEFAULT 60;
 
 -- vehicles.custom_specs stores admin-defined specification rows (label/value pairs).
 ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS custom_specs JSONB NOT NULL DEFAULT '[]'::jsonb;
@@ -203,6 +223,9 @@ ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS is_featured BOOLEAN NOT NUL
 
 -- vehicles.is_new_arrival drives the "New arrivals" showcase.
 ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS is_new_arrival BOOLEAN NOT NULL DEFAULT false;
+
+-- vehicles.is_published keeps a half-finished listing off the public site.
+ALTER TABLE public.vehicles ADD COLUMN IF NOT EXISTS is_published BOOLEAN NOT NULL DEFAULT true;
 
 -- Older schemas declared customers.id as TEXT PRIMARY KEY without a default,
 -- so inserts from the app failed. Add a text-compatible default.
@@ -239,6 +262,7 @@ CREATE INDEX IF NOT EXISTS idx_inquiries_created_at ON public.inquiries (created
 CREATE INDEX IF NOT EXISTS idx_inquiries_email ON public.inquiries (lower(email));
 CREATE INDEX IF NOT EXISTS idx_testimonials_created_at ON public.testimonials (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_password_reset_requests_status ON public.password_reset_requests (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_created_at ON public.newsletter_subscribers (created_at DESC);
 
 
 -- ==============================================================================
@@ -259,6 +283,7 @@ ALTER TABLE public.inquiries    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.protocols    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.password_reset_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 
 -- staff_users
 DROP POLICY IF EXISTS "Allow public read access on staff_users" ON public.staff_users;
@@ -333,6 +358,16 @@ DROP POLICY IF EXISTS "Allow public update on password_reset_requests" ON public
 CREATE POLICY "Allow public read access on password_reset_requests" ON public.password_reset_requests FOR SELECT TO anon, authenticated USING (true);
 CREATE POLICY "Allow public insert on password_reset_requests" ON public.password_reset_requests FOR INSERT TO anon, authenticated WITH CHECK (true);
 CREATE POLICY "Allow public update on password_reset_requests" ON public.password_reset_requests FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true);
+
+-- newsletter_subscribers
+DROP POLICY IF EXISTS "Allow public read access on newsletter_subscribers" ON public.newsletter_subscribers;
+DROP POLICY IF EXISTS "Allow public insert on newsletter_subscribers" ON public.newsletter_subscribers;
+DROP POLICY IF EXISTS "Allow public update on newsletter_subscribers" ON public.newsletter_subscribers;
+DROP POLICY IF EXISTS "Allow public delete on newsletter_subscribers" ON public.newsletter_subscribers;
+CREATE POLICY "Allow public read access on newsletter_subscribers" ON public.newsletter_subscribers FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Allow public insert on newsletter_subscribers" ON public.newsletter_subscribers FOR INSERT TO anon, authenticated WITH CHECK (true);
+CREATE POLICY "Allow public update on newsletter_subscribers" ON public.newsletter_subscribers FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public delete on newsletter_subscribers" ON public.newsletter_subscribers FOR DELETE TO anon, authenticated USING (true);
 
 -- protocols
 DROP POLICY IF EXISTS "Allow public read access on protocols" ON public.protocols;

@@ -139,6 +139,7 @@ const mapVehicle = (v: any) => ({
   customSpecs: v.custom_specs || [],
   isFeatured: v.is_featured ?? false,
   isNewArrival: v.is_new_arrival ?? false,
+  isPublished: v.is_published ?? true,
   availabilityStatus: v.availability_status || 'Available'
 });
 
@@ -148,10 +149,40 @@ const mapVehicleList = (v: any) => ({
 });
 
 const LIST_SELECT =
-  'id,name,brand,model,year,price_usd,promo_price_usd,condition,source_country,mileage,fuel_type,availability_status,is_featured,is_new_arrival,created_at,thumb:images->>0';
+  'id,name,brand,model,year,price_usd,promo_price_usd,condition,source_country,mileage,fuel_type,availability_status,is_featured,is_new_arrival,is_published,created_at,thumb:images->>0';
 
 const LIST_SELECT_BASE =
   'id,name,brand,model,year,price_usd,promo_price_usd,condition,source_country,mileage,fuel_type,availability_status,created_at,thumb:images->>0';
+
+// Returns the column name named in a "column ... does not exist" error.
+const missingColumnFromError = (error: any) => {
+  const message = String(error?.message || '');
+  const pgMatch = message.match(/column\s+["']?([\w."]+?)["']?\s+does not exist/i);
+  if (pgMatch) return pgMatch[1].split('.').pop()?.replace(/"/g, '') || null;
+  const cacheMatch = message.match(/could not find the '([a-z_]+)' column/i);
+  return cacheMatch ? cacheMatch[1] : null;
+};
+
+// Writes a row and retries without any column this project does not have yet.
+const writeDroppingMissingColumns = async (
+  payload: any,
+  run: (data: any) => Promise<any>
+) => {
+  const data = { ...payload };
+  let error = await run(data);
+  const dropped: string[] = [];
+  let attempt = 0;
+  while (error && attempt < 4) {
+    const column = missingColumnFromError(error);
+    if (!column || !(column in data) || column === 'id') break;
+    console.warn(`Column ${column} is missing in the table. Saving without it.`);
+    dropped.push(column);
+    delete data[column];
+    error = await run(data);
+    attempt += 1;
+  }
+  return { error, dropped };
+};
 
 const withTimeout = <T,>(p: PromiseLike<T>, ms = 12000) =>
   Promise.race<T>([
@@ -187,6 +218,8 @@ let vehiclesCache: any[] | null = null;
 let lastFetchTime = 0;
 let vehiclesListCache: any[] | null = null;
 let lastListFetchTime = 0;
+let protocolsCache: any | null = null;
+let lastProtocolsFetch = 0;
 
 const fallbackList = () => {
   const local = localStorage.getItem('te_vehicles_db');
@@ -244,7 +277,8 @@ export const supabaseService = {
           .order('created_at', { ascending: false }),
       );
       if (!error && data) {
-        vehiclesListCache = data.map(mapVehicleList);
+        // Drafts stay off the public fleet.
+        vehiclesListCache = data.map(mapVehicleList).filter((v: any) => v.isPublished !== false);
         lastListFetchTime = Date.now();
         return vehiclesListCache;
       }
@@ -279,7 +313,9 @@ export const supabaseService = {
           .maybeSingle(),
       );
       if (!error && data) {
-        return mapVehicle(data);
+        const mapped = mapVehicle(data);
+        // A draft car must not open from a shared link.
+        return mapped.isPublished === false ? null : mapped;
       }
     } catch (_) {}
 
@@ -322,6 +358,7 @@ export const supabaseService = {
       customSpecs: Array.isArray(vehicle.customSpecs) ? vehicle.customSpecs : [],
       isFeatured: Boolean(vehicle.isFeatured),
       isNewArrival: Boolean(vehicle.isNewArrival),
+      isPublished: vehicle.isPublished !== false,
       availabilityStatus: vehicle.availabilityStatus || 'Available',
       created_at: vehicle.created_at || new Date().toISOString()
     };
@@ -334,7 +371,7 @@ export const supabaseService = {
     }
 
     try {
-      const dbPayload = {
+      const dbPayload: any = {
         id: payload.id,
         name: payload.name,
         brand: payload.brand,
@@ -355,6 +392,7 @@ export const supabaseService = {
         availability_status: payload.availabilityStatus,
         is_featured: payload.isFeatured,
         is_new_arrival: payload.isNewArrival,
+        is_published: payload.isPublished,
         created_at: payload.created_at
       };
       
@@ -369,19 +407,10 @@ export const supabaseService = {
         return error;
       };
 
-      const error = await runWrite(dbPayload);
-      // If any of the newer optional columns have not been added to the project
-      // yet, retry without them so the rest of the listing still saves.
-      if (error) {
-        const message = (error.message || '').toLowerCase();
-        if (message.includes('custom_specs') || message.includes('is_featured') || message.includes('is_new_arrival')) {
-          const fallbackPayload = { ...dbPayload } as any;
-          delete fallbackPayload.custom_specs;
-          delete fallbackPayload.is_featured;
-          delete fallbackPayload.is_new_arrival;
-          await runWrite(fallbackPayload);
-        }
-      }
+      // Drop only the column this project is missing. Dropping every optional
+      // column would also drop the featured and new-arrival flags, so those cars
+      // never reached the homepage.
+      await writeDroppingMissingColumns(dbPayload, runWrite);
     } catch (e) {
       console.error('Supabase Error:', e);
     }
@@ -1198,6 +1227,83 @@ export const supabaseService = {
     } catch (_) {}
   },
 
+  // Newsletter subscribers (footer form)
+  async subscribeNewsletter(email: string, source = 'footer') {
+    const clean = email.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) {
+      throw new Error('Please enter a valid email address.');
+    }
+
+    const stored = localStorage.getItem('te_newsletter_subscribers');
+    let list: any[] = [];
+    try {
+      list = stored ? JSON.parse(stored) : [];
+    } catch (_) {
+      list = [];
+    }
+
+    const alreadyThere = list.some((s: any) => s.email === clean);
+    if (!alreadyThere) {
+      const entry = {
+        id: `SUB-${Date.now()}`,
+        email: clean,
+        source,
+        status: 'Subscribed',
+        createdAt: new Date().toISOString()
+      };
+      list = [entry, ...list];
+      localStorage.setItem('te_newsletter_subscribers', JSON.stringify(list));
+    }
+
+    try {
+      await supabase
+        .from('newsletter_subscribers')
+        .upsert([{ email: clean, source, status: 'Subscribed' }], { onConflict: 'email' });
+    } catch (_) {
+      // The email stays in local storage until the table exists.
+    }
+
+    return { email: clean, alreadyThere };
+  },
+
+  async getNewsletterSubscribers() {
+    try {
+      const { data, error } = await supabase
+        .from('newsletter_subscribers')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        const mapped = data.map((s: any) => ({
+          id: s.id,
+          email: s.email,
+          source: s.source || 'footer',
+          status: s.status || 'Subscribed',
+          createdAt: s.created_at
+        }));
+        localStorage.setItem('te_newsletter_subscribers', JSON.stringify(mapped));
+        return mapped;
+      }
+    } catch (_) {}
+
+    const local = localStorage.getItem('te_newsletter_subscribers');
+    if (local) {
+      try {
+        return JSON.parse(local);
+      } catch (_) {}
+    }
+    return [];
+  },
+
+  async deleteNewsletterSubscriber(id: string) {
+    const list = await this.getNewsletterSubscribers();
+    const updated = list.filter((s: any) => s.id !== id);
+    localStorage.setItem('te_newsletter_subscribers', JSON.stringify(updated));
+
+    try {
+      await supabase.from('newsletter_subscribers').delete().eq('id', id);
+    } catch (_) {}
+  },
+
   // Testimonials
   async getTestimonials() {
     try {
@@ -1248,37 +1354,87 @@ export const supabaseService = {
     return newTestimonial;
   },
 
-  async getProtocols() {
-    const defaultCfg = { exchangeRate: 15.80, inspectionFee: 2500, maintenanceMode: false };
+  async getProtocols(force = false) {
+    const defaultCfg = {
+      exchangeRate: 15.80,
+      inspectionFee: 2500,
+      maintenanceMode: false,
+      estimateEnabled: true,
+      estimateMonths: 60
+    };
+    if (!force && protocolsCache && Date.now() - lastProtocolsFetch < 300000) {
+      return protocolsCache;
+    }
     try {
-      const { data, error } = await supabase.from('protocols').select('*').eq('id', 'system_cfg').single();
+      const { data, error } = await withTimeout(
+        supabase.from('protocols').select('*').eq('id', 'system_cfg').single()
+      );
       if (!error && data) {
         const mapped = {
-          exchangeRate: Number(data.exchange_rate),
-          inspectionFee: Number(data.inspection_fee),
-          maintenanceMode: Boolean(data.maintenance_mode)
+          exchangeRate: Number(data.exchange_rate) || defaultCfg.exchangeRate,
+          inspectionFee: Number(data.inspection_fee) || defaultCfg.inspectionFee,
+          maintenanceMode: Boolean(data.maintenance_mode),
+          estimateEnabled:
+            data.show_estimate_payment === null || data.show_estimate_payment === undefined
+              ? defaultCfg.estimateEnabled
+              : Boolean(data.show_estimate_payment),
+          estimateMonths:
+            Number(data.estimate_months) > 0 ? Number(data.estimate_months) : defaultCfg.estimateMonths
         };
+        protocolsCache = mapped;
+        lastProtocolsFetch = Date.now();
         localStorage.setItem('te_protocols', JSON.stringify(mapped));
         return mapped;
       }
     } catch (_) {}
 
     const local = localStorage.getItem('te_protocols');
-    if (local) return JSON.parse(local);
+    if (local) {
+      try {
+        const parsed = JSON.parse(local);
+        const merged = { ...defaultCfg, ...parsed };
+        protocolsCache = merged;
+        lastProtocolsFetch = Date.now();
+        return merged;
+      } catch (_) {}
+    }
 
     localStorage.setItem('te_protocols', JSON.stringify(defaultCfg));
     return defaultCfg;
   },
 
-  async updateProtocols(cfg: { exchangeRate: number; inspectionFee: number; maintenanceMode: boolean }) {
+  async updateProtocols(cfg: {
+    exchangeRate: number;
+    inspectionFee: number;
+    maintenanceMode: boolean;
+    estimateEnabled: boolean;
+    estimateMonths: number;
+  }) {
+    const payload = {
+      exchange_rate: cfg.exchangeRate,
+      inspection_fee: cfg.inspectionFee,
+      maintenance_mode: cfg.maintenanceMode,
+      show_estimate_payment: cfg.estimateEnabled,
+      estimate_months: cfg.estimateMonths,
+      updated_at: new Date().toISOString()
+    };
+
+    protocolsCache = null;
+    lastProtocolsFetch = 0;
     localStorage.setItem('te_protocols', JSON.stringify(cfg));
-    try {
-      await supabase.from('protocols').update({
-        exchange_rate: cfg.exchangeRate,
-        inspection_fee: cfg.inspectionFee,
-        maintenance_mode: cfg.maintenanceMode,
-        updated_at: new Date().toISOString()
-      }).eq('id', 'system_cfg');
-    } catch (_) {}
+
+    const { error, dropped } = await writeDroppingMissingColumns(payload, async (data) => {
+      const { error } = await supabase.from('protocols').update(data).eq('id', 'system_cfg');
+      if (error) console.error('Supabase Protocol Error:', error);
+      return error;
+    });
+
+    protocolsCache = { ...cfg };
+    lastProtocolsFetch = Date.now();
+
+    if (error) throw new Error(error.message || 'Could not save the settings.');
+
+    // The admin screen reports any dropped column so the setting is not lost silently.
+    return { dropped };
   }
 };

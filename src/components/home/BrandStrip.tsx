@@ -23,12 +23,12 @@ export default function BrandStrip() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-8">
           <div>
-            <h2 className="text-2xl md:text-3xl font-bold text-brand-white">Shop by brand</h2>
-            <p className="text-brand-silver text-sm mt-1">Popular makes we source and ship every week.</p>
+            <h2 className="text-2xl md:text-3xl font-bold text-brand-ink">Shop by brand</h2>
+            <p className="text-brand-subtle text-sm mt-1">Popular makes we source and ship every week.</p>
           </div>
           <button
             onClick={() => navigate('/marketplace')}
-            className="text-sm font-semibold text-brand-gold hover:text-brand-gold-light transition-colors"
+            className="text-sm font-semibold text-brand-primary hover:text-brand-primary-strong transition-colors"
           >
             View all cars
           </button>
@@ -39,7 +39,7 @@ export default function BrandStrip() {
             <button
               key={brand.slug}
               onClick={() => navigate(`/marketplace?q=${brand.name}`)}
-              className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-line bg-brand-matte px-3 py-5 hover:border-brand-gold transition-colors"
+              className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-line bg-brand-surface px-3 py-5 hover:border-brand-primary transition-colors"
             >
               <img
                 src={`https://cdn.simpleicons.org/${brand.slug}`}
@@ -47,7 +47,7 @@ export default function BrandStrip() {
                 loading="lazy"
                 className="h-8 w-8 object-contain grayscale group-hover:grayscale-0 transition-[filter] duration-300"
               />
-              <span className="text-[11px] font-medium text-brand-silver group-hover:text-brand-white transition-colors">
+              <span className="text-[11px] font-medium text-brand-subtle group-hover:text-brand-ink transition-colors">
                 {brand.name}
               </span>
             </button>
