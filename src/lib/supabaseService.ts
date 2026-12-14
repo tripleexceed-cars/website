@@ -148,11 +148,38 @@ const mapVehicleList = (v: any) => ({
   images: v.thumb ? [v.thumb] : []
 });
 
-const LIST_SELECT =
-  'id,name,brand,model,year,price_usd,promo_price_usd,condition,source_country,mileage,fuel_type,availability_status,is_featured,is_new_arrival,is_published,created_at,thumb:images->>0';
+const LIST_COLUMNS = [
+  'id', 'name', 'brand', 'model', 'year', 'price_usd', 'promo_price_usd', 'condition',
+  'source_country', 'mileage', 'fuel_type', 'availability_status', 'created_at',
+  'is_featured', 'is_new_arrival', 'is_published', 'thumb:images->>0',
+];
 
-const LIST_SELECT_BASE =
-  'id,name,brand,model,year,price_usd,promo_price_usd,condition,source_country,mileage,fuel_type,availability_status,created_at,thumb:images->>0';
+// The featured/new-arrival/published flags may not exist in older databases yet.
+// Keep them in the select but allow the read to drop only the missing ones, so
+// a single absent column never hides the flags that do exist.
+const OPTIONAL_LIST_COLUMNS = new Set(['is_featured', 'is_new_arrival', 'is_published']);
+
+const readVehiclesList = async () => {
+  const columns = [...LIST_COLUMNS];
+  for (let attempt = 0; attempt <= OPTIONAL_LIST_COLUMNS.size; attempt++) {
+    const { data, error } = await withTimeout(
+      supabase
+        .from('vehicles')
+        .select(columns.join(','))
+        .order('created_at', { ascending: false }),
+    );
+    if (!error && data) return data;
+
+    const column = missingColumnFromError(error);
+    if (column && OPTIONAL_LIST_COLUMNS.has(column) && columns.includes(column)) {
+      console.warn(`Column ${column} is missing in the vehicles table. Reading without it.`);
+      columns.splice(columns.indexOf(column), 1);
+      continue;
+    }
+    return null;
+  }
+  return null;
+};
 
 // Returns the column name named in a "column ... does not exist" error.
 const missingColumnFromError = (error: any) => {
@@ -270,30 +297,10 @@ export const supabaseService = {
     }
 
     try {
-      const { data, error } = await withTimeout(
-        supabase
-          .from('vehicles')
-          .select(LIST_SELECT)
-          .order('created_at', { ascending: false }),
-      );
-      if (!error && data) {
+      const data = await readVehiclesList();
+      if (data) {
         // Drafts stay off the public fleet.
         vehiclesListCache = data.map(mapVehicleList).filter((v: any) => v.isPublished !== false);
-        lastListFetchTime = Date.now();
-        return vehiclesListCache;
-      }
-    } catch (_) {}
-
-    // Fallback for projects that have not added the newer flag columns yet.
-    try {
-      const { data, error } = await withTimeout(
-        supabase
-          .from('vehicles')
-          .select(LIST_SELECT_BASE)
-          .order('created_at', { ascending: false }),
-      );
-      if (!error && data) {
-        vehiclesListCache = data.map(mapVehicleList);
         lastListFetchTime = Date.now();
         return vehiclesListCache;
       }

@@ -24,7 +24,9 @@ export default function VehicleCard({ vehicle }: { vehicle: any; key?: React.Key
   const effectivePrice = promo > 0 ? promo : price;
   const { config } = useSiteConfig();
   const estimateMonths = config.estimateMonths > 0 ? config.estimateMonths : 60;
-  const monthly = Math.round(effectivePrice / estimateMonths);
+  // Same rule as the car page: 20% deposit, then the rest over the set months.
+  const deposit = Math.round(effectivePrice * 0.2);
+  const monthly = estimateMonths > 0 ? Math.round((effectivePrice - deposit) / estimateMonths) : 0;
   const showEstimate = config.estimateEnabled && monthly > 0;
 
   const status = vehicle.availabilityStatus;

@@ -199,7 +199,11 @@ export default function VehicleDetail() {
   const hasPromo = vehicle.promoPriceUSD && vehicle.promoPriceUSD > 0;
   const price = hasPromo ? vehicle.promoPriceUSD : vehicle.priceUSD;
   const estimateMonths = config.estimateMonths > 0 ? config.estimateMonths : 60;
-  const monthlyEstimate = Math.round((Number(price) || 0) / estimateMonths);
+  // Same rule as the cards: 20% deposit, then the rest over the set months.
+  const defaultValue = Number(price) || 0;
+  const monthlyEstimate = estimateMonths > 0
+    ? Math.round((defaultValue - Math.round(defaultValue * 0.2)) / estimateMonths)
+    : 0;
   const showEstimate = config.estimateEnabled && monthlyEstimate > 0;
   const calcDeposit = Math.round((Number(price) || 0) * (calcDepositPct / 100));
   const calcMonthly = calcMonths > 0 ? Math.round(((Number(price) || 0) - calcDeposit) / calcMonths) : 0;
@@ -240,21 +244,16 @@ export default function VehicleDetail() {
           <div className="lg:col-span-2 space-y-6">
             <div className="rounded-2xl overflow-hidden border border-line bg-brand-surface shadow-sm">
               <div className="relative aspect-[16/10] bg-surface-dark group">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={activeImage}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    src={images[activeImage]}
-                    alt={vehicle.name}
-                    width={1200}
-                    height={750}
-                    onClick={() => setLightbox(activeImage)}
-                    className="w-full h-full object-cover cursor-zoom-in"
-                  />
-                </AnimatePresence>
+                <img
+                  key={activeImage}
+                  src={images[activeImage]}
+                  alt={vehicle.name}
+                  width={1200}
+                  height={750}
+                  decoding="async"
+                  onClick={() => setLightbox(activeImage)}
+                  className="w-full h-full object-cover cursor-zoom-in"
+                />
 
                 <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-brand-primary px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
@@ -419,7 +418,7 @@ export default function VehicleDetail() {
                 {showEstimate && (
                   <div className="mt-4 rounded-lg border border-line bg-surface-dark p-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-subtle">Payment estimate</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-subtle">Estimate with a deposit</p>
                       <span className="text-[11px] text-brand-subtle">{calcMonths} months</span>
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-3">
@@ -455,7 +454,7 @@ export default function VehicleDetail() {
                       <span className="text-brand-subtle"> / month</span>
                     </p>
                     <p className="mt-1 text-[11px] leading-relaxed text-brand-subtle">
-                      Deposit ${calcDeposit.toLocaleString()} over {calcMonths} months. A guide only, not a credit offer.
+                      Deposit ${calcDeposit.toLocaleString()}, then {calcMonths} monthly payments. A guide only, not a credit offer.
                     </p>
                   </div>
                 )}

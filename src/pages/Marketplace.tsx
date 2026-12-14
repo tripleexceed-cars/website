@@ -227,7 +227,7 @@ export default function Marketplace() {
             </div>
 
             <select className="input-soft" value={selectedBrand} onChange={(e) => setSelectedBrand(e.target.value)}>
-              {brands.map(brand => <option key={brand} value={brand} className="bg-brand-surface">{brand}</option>)}
+              {brands.map(brand => <option key={brand} value={brand} className="bg-brand-surface">{brand === 'All' ? 'All brands' : brand}</option>)}
             </select>
 
             <select className="input-soft" value={selectedSource} onChange={(e) => setSelectedSource(e.target.value)}>

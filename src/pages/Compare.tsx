@@ -62,7 +62,9 @@ export default function Compare() {
     {
       label: 'Monthly estimate',
       value: (v) =>
-        config.estimateEnabled ? `≈ $${Math.round(priceOf(v) / months).toLocaleString()}/mo` : '—',
+        config.estimateEnabled
+          ? `≈ $${Math.round((priceOf(v) - Math.round(priceOf(v) * 0.2)) / months).toLocaleString()}/mo`
+          : '—',
     },
     { label: 'Model year', value: (v) => String(v.year || '—') },
     { label: 'Mileage', value: (v) => `${Number(v.mileage || 0).toLocaleString()} km` },
